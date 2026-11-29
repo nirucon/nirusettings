@@ -11,7 +11,8 @@ const HELP: &str = "NIRUSETTINGS, the settings of the NIRUX desktop
 Usage:
   nirusettings [SECTION]       the window (one window: a second start raises it)
                                SECTION: appearance, wm, bar, lock, screensaver,
-                               sound, keys, extras, updates, or 1 to 9
+                               sound, studio, keys, extras, updates, or its
+                               number (1 to 9, 0 for updates)
   nirusettings --list [SECTION] [--json]
                                every setting, its value and where it comes from
   nirusettings --get ID        one value (ID: component:key, or a key)

@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "version": "1.1.0",
+  "tuning_version": 1,
+  "distro": "void",
+  "laptop": true,
+  "init": "runit",
+  "realtime": {
+    "usable": false,
+    "via": "none",
+    "rtprio": 0,
+    "memlock_kib": 8192,
+    "rtkit": true,
+    "pipewire_rt": false,
+    "groups": ["audio"]
+  },
+  "items": [
+    {"key": "group", "label": "Realtime group", "ok": true, "detail": "member of 'audio'", "fixable": true, "hint": "", "needs": ""},
+    {"key": "limits", "label": "rtprio/memlock limits", "ok": false, "detail": "rtprio=no, memlock=no", "fixable": true, "hint": "@audio - rtprio 95 and memlock unlimited in /etc/security/limits.d/99-reaper-suite.conf", "needs": "relogin"},
+    {"key": "pam-limits", "label": "Limits applied at login", "ok": true, "detail": "pam_limits in system-auth", "fixable": false, "hint": "", "needs": ""},
+    {"key": "rtkit", "label": "rtkit (fallback)", "ok": true, "detail": "running", "fixable": false, "hint": "", "needs": ""},
+    {"key": "pipewire-rt", "label": "PipeWire realtime", "ok": false, "detail": "data loop runs without realtime", "fixable": true, "hint": "comes with the limits after the next login", "needs": "relogin"},
+    {"key": "pw-conf", "label": "PipeWire low-latency profile", "ok": false, "detail": "missing", "fixable": true, "hint": "quantum 256, 48 kHz, allowed rates 44.1 to 96 kHz", "needs": ""},
+    {"key": "usb-audio", "label": "USB audio kept awake", "ok": false, "detail": "1 of 3 interfaces may autosuspend", "fixable": true, "hint": "a udev rule keeps USB audio interfaces awake", "needs": ""},
+    {"key": "governor", "label": "CPU governor", "ok": true, "detail": "powersave (performance while REAPER runs)", "fixable": false, "hint": "", "needs": ""},
+    {"key": "threadirqs", "label": "threadirqs (kernel)", "ok": false, "detail": "not active", "fixable": true, "hint": "added only when you agree in the terminal", "needs": "reboot"},
+    {"key": "preempt", "label": "Full preemption (kernel)", "ok": false, "detail": "voluntary", "fixable": true, "hint": "added only when you agree in the terminal", "needs": "reboot"},
+    {"key": "rt-usable", "label": "Realtime available now", "ok": false, "detail": "no", "fixable": false, "hint": "", "needs": "relogin"},
+    {"key": "swappiness", "label": "vm.swappiness", "ok": false, "detail": "60", "fixable": true, "hint": "sysctl vm.swappiness=10", "needs": ""}
+  ],
+  "missing": ["rtprio/memlock limits", "PipeWire realtime", "PipeWire low-latency profile", "USB audio kept awake", "vm.swappiness"],
+  "needs_relogin": true,
+  "needs_reboot": false,
+  "applied": {"tuning_version": null, "at": null},
+  "tune_command": ["reaper-suite", "--tune"]
+}

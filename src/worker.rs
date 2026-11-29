@@ -4,7 +4,7 @@
 use crate::gui::shell::Waker;
 use nirusettings::desktop::{self, App};
 use nirusettings::keys::Binding;
-use nirusettings::sources::{self, Extra, Key, Nirux};
+use nirusettings::sources::{self, Extra, Key, Nirux, Realtime};
 use nirusettings::writer::{Done, Job, Writer};
 use std::sync::mpsc::{channel, Receiver, Sender};
 
@@ -13,6 +13,8 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 pub enum After {
     Extras,
     Nirux,
+    /// The realtime status (Studio).
+    Realtime,
 }
 
 pub enum Req {
@@ -20,6 +22,8 @@ pub enum Req {
     Keys(toml::Value),
     Extras,
     Nirux,
+    /// reaper-suite's realtime status.
+    Realtime,
     Versions(Vec<String>),
     Terminal {
         argv: Vec<String>,
@@ -42,6 +46,7 @@ pub enum Resp {
     },
     Extras(Vec<Extra>, String),
     Nirux(Nirux),
+    Realtime(Realtime),
     Versions(Vec<(String, Option<String>)>),
     TerminalDone {
         after: After,
@@ -90,6 +95,7 @@ pub fn start(waker: Waker) -> Worker {
                     Resp::Extras(e, from)
                 }
                 Req::Nirux => Resp::Nirux(sources::nirux()),
+                Req::Realtime => Resp::Realtime(sources::realtime()),
                 Req::Versions(bins) => Resp::Versions(
                     bins.into_iter()
                         .map(|b| {

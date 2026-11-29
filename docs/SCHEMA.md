@@ -69,7 +69,7 @@ all run for every change to that file.
 | `aliases` | Other names the component accepts for the same key in the same table (`["title"]` for `bar.show_title`). A change is written to the name the file already uses, never as a second key. |
 | `type` | `bool`, `int`, `float`, `enum`, `string`, `path`, `colour` (6 hex digits) or `list`. |
 | `label`, `help` | The name in the list and one line of help (shown under the list and on hover). |
-| `section` | One of `Appearance`, `Window manager`, `Bar`, `Lock screen`, `Screensaver`, `Sound`. |
+| `section` | One of `Appearance`, `Window manager`, `Bar`, `Lock screen`, `Screensaver`, `Sound`, `Studio`. |
 | `group` | A heading inside the section. |
 | `default` | The value the component uses when the key is absent. Required unless `optional`. It is checked against the setting's own rules. |
 | `optional` | The key may be absent with no default ("unset"). Clearing the value removes the key. |

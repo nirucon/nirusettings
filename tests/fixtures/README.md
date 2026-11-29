@@ -9,3 +9,7 @@ Copies of the components' example configurations (2026-11-26), read by
 
 When the component repositories are checked out next to this one
 (`../niruwm`, `../nirubar`, ...), the test also reads their current files.
+
+`reaper-suite-status.json` is what a stand-in `reaper-suite --tune-status
+--json` prints in `tests/xvfb.sh` (a laptop without realtime yet, in the
+format of reaper-suite 1.1.0), so the GUI test never asks the real one.

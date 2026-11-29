@@ -18,7 +18,8 @@ use std::path::PathBuf;
 pub const FORMAT: i64 = 1;
 
 /// The sections of the window, in order. Settings name one of the first
-/// six; the last three are views of their own.
+/// `SETTING_SECTIONS`; the last three are views of their own. The keys 1 to
+/// 9 open the first nine, 0 the tenth.
 pub const SECTIONS: &[&str] = &[
     "Appearance",
     "Window manager",
@@ -26,10 +27,14 @@ pub const SECTIONS: &[&str] = &[
     "Lock screen",
     "Screensaver",
     "Sound",
+    "Studio",
     "Key bindings",
     "Extras",
     "Updates",
 ];
+
+/// How many of `SECTIONS` hold settings (the rest are views).
+pub const SETTING_SECTIONS: usize = 7;
 
 /// The built-in schema files, in the order their settings are listed.
 pub const BUILTIN: &[(&str, &str)] = &[
@@ -567,7 +572,7 @@ fn check_schema(s: &Schema) -> Result<(), String> {
         if !seen.insert(st.key.clone()) {
             return Err(at("listed twice"));
         }
-        if !SECTIONS[..6].contains(&st.section.as_str()) {
+        if !SECTIONS[..SETTING_SECTIONS].contains(&st.section.as_str()) {
             return Err(at(&format!("unknown section {:?}", st.section)));
         }
         if let Some(m) = &st.apply {

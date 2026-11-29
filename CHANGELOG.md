@@ -1,5 +1,30 @@
 # Changelog
 
+# NIRUSETTINGS 0.3.0
+
+- **Studio** is a section of its own (7): NIRUWM's studio mode for
+  recording with a DAW. Automatic: Turn on with a DAW (on by default from
+  NIRUWM 0.38) and the DAW programs (the default list is NIRUWM's eight:
+  REAPER, Bitwig Studio, Ardour, Carla, Qtractor, Renoise, LMMS, Zrythm;
+  it said only REAPER before). While it is on: screensaver and lock, Do
+  Not Disturb, the compositor, the power profile on mains, and new for
+  NIRUWM 0.38 the power profile on battery (keep), the PipeWire buffer
+  (256 samples, or keep) and sample rate (keep), and opaque DAW windows.
+  The studio settings left Window manager.
+- **Realtime status** in Studio, read in the background from
+  `reaper-suite --tune-status --json` (reaper-suite 1.1): realtime now
+  and how, the session's limits and groups, every check with what it waits
+  for (log in again, restart), what is missing, when it was tuned, and
+  `reaper-suite --tune` in a terminal (Return on the Tune row or on a
+  missing item); the status is read again afterwards. Without reaper-suite
+  the section offers `nirux extras install reaper-suite`, and an older one
+  is told to update. `NIRUSETTINGS_REAPER_SUITE` names another program
+  (tests).
+- Sections: Key bindings is now 8, Extras 9 and Updates 10; `0` opens the
+  tenth section (keys and `nirusettings 0`), and `nirusettings studio`
+  (also `daw`, `realtime`) opens Studio.
+- Extras lists reaper-suite.
+
 # NIRUSETTINGS 0.2.1
 
 - Bar defaults follow NIRUWM 0.37.18 and NIRUBAR 0.35: the window title is

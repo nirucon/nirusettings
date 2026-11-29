@@ -7,10 +7,10 @@ Exec=nirusettings
 Icon=nirusettings
 Terminal=false
 Categories=Settings;DesktopSettings;
-Keywords=settings;preferences;config;control panel;theme;bar;lock;screensaver;sound;keys;extras;
+Keywords=settings;preferences;config;control panel;theme;bar;lock;screensaver;sound;studio;daw;realtime;keys;extras;
 StartupNotify=false
 StartupWMClass=nirusettings
-Actions=appearance;bar;lock;keys;
+Actions=appearance;bar;lock;studio;keys;
 
 [Desktop Action appearance]
 Name=Appearance and theme
@@ -23,6 +23,10 @@ Exec=nirusettings bar
 [Desktop Action lock]
 Name=Lock screen
 Exec=nirusettings lock
+
+[Desktop Action studio]
+Name=Studio and realtime audio
+Exec=nirusettings studio
 
 [Desktop Action keys]
 Name=Key bindings

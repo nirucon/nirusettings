@@ -74,5 +74,10 @@ status = "alpha"
 
 [[extra]]
 name = "nirusettings"
-description = "The NIRUX settings in one retro window: theme, window manager, bar, lock screen, screensaver, sounds, key bindings, extras and updates, checked before they are written"
+description = "The NIRUX settings in one retro window: theme, window manager, bar, lock screen, screensaver, sounds, studio mode and realtime audio, key bindings, extras and updates, checked before they are written"
 status = "alpha"
+
+[[extra]]
+name = "reaper-suite"
+description = "Installs and updates REAPER, SWS and ReaPack, and tunes the system for realtime audio (groups, limits, PipeWire, USB audio); the Studio section shows its status"
+status = "beta"

@@ -3,7 +3,8 @@
 A retro settings app for the NIRUX desktop: one window, a control panel in
 the live NIRUX theme colours with pixel-font headings and faint scanlines,
 for the theme, the window manager, the bar, the lock screen, the
-screensaver, the event sounds, the key bindings, the extras and updates.
+screensaver, the event sounds, studio mode and realtime audio, the key
+bindings, the extras and updates.
 Small, fast, keyboard driven, and careful with your files.
 
 **Status: alpha** · Part of the [NIRUX](https://github.com/nirucon/nirux) suite · [MIT License](LICENSE)
@@ -17,7 +18,8 @@ More screenshots: [the scratchpad slots](docs/screenshots/scratchpads.png),
 [the bar's modules](docs/screenshots/modules.png),
 [the lock screen](docs/screenshots/lock.png),
 [the theme picker](docs/screenshots/themes.png),
-[search](docs/screenshots/search.png), [extras](docs/screenshots/extras.png).
+[search](docs/screenshots/search.png), [extras](docs/screenshots/extras.png),
+[studio and realtime](docs/screenshots/studio.png).
 They are taken by the GUI test in a private X server with NIRUX's example
 configuration, so no real host data is shown.
 
@@ -44,7 +46,7 @@ NIRUSID). It takes about 6 MB of memory, shows its first frame in 15 to
 
 ## Features
 
-- **273 settings and four lists in six sections**, all from the
+- **281 settings and four lists in seven sections**, all from the
   components' own parsers:
   - **Appearance**: the NIRUX theme (a picker with colour swatches, your own
     themes included), font size and file, the wallpaper (on, mode, folder,
@@ -69,6 +71,28 @@ NIRUSID). It takes about 6 MB of memory, shows its first frame in 15 to
     a preview of any scene (`p`).
   - **Sound**: the event sounds, volume, robot voice, and each category and
     event.
+  - **Studio**: NIRUWM's studio mode (`niructl studio`) for recording with
+    a DAW, which is on only while you need it and puts everything back
+    when it ends. Automatic: turn on when a DAW opens (on by default) and
+    which programs count. While it is on: screensaver and lock, Do Not
+    Disturb, the compositor, the power profile on mains and on battery,
+    the PipeWire buffer (quantum, 256 by default) and sample rate, and
+    whether DAW windows are opaque. Below them the **realtime status** from
+    reaper-suite (see below).
+- **Realtime audio** (Studio): whether REAPER and PipeWire can get
+  realtime scheduling now and how (the limits, or rtkit as a fallback for
+  PipeWire only), the session's limits and groups, and every check of
+  `reaper-suite --tune-status --json`: limits applied at login, rtkit,
+  PipeWire's realtime data loop and low-latency profile, USB audio
+  interfaces kept awake, CPU governor, swappiness and the kernel options
+  (threadirqs, full preemption), with what each fix waits for. Return on
+  a missing item, or the Tune row, runs `reaper-suite --tune` in a
+  terminal: it asks for your password itself, and asks before it changes
+  the kernel command line. Afterwards the status is read again, and a
+  line says when a log out and in, or a restart, is still needed. Without
+  reaper-suite the section offers `nirux extras install reaper-suite`; an
+  older reaper-suite (1.0) is told to update. The status is read in the
+  background, so the window never waits for it.
 - **Scratchpads**: the nine slots of Super+Alt+1 to 9, each with its
   program, window class and size, or free for the windows you send there
   with Super+Alt+Shift+N. A program is picked from the installed ones (their
@@ -138,7 +162,8 @@ change made by another program shows up in the window by itself.
   when missing)
 - Optional: `fc-match` (fontconfig) to find the theme font, `niructl`,
   `niruwm`, `nirubar` (live apply and their checks), `nirux` (extras and
-  updates)
+  updates), `reaper-suite` 1.1 or newer (the realtime status in Studio,
+  from `$PATH` or `~/.local/bin`)
 
 ## Installation
 
@@ -177,7 +202,7 @@ What `install.sh` does:
 2. Builds with `cargo build --release --locked` and installs
    `~/.local/bin/nirusettings`, the icon,
    `~/.local/share/applications/nirusettings.desktop` (with actions for
-   Appearance, Bar, Lock screen and Key bindings) and the schema files in
+   Appearance, Bar, Lock screen, Studio and Key bindings) and the schema files in
    `~/.local/share/nirusettings/schema/`.
 
 NIRUSETTINGS never needs root.
@@ -187,7 +212,8 @@ NIRUSETTINGS never needs root.
 ```sh
 nirusettings                   # the window
 nirusettings bar               # open at a section: appearance, wm, bar, lock,
-                               # screensaver, sound, keys, extras, updates, 1-9
+                               # screensaver, sound, studio, keys, extras,
+                               # updates, or its number (1-9, 0 for updates)
 nirusettings --list [SECTION] [--json]   # every setting, value and source
 nirusettings --get gap
 nirusettings --set bar.position bottom   # the same checks as the window
@@ -213,7 +239,7 @@ nirusettings --schemas         # the schema files in use, and their problems
 | `r`, Delete | reset to the default |
 | `u`, Ctrl+Z | undo the last change |
 | `/`, Ctrl+F | search every setting and key binding |
-| `1` to `9` | open a section |
+| `1` to `9`, `0` | open a section (`0` is the tenth, Updates) |
 | Tab, Esc | between the sections and the settings; Esc also closes an editor |
 | `p` | preview a screensaver scene; in a form, choose a program |
 | `a` | add an entry to a list, or a key binding |
@@ -253,7 +279,9 @@ right click resets; hover shows the help.
 
 `NIRUSETTINGS_ROOT` points every configuration file at another folder
 (tests), `NIRUSETTINGS_SCHEMA_DIR` at other schema files,
-`NIRUSETTINGS_NO_APPLY=1` writes without running `niructl reload`.
+`NIRUSETTINGS_NO_APPLY=1` writes without running `niructl reload`,
+`NIRUSETTINGS_REAPER_SUITE` names the reaper-suite to ask (tests use a
+stand-in that prints `tests/fixtures/reaper-suite-status.json`).
 
 ## How it works
 
@@ -289,7 +317,8 @@ configurations, the list fields against NIRUWM's structs and actions, and
 NIRUBAR's own file against the bar's source. `tests/xvfb.sh` drives the
 window in a private X server with HOME and every XDG folder in a temporary
 directory, including the scratchpad, autostart, rule and key binding
-editors and the program picker. `tests/components.sh`
+editors, the program picker and the Studio section (with a stand-in
+reaper-suite, so the real tuning never runs). `tests/components.sh`
 writes every default, every choice and both ends of every range of the
 shared NIRUWM file and has the real NIRUWM and NIRUBAR check each result
 (200 values, all accepted, for NIRUWM 0.37.15 and NIRUBAR 0.34.2).

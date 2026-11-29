@@ -610,23 +610,46 @@ group = "Autostart"
 label = "Return to workspace"
 help = "Where autostart ends (1 to 10). 0 stays on the last workspace it used."
 
+# ── Studio ──────────────────────────────────────────────────────────────────
+# Studio (DAW) mode, `niructl studio`: on only while it is needed, and
+# everything it changed is put back when it turns off.
+
+[[setting]]
+key = "studio.auto_enable"
+type = "bool"
+default = true
+section = "Studio"
+group = "Automatic"
+label = "Turn on with a DAW"
+help = "Studio mode turns on when a DAW window opens and off again when the last one closes (NIRUWM 0.37 and older: off by default)."
+
+[[setting]]
+key = "studio.daw_classes"
+type = "list"
+split = "comma"
+default = ["REAPER", "Bitwig Studio", "Ardour", "Carla", "Qtractor", "Renoise", "LMMS", "Zrythm"]
+section = "Studio"
+group = "Automatic"
+label = "DAW programs"
+help = "Window classes that count as a DAW, comma separated (either part of WM_CLASS, any case). Empty: no window counts."
+
 [[setting]]
 key = "studio.idle"
 type = "bool"
 default = true
 apply = "studio"
-section = "Window manager"
-group = "Studio mode"
-label = "Pause the screensaver"
-help = "While studio mode (niructl studio) is on, the screensaver, idle lock and display-off wait."
+section = "Studio"
+group = "While it is on"
+label = "Pause the screensaver and lock"
+help = "The screensaver, idle lock and display-off wait while studio mode is on; they come back when it ends."
 
 [[setting]]
 key = "studio.dnd"
 type = "bool"
 default = true
 apply = "studio"
-section = "Window manager"
-group = "Studio mode"
+section = "Studio"
+group = "While it is on"
 label = "Do Not Disturb"
 help = "No notification popups or sounds while studio mode is on."
 
@@ -635,8 +658,8 @@ key = "studio.compositor"
 type = "bool"
 default = true
 apply = "studio"
-section = "Window manager"
-group = "Studio mode"
+section = "Studio"
+group = "While it is on"
 label = "Stop the compositor"
 help = "Stop picom while studio mode is on and start it again afterwards."
 
@@ -652,29 +675,79 @@ choices = [
 ]
 default = "performance"
 apply = "studio"
-section = "Window manager"
-group = "Studio mode"
-label = "Power profile"
-help = "The power-profiles-daemon profile while studio mode is on; keep leaves it alone."
+section = "Studio"
+group = "While it is on"
+label = "Power profile on mains"
+help = "The power-profiles-daemon profile while studio mode is on, plugged in or without a battery; keep leaves it alone."
 
 [[setting]]
-key = "studio.auto_enable"
+key = "studio.power_profile_battery"
+type = "enum"
+choices = [
+  { value = "performance", help = "the fastest profile" },
+  { value = "balanced", help = "the usual profile" },
+  { value = "power-saver", help = "the slowest, longest lasting profile" },
+  { value = "keep", help = "leave the power profile alone" },
+  { value = "", label = "keep (empty)", help = "an empty value, the same as keep" },
+]
+default = "keep"
+since = "0.38"
+apply = "studio"
+section = "Studio"
+group = "While it is on"
+label = "Power profile on battery"
+help = "The profile while studio mode is on and a laptop runs on its battery; keep saves the battery."
+
+[[setting]]
+key = "studio.pipewire_quantum"
+type = "enum"
+choices = [
+  { value = 0, label = "keep", help = "leave PipeWire's buffer as it is" },
+  { value = 64, label = "64", help = "1.3 ms at 48 kHz: needs a fast, idle machine" },
+  { value = 128, label = "128", help = "2.7 ms at 48 kHz" },
+  { value = 256, label = "256", help = "5.3 ms at 48 kHz: tracking and playing live" },
+  { value = 512, label = "512", help = "10.7 ms at 48 kHz" },
+  { value = 1024, label = "1024", help = "21 ms at 48 kHz: mixing with many plugins" },
+  { value = 2048, label = "2048", help = "43 ms at 48 kHz" },
+]
+default = 256
+since = "0.38"
+apply = "studio"
+section = "Studio"
+group = "While it is on"
+label = "PipeWire buffer"
+unit = "samples"
+help = "The PipeWire quantum forced while studio mode is on (clock.force-quantum); the previous value comes back when it ends."
+
+[[setting]]
+key = "studio.pipewire_rate"
+type = "enum"
+choices = [
+  { value = 0, label = "keep", help = "leave PipeWire's sample rate as it is" },
+  { value = 44100, label = "44.1 kHz" },
+  { value = 48000, label = "48 kHz" },
+  { value = 88200, label = "88.2 kHz" },
+  { value = 96000, label = "96 kHz" },
+  { value = 176400, label = "176.4 kHz" },
+  { value = 192000, label = "192 kHz" },
+]
+default = 0
+since = "0.38"
+apply = "studio"
+section = "Studio"
+group = "While it is on"
+label = "PipeWire sample rate"
+help = "The sample rate forced while studio mode is on (clock.force-rate); keep follows the programs."
+
+[[setting]]
+key = "studio.daw_opaque"
 type = "bool"
-default = false
-section = "Window manager"
-group = "Studio mode"
-label = "Turn on with a DAW"
-help = "Studio mode turns on when a DAW window appears and off again when the last one closes."
-
-[[setting]]
-key = "studio.daw_classes"
-type = "list"
-split = "comma"
-default = ["REAPER"]
-section = "Window manager"
-group = "Studio mode"
-label = "DAW windows"
-help = "Window classes that count as a DAW, comma separated (REAPER, Bitwig Studio). Empty: no window turns studio mode on."
+default = true
+since = "0.38"
+section = "Studio"
+group = "DAW windows"
+label = "Opaque, without shadow"
+help = "DAW, plugin and FX windows are drawn fully opaque and without shadow or fading, whether studio mode is on or off."
 
 [[setting]]
 key = "battery.charge_limit"

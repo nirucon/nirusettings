@@ -265,9 +265,9 @@ fn sidebar(app: &SettingsApp, p: &mut P) {
             (c.muted, c.dim)
         };
         let ty = row.y + (row.h - 8) / 2;
-        pixfont::draw(p.cv, row.x + 8, ty, &format!("{}", i + 1), 1, num);
+        pixfont::draw(p.cv, row.x + 8, ty, &crate::app::section_number(i), 1, num);
         p.px(row.x + 24, ty, &name.to_uppercase(), fg);
-        if i < 6 {
+        if i < schema::SETTING_SECTIONS {
             let n = app.section_modified(i);
             if n > 0 {
                 let s = format!("{n}*");
@@ -321,14 +321,17 @@ fn main(app: &mut SettingsApp, p: &mut P) {
         (title, summary)
     } else {
         let name = SECTIONS[app.section].to_uppercase();
-        let summary = if app.section < 6 {
+        let summary = if app.section < schema::SETTING_SECTIONS {
             let n = app.section_entries(app.section).len();
             let m = app.section_modified(app.section);
             format!("{n} SETTINGS  {m} CHANGED")
         } else {
             String::new()
         };
-        (format!("[{}] {name}", app.section + 1), summary)
+        (
+            format!("[{}] {name}", crate::app::section_number(app.section)),
+            summary,
+        )
     };
     p.panel(r, &c, &title, &summary);
     let rows = l.rows;
@@ -386,6 +389,23 @@ fn main(app: &mut SettingsApp, p: &mut P) {
             Row::Info(k, v) => {
                 p.fit(rr.x + 26, ty, &k, l.value_x - rr.x - 34, c.muted);
                 p.fit(l.value_x, ty, &v, rr.right() - l.value_x - 8, c.fg);
+            }
+            Row::Check(k, v, ok, _) => {
+                let (mark, col) = match ok {
+                    Some(true) => ("+", c.ok),
+                    Some(false) => ("!", c.warn),
+                    None => ("*", c.muted),
+                };
+                pixfont::draw(p.cv, rr.x + 10, rr.y + (rr.h - 8) / 2, mark, 1, col);
+                p.fit(
+                    rr.x + 26,
+                    ty,
+                    &k,
+                    l.value_x - rr.x - 34,
+                    if selected { c.fg } else { c.muted },
+                );
+                let vc = if ok == Some(true) { c.fg } else { col };
+                p.fit(l.value_x, ty, &v, rr.right() - l.value_x - 8, vc);
             }
             Row::Act(_, label) => {
                 pixfont::draw(p.cv, rr.x + 10, rr.y + (rr.h - 8) / 2, ">", 1, c.accent);

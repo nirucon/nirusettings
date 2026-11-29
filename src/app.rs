@@ -11,7 +11,7 @@ use nirusettings::cli;
 use nirusettings::desktop;
 use nirusettings::keys;
 use nirusettings::schema::{self, Kind, SECTIONS};
-use nirusettings::sources::{self, Extra, Key, Nirux};
+use nirusettings::sources::{self, Extra, Key, Nirux, Realtime};
 use nirusettings::store::{self, Change, Current, Source, Store};
 use nirusettings::validate;
 use std::collections::HashMap;
@@ -48,6 +48,12 @@ pub enum Act {
     ExtrasUpdate,
     NiruxStatus,
     Refresh,
+    /// Studio: run reaper-suite's tuning in a terminal.
+    StudioTune,
+    /// Studio: ask reaper-suite again.
+    StudioRefresh,
+    /// Studio: install (or update) reaper-suite as a NIRUX extra.
+    ReaperSuiteInstall,
     /// A new entry in list `t`.
     Add(usize),
     /// The form: keep it, leave it, remove its entry, choose a program.
@@ -68,6 +74,8 @@ pub enum Row {
     Key(usize),
     Extra(usize),
     Info(String, String),
+    /// A realtime check: label, value, ok (None: neither), help.
+    Check(String, String, Option<bool>, String),
     Act(Act, String),
     Note(String),
     /// A list of tables in a section: opens its page.
@@ -262,6 +270,8 @@ pub struct SettingsApp {
     pub keys: Option<(Vec<Key>, String)>,
     pub extras: Option<(Vec<Extra>, String)>,
     pub nirux: Option<Nirux>,
+    /// reaper-suite's realtime status, for the Studio section.
+    pub realtime: Option<Realtime>,
     pub versions: HashMap<String, Option<String>>,
     pub warnings: Vec<String>,
     /// Theme colours for the theme swatches, by name.
@@ -280,6 +290,7 @@ pub struct SettingsApp {
     loaded_keys: bool,
     loaded_extras: bool,
     loaded_nirux: bool,
+    loaded_realtime: bool,
 }
 
 fn as_string_list(v: Option<&Value>) -> Vec<String> {
@@ -345,6 +356,7 @@ impl SettingsApp {
             keys: None,
             extras: None,
             nirux: None,
+            realtime: None,
             versions: HashMap::new(),
             warnings,
             swatches: HashMap::new(),
@@ -386,6 +398,7 @@ impl SettingsApp {
             loaded_keys: false,
             loaded_extras: false,
             loaded_nirux: false,
+            loaded_realtime: false,
         };
         if section.is_some() {
             app.focus = Focus::Main;
@@ -480,7 +493,7 @@ impl SettingsApp {
                 }
             }
             let mut last = String::new();
-            for (sec, name) in SECTIONS.iter().enumerate().take(6) {
+            for (sec, name) in SECTIONS.iter().enumerate().take(schema::SETTING_SECTIONS) {
                 for e in self.section_entries(sec) {
                     if self.matches(e, &words) {
                         if last != *name {
@@ -570,6 +583,9 @@ impl SettingsApp {
                             rows.push(Row::Table(t));
                         }
                     }
+                    if name == "Studio" {
+                        self.realtime_rows(&mut rows);
+                    }
                 }
             }
         }
@@ -610,6 +626,185 @@ impl SettingsApp {
                 }
             }
         }
+    }
+
+    /// The Studio section's realtime block, from reaper-suite.
+    fn realtime_rows(&mut self, rows: &mut Vec<Row>) {
+        if !self.loaded_realtime {
+            self.loaded_realtime = true;
+            self.busy += 1;
+            let _ = self.worker.tx.send(Req::Realtime);
+        }
+        rows.push(Row::Head("Realtime".into()));
+        let install = Row::Act(
+            Act::ReaperSuiteInstall,
+            "Install reaper-suite (nirux extras install reaper-suite, in a terminal)".into(),
+        );
+        let again = Row::Act(Act::StudioRefresh, "Ask reaper-suite again".into());
+        match &self.realtime {
+            None => rows.push(Row::Note(
+                "Asking reaper-suite for the realtime status...".into(),
+            )),
+            Some(Realtime::Missing) => {
+                rows.push(Row::Note(
+                    "reaper-suite is not installed: it installs REAPER and tunes the system for realtime audio."
+                        .into(),
+                ));
+                rows.push(install);
+                rows.push(again);
+            }
+            Some(Realtime::TooOld(v)) => {
+                rows.push(Row::Note(format!(
+                    "reaper-suite {v} is too old for the status: nirux extras update (or reaper-suite --self-update)."
+                )));
+                rows.push(Row::Act(
+                    Act::ReaperSuiteInstall,
+                    "Update reaper-suite (nirux extras install reaper-suite, in a terminal)".into(),
+                ));
+                rows.push(again);
+            }
+            Some(Realtime::Failed(e)) => {
+                rows.push(Row::Note(e.clone()));
+                rows.push(again);
+            }
+            Some(Realtime::Ok { tuning: t, .. }) => {
+                let (now, ok) = match (t.usable, t.via.as_str()) {
+                    (true, "limits") => (
+                        match t.rtprio {
+                            Some(p) if p > 0 => {
+                                format!("yes, from the limits (priority up to {p})")
+                            }
+                            _ => "yes, from the limits".into(),
+                        },
+                        Some(true),
+                    ),
+                    (true, "rtkit") => (
+                        "PipeWire only, through rtkit; REAPER's own threads need the limits".into(),
+                        None,
+                    ),
+                    (true, via) => (format!("yes ({via})"), Some(true)),
+                    (false, _) => (
+                        "no: REAPER and PipeWire get no realtime scheduling".into(),
+                        Some(false),
+                    ),
+                };
+                rows.push(Row::Check(
+                    "Realtime now".into(),
+                    now,
+                    ok,
+                    "What a program started in this session gets: RLIMIT_RTPRIO from the limits, or rtkit as a fallback for PipeWire.".into(),
+                ));
+                let memlock = match t.memlock_kib {
+                    Some(-1) => "unlimited".to_string(),
+                    Some(k) if k >= 1024 => format!("{} MiB", k / 1024),
+                    Some(k) => format!("{k} KiB"),
+                    None => "?".into(),
+                };
+                rows.push(Row::Check(
+                    "Limits now".into(),
+                    format!(
+                        "realtime priority {} · locked memory {memlock}",
+                        t.rtprio
+                            .map(|p| p.to_string())
+                            .unwrap_or_else(|| "?".into())
+                    ),
+                    Some(
+                        t.rtprio.unwrap_or(0) > 0
+                            && t.memlock_kib.is_some_and(|k| k == -1 || k >= 256 * 1024),
+                    ),
+                    "The limits of this session (ulimit -r and -l). They change at the next login."
+                        .into(),
+                ));
+                rows.push(Row::Check(
+                    "Groups".into(),
+                    if t.groups.is_empty() {
+                        "none of audio, realtime".into()
+                    } else {
+                        t.groups.join(", ")
+                    },
+                    Some(!t.groups.is_empty()),
+                    "Members of audio (and realtime where it exists) get the realtime limits."
+                        .into(),
+                ));
+                for i in &t.items {
+                    if i.key == "rt-usable" {
+                        continue;
+                    }
+                    let mut help = i.hint.clone();
+                    match i.needs.as_str() {
+                        "relogin" => help.push_str(" (applies at the next login)"),
+                        "reboot" => help.push_str(" (applies after a restart)"),
+                        _ => {}
+                    }
+                    rows.push(Row::Check(
+                        if i.label.is_empty() {
+                            i.key.clone()
+                        } else {
+                            i.label.clone()
+                        },
+                        if i.detail.is_empty() {
+                            if i.ok {
+                                "ok".into()
+                            } else {
+                                "missing".into()
+                            }
+                        } else {
+                            i.detail.clone()
+                        },
+                        Some(i.ok),
+                        help.trim().to_string(),
+                    ));
+                }
+                if t.needs_relogin {
+                    rows.push(Row::Note(
+                        "Log out and in to get realtime: groups and limits apply at login.".into(),
+                    ));
+                }
+                if t.needs_reboot {
+                    rows.push(Row::Note("Restart to apply the kernel options.".into()));
+                }
+                if !t.missing.is_empty() {
+                    rows.push(Row::Note(format!("Missing: {}.", t.missing.join(", "))));
+                }
+                rows.push(Row::Info(
+                    "Tuned".into(),
+                    match (t.applied_version, &t.applied_at) {
+                        (Some(v), Some(at)) => format!("tuning {v} on {}", at.replace('T', " ")),
+                        (Some(v), None) => format!("tuning {v}"),
+                        _ => "not yet by reaper-suite".into(),
+                    },
+                ));
+                rows.push(Row::Info(
+                    "reaper-suite".into(),
+                    format!(
+                        "{} · {}{}",
+                        if t.version.is_empty() {
+                            "?"
+                        } else {
+                            &t.version
+                        },
+                        if t.distro.is_empty() { "?" } else { &t.distro },
+                        if t.laptop { " laptop" } else { "" }
+                    ),
+                ));
+                rows.push(Row::Act(
+                    Act::StudioTune,
+                    "Tune the system for realtime audio (reaper-suite --tune, in a terminal)"
+                        .into(),
+                ));
+                rows.push(again);
+            }
+        }
+    }
+
+    /// `reaper-suite --tune` as a line for the terminal.
+    fn tune_script(&self) -> Option<String> {
+        let Some(Realtime::Ok { program, tuning }) = &self.realtime else {
+            return None;
+        };
+        let mut words = vec![sources::shell_word(program)];
+        words.extend(tuning.tune_args.iter().map(|a| sources::shell_word(a)));
+        Some(words.join(" "))
     }
 
     fn update_rows(&mut self, rows: &mut Vec<Row>) {
@@ -1460,6 +1655,18 @@ impl SettingsApp {
                 self.loaded_extras = false;
                 self.rebuild();
             }
+            Act::StudioTune => match self.tune_script() {
+                Some(script) => self.ask_terminal(&script, After::Realtime),
+                None => self.status("reaper-suite has not answered yet.", Tone::Info),
+            },
+            Act::StudioRefresh => {
+                self.realtime = None;
+                self.loaded_realtime = false;
+                self.rebuild();
+            }
+            Act::ReaperSuiteInstall => {
+                self.ask_terminal("nirux extras install reaper-suite", After::Realtime)
+            }
             Act::Add(t) => {
                 let t = *t;
                 self.open_item(t, None, None);
@@ -1699,6 +1906,13 @@ impl SettingsApp {
                 Some(Row::Set(e)) => self.activate(e),
                 Some(Row::Act(a, _)) => self.run_act(&a),
                 Some(Row::Extra(i)) => self.extra_action(i, false),
+                Some(Row::Check(label, _, ok, _)) => {
+                    if ok == Some(true) {
+                        self.status(format!("{label}: nothing to do."), Tone::Ok);
+                    } else {
+                        self.run_act(&Act::StudioTune);
+                    }
+                }
                 Some(r) => self.open_row(&r),
                 None => {}
             },
@@ -1883,6 +2097,14 @@ impl SettingsApp {
                 }
                 None => (String::new(), String::new()),
             },
+            Some(Row::Check(label, value, _, help)) => (format!("{label}: {value}"), help.clone()),
+            Some(Row::Act(Act::StudioRefresh, label)) => {
+                (label.clone(), "Reads reaper-suite --tune-status again.".into())
+            }
+            Some(Row::Act(Act::StudioTune, label)) => (
+                label.clone(),
+                "Return runs it in your terminal: it asks for your password, and before it changes the kernel command line.".into(),
+            ),
             Some(Row::Act(_, label)) => (label.clone(), "Return runs it in your terminal.".into()),
             _ => (String::new(), String::new()),
         }
@@ -2126,6 +2348,25 @@ impl SettingsApp {
                     self.extras = Some((x, from));
                     self.rebuild();
                 }
+                Resp::Realtime(r) => {
+                    self.busy = self.busy.saturating_sub(1);
+                    trace(&format!(
+                        "realtime|{}",
+                        match &r {
+                            Realtime::Missing => "missing".to_string(),
+                            Realtime::TooOld(v) => format!("old|{v}"),
+                            Realtime::Failed(e) => format!("failed|{e}"),
+                            Realtime::Ok { tuning, .. } => format!(
+                                "ok|{}|{}|{}",
+                                tuning.via,
+                                tuning.items.len(),
+                                tuning.needs_relogin
+                            ),
+                        }
+                    ));
+                    self.realtime = Some(r);
+                    self.rebuild();
+                }
                 Resp::Nirux(n) => {
                     self.busy = self.busy.saturating_sub(1);
                     trace(&format!("nirux|{}", n.installed.as_deref().unwrap_or("-")));
@@ -2150,6 +2391,10 @@ impl SettingsApp {
                         After::Nirux => {
                             self.nirux = None;
                             self.loaded_nirux = false;
+                        }
+                        After::Realtime => {
+                            self.realtime = None;
+                            self.loaded_realtime = false;
                         }
                     }
                     self.rebuild();
@@ -2303,8 +2548,8 @@ impl App for SettingsApp {
             return Redraw::None;
         }
         if let Some(c) = k.ch {
-            if !k.ctrl && ('1'..='9').contains(&c) {
-                self.open_section(c as usize - '1' as usize);
+            if !k.ctrl && c.is_ascii_digit() {
+                self.open_section(section_of_digit(c));
                 self.focus = Focus::Main;
                 self.trace_sel();
                 return Redraw::Full;
@@ -2606,10 +2851,29 @@ impl SettingsApp {
     }
 }
 
+/// The section a number key opens: 1 to 9, and 0 for the tenth.
+pub fn section_of_digit(c: char) -> usize {
+    match c {
+        '0' => 9,
+        c => (c as usize).saturating_sub('1' as usize),
+    }
+}
+
+/// The number shown for section `i` (and the key that opens it).
+pub fn section_number(i: usize) -> String {
+    if i == 9 {
+        "0".into()
+    } else {
+        format!("{}", i + 1)
+    }
+}
+
 /// A section by name or number: "bar", "lock", "3", "key bindings".
 pub fn section_index(what: &str) -> Option<usize> {
     let w = what.trim().to_lowercase();
     if let Ok(n) = w.parse::<usize>() {
+        // 0 is the tenth section, as on the keyboard.
+        let n = if n == 0 { 10 } else { n };
         return (1..=SECTIONS.len()).contains(&n).then(|| n - 1);
     }
     let alias = match w.as_str() {
@@ -2619,10 +2883,34 @@ pub fn section_index(what: &str) -> Option<usize> {
         "lock" | "nirulock" => "lock screen",
         "saver" | "idle" | "niruscreensaver" => "screensaver",
         "sound" | "sounds" => "sound",
+        "studio" | "daw" | "realtime" | "recording" => "studio",
         "keys" | "bindings" | "shortcuts" => "key bindings",
         "extra" | "extras" => "extras",
         "update" | "updates" | "nirux" => "updates",
         other => other,
     };
     SECTIONS.iter().position(|s| s.to_lowercase() == alias)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sections_open_by_name_number_and_digit() {
+        assert_eq!(SECTIONS[schema::SETTING_SECTIONS - 1], "Studio");
+        assert_eq!(section_index("studio"), Some(6));
+        assert_eq!(section_index("daw"), Some(6));
+        assert_eq!(section_index("7"), Some(6));
+        assert_eq!(section_index("keys"), Some(7));
+        assert_eq!(section_index("updates"), Some(9));
+        assert_eq!(section_index("0"), Some(9));
+        assert_eq!(section_index("10"), Some(9));
+        assert_eq!(section_index("11"), None);
+        assert_eq!(section_of_digit('1'), 0);
+        assert_eq!(section_of_digit('9'), 8);
+        assert_eq!(section_of_digit('0'), 9);
+        assert_eq!(section_number(6), "7");
+        assert_eq!(section_number(9), "0");
+    }
 }

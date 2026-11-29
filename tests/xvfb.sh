@@ -12,7 +12,8 @@
 # the lists of tables (scratchpad slots from the program picker, autostart,
 # window rules with their 0-based workspaces, a save NIRUWM refuses), key
 # bindings (change, add, conflicts, the same physical key on a Swedish
-# layout, remove, restore), the screensaver preview and NIRUBAR's own file.
+# layout, remove, restore), the screensaver preview, NIRUBAR's own file
+# and the Studio section with reaper-suite's realtime status (a stand-in).
 #
 #   tests/xvfb.sh PATH/TO/nirusettings [DISPLAY_NUMBER]
 #
@@ -85,6 +86,13 @@ stand niruscreensaver 'case "$1" in --version) echo "NIRUSCREENSAVER 0.19.0" ;; 
 stand nirux 'case "$1 $2" in
 "--version ") echo "NIRUX 0.12.373" ;;
 "extras list") printf "NAME         PINNED    INSTALLED    SELECTED\nnirusys      0.1.0     0.1.0        yes\nnirusid      0.1.1     -            no\nniruamp      0.6.0     0.5.0        yes\n" ;;
+esac'
+# reaper-suite: the realtime status from a fixture; --tune only ever runs
+# in the (stand-in) terminal.
+stand reaper-suite 'case "$1" in
+--tune-status) cat "'"$F"'/reaper-suite-status.json" ;;
+--version) echo "reaper-suite 1.1.0" ;;
+*) exit 3 ;;
 esac'
 calls() { grep -c -- "$1" "$SB/calls.log" 2>/dev/null || true; }
 
@@ -340,7 +348,7 @@ echo "window rules ok"
 # Key bindings: add one on a free key, one on a taken key (asks first) that
 # is also the same physical key as super+7 here, release a built-in one
 # and put it back.
-k 7
+k 8
 wait_for 'trace|keys|2|niructl keys --json|4'
 wait_for 'trace|keyboard|.*|true'
 k a
@@ -377,6 +385,27 @@ sleep 0.6
 grep -q '^keys = "super+t"' "$C/niruwm/config.toml" && fail "super+t not restored"
 echo "key bindings ok"
 
+# Studio: its settings, the realtime status from reaper-suite, the tuning
+# in a terminal, and 0 for the tenth section.
+k 7
+wait_for 'trace|section|Studio'
+wait_for 'trace|select|niruwm:studio.auto_enable'
+wait_for 'trace|realtime|ok|none|12|true'
+k space
+wait_for 'trace|saved|niruwm:studio.auto_enable|false'
+grep -A2 '^\[studio\]' "$C/niruwm/config.toml" | grep -q '^auto_enable = false' || fail "studio.auto_enable not written"
+k End Up
+k Return
+wait_for 'trace|confirm|reaper-suite --tune'
+k Return
+wait_for 'trace|terminal|niruterm -e sh -c reaper-suite --tune'
+sleep 0.3
+[ "$(calls 'reaper-suite --tune-status --json')" -ge 2 ] || fail "the status was not asked again after the tuning"
+grep -q '^[^ ]*reaper-suite --tune$' "$SB/calls.log" && fail "the real tuning ran outside the terminal"
+k 0
+wait_for 'trace|section|Updates'
+echo "studio ok"
+
 # The screensaver preview, from the scene picker.
 k 5
 k slash
@@ -389,9 +418,9 @@ k Escape Escape
 echo "screensaver preview ok"
 
 # Extras: state from nirux; installing runs in the terminal.
-k 8
+k 9
 wait_for 'trace|extras|'
-k End Up Up
+k End Up Up Up
 k Return
 wait_for 'trace|confirm|nirux extras install nirusid'
 k Return
@@ -439,7 +468,7 @@ if [ -n "${NIRUSETTINGS_SHOTS:-}" ]; then
     sed -i 's/^theme = .*/theme = "niru-blood-of-urdr"/' "$C/niruwm/config.toml"; sleep 0.6
     k slash; typ "sound"; k Down Down; shot "$NIRUSETTINGS_SHOTS/search.png"; k Escape Escape
     sed -i 's/^theme = .*/theme = "niru-winter-nights"/' "$C/niruwm/config.toml"; sleep 0.6
-    k 8; k Down Down Down; shot "$NIRUSETTINGS_SHOTS/extras.png"
+    k 9; k Down Down Down; shot "$NIRUSETTINGS_SHOTS/extras.png"
     sed -i 's/^theme = .*/theme = "niru-nord"/' "$C/niruwm/config.toml"; sleep 0.6
     k 2; k slash; typ "numbered"; k Return; k End Up Up Up Up Up Up Up Up; shot "$NIRUSETTINGS_SHOTS/scratchpads.png"
     k Down Down Return Return; shot "$NIRUSETTINGS_SHOTS/programs.png"; k Escape Escape
@@ -447,7 +476,9 @@ if [ -n "${NIRUSETTINGS_SHOTS:-}" ]; then
     sed -i 's/^theme = .*/theme = "niru-carl-larsson"/' "$C/niruwm/config.toml"; sleep 0.6
     k slash; typ "window rules"; k Return; k Down Return; shot "$NIRUSETTINGS_SHOTS/rule.png"; k Escape Escape
     sed -i 's/^theme = .*/theme = "niru-forest-vigil"/' "$C/niruwm/config.toml"; sleep 0.6
-    k 7; k Down Down Down Down; shot "$NIRUSETTINGS_SHOTS/keys.png"
+    k 8; k Down Down Down Down; shot "$NIRUSETTINGS_SHOTS/keys.png"
+    sed -i 's/^theme = .*/theme = "niru-noir"/' "$C/niruwm/config.toml"; sleep 0.6
+    k 7; k End Up Up Up Up Up Up Up Up Up Up Up; shot "$NIRUSETTINGS_SHOTS/studio.png"
     echo "screenshots in $NIRUSETTINGS_SHOTS"
 fi
 

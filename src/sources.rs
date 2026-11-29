@@ -389,6 +389,201 @@ fn latest_seen() -> Option<String> {
     None
 }
 
+/// One check of reaper-suite's realtime status (`items` in its JSON).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct RtItem {
+    pub key: String,
+    pub label: String,
+    pub ok: bool,
+    pub detail: String,
+    pub fixable: bool,
+    pub hint: String,
+    /// "", "relogin" or "reboot": what the fix waits for.
+    pub needs: String,
+}
+
+/// `reaper-suite --tune-status --json`: whether REAPER and PipeWire can get
+/// realtime scheduling now, and what the tuning still misses.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Tuning {
+    pub version: String,
+    pub tuning_version: Option<i64>,
+    pub distro: String,
+    pub laptop: bool,
+    pub usable: bool,
+    /// "limits", "rtkit" or "none".
+    pub via: String,
+    pub rtprio: Option<i64>,
+    /// -1 is unlimited.
+    pub memlock_kib: Option<i64>,
+    pub rtkit: Option<bool>,
+    pub pipewire_rt: Option<bool>,
+    pub groups: Vec<String>,
+    pub items: Vec<RtItem>,
+    pub missing: Vec<String>,
+    pub needs_relogin: bool,
+    pub needs_reboot: bool,
+    pub applied_version: Option<i64>,
+    pub applied_at: Option<String>,
+    /// The tuning command after the program (`--tune`).
+    pub tune_args: Vec<String>,
+}
+
+/// What reaper-suite says, or why it says nothing.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Realtime {
+    /// reaper-suite is not installed.
+    Missing,
+    /// Installed, but older than the status (`--tune-status`): its version.
+    TooOld(String),
+    /// It ran and failed, or printed something else.
+    Failed(String),
+    Ok {
+        /// The program that answered (for the tune command).
+        program: String,
+        tuning: Box<Tuning>,
+    },
+}
+
+/// The reaper-suite program: `$NIRUSETTINGS_REAPER_SUITE` (tests), else the
+/// one on `$PATH`, else `~/.local/bin/reaper-suite` (its installer puts it
+/// there, which a desktop session's PATH may not have).
+pub fn reaper_suite_program() -> Option<String> {
+    if let Some(p) = std::env::var_os("NIRUSETTINGS_REAPER_SUITE").filter(|v| !v.is_empty()) {
+        let p = p.to_string_lossy().into_owned();
+        return paths::which(&p).map(|_| p);
+    }
+    if paths::which("reaper-suite").is_some() {
+        return Some("reaper-suite".into());
+    }
+    let local = paths::home().join(".local/bin/reaper-suite");
+    paths::which(&local.to_string_lossy()).map(|p| p.to_string_lossy().into_owned())
+}
+
+/// Ask reaper-suite for the realtime status (off the window's thread).
+pub fn realtime() -> Realtime {
+    let Some(program) = reaper_suite_program() else {
+        return Realtime::Missing;
+    };
+    let Some(o) = run(
+        &[program.clone(), "--tune-status".into(), "--json".into()],
+        &[],
+        Duration::from_secs(20),
+    ) else {
+        return Realtime::Failed("reaper-suite --tune-status did not answer".into());
+    };
+    if !o.ok {
+        // reaper-suite 1.0 has no --tune-status: argparse refuses it.
+        if o.stderr.contains("unrecognized arguments") || o.stderr.contains("usage:") {
+            let v = run(&[program, "--version".into()], &[], Duration::from_secs(5))
+                .and_then(|o| parse_version(&format!("{} {}", o.stdout, o.stderr)))
+                .unwrap_or_else(|| "?".into());
+            return Realtime::TooOld(v);
+        }
+        let why = o.stderr.lines().last().unwrap_or("").trim().to_string();
+        return Realtime::Failed(format!("reaper-suite --tune-status failed: {why}"));
+    }
+    match parse_tuning(&o.stdout) {
+        Some(t) => Realtime::Ok {
+            program,
+            tuning: Box::new(t),
+        },
+        None => Realtime::Failed("reaper-suite printed no status it can read".into()),
+    }
+}
+
+/// Read the JSON of `reaper-suite --tune-status --json`. Missing fields
+/// keep their defaults; unknown ones are ignored.
+pub fn parse_tuning(text: &str) -> Option<Tuning> {
+    let v: serde_json::Value = serde_json::from_str(text.trim()).ok()?;
+    let o = v.as_object()?;
+    let st = |v: Option<&serde_json::Value>| v.and_then(|x| x.as_str()).unwrap_or("").to_string();
+    let strs = |v: Option<&serde_json::Value>| -> Vec<String> {
+        v.and_then(|x| x.as_array())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    let rt = o.get("realtime").and_then(|x| x.as_object());
+    let rget = |k: &str| rt.and_then(|r| r.get(k));
+    let items = o
+        .get("items")
+        .and_then(|x| x.as_array())
+        .map(|a| {
+            a.iter()
+                .filter_map(|i| {
+                    let i = i.as_object()?;
+                    Some(RtItem {
+                        key: st(i.get("key")),
+                        label: st(i.get("label")),
+                        ok: i.get("ok").and_then(|x| x.as_bool()).unwrap_or(false),
+                        detail: st(i.get("detail")),
+                        fixable: i.get("fixable").and_then(|x| x.as_bool()).unwrap_or(false),
+                        hint: st(i.get("hint")),
+                        needs: st(i.get("needs")),
+                    })
+                })
+                .filter(|i| !i.label.is_empty() || !i.key.is_empty())
+                .collect()
+        })
+        .unwrap_or_default();
+    let applied = o.get("applied").and_then(|x| x.as_object());
+    let tune = strs(o.get("tune_command"));
+    Some(Tuning {
+        version: st(o.get("version")),
+        tuning_version: o.get("tuning_version").and_then(|x| x.as_i64()),
+        distro: st(o.get("distro")),
+        laptop: o.get("laptop").and_then(|x| x.as_bool()).unwrap_or(false),
+        usable: rget("usable").and_then(|x| x.as_bool()).unwrap_or(false),
+        via: rget("via")
+            .and_then(|x| x.as_str())
+            .unwrap_or("none")
+            .to_string(),
+        rtprio: rget("rtprio").and_then(|x| x.as_i64()),
+        memlock_kib: rget("memlock_kib").and_then(|x| x.as_i64()),
+        rtkit: rget("rtkit").and_then(|x| x.as_bool()),
+        pipewire_rt: rget("pipewire_rt").and_then(|x| x.as_bool()),
+        groups: strs(rget("groups")),
+        items,
+        missing: strs(o.get("missing")),
+        needs_relogin: o
+            .get("needs_relogin")
+            .and_then(|x| x.as_bool())
+            .unwrap_or(false),
+        needs_reboot: o
+            .get("needs_reboot")
+            .and_then(|x| x.as_bool())
+            .unwrap_or(false),
+        applied_version: applied
+            .and_then(|a| a.get("tuning_version"))
+            .and_then(|x| x.as_i64()),
+        applied_at: applied
+            .and_then(|a| a.get("at"))
+            .and_then(|x| x.as_str())
+            .map(str::to_string),
+        tune_args: if tune.len() > 1 {
+            tune[1..].to_vec()
+        } else {
+            vec!["--tune".into()]
+        },
+    })
+}
+
+/// A word for `sh -c`: quoted unless it is plainly safe.
+pub fn shell_word(w: &str) -> String {
+    if !w.is_empty()
+        && w.chars()
+            .all(|c| c.is_ascii_alphanumeric() || "-_./=+:,@".contains(c))
+    {
+        w.to_string()
+    } else {
+        format!("'{}'", w.replace('\'', "'\\''"))
+    }
+}
+
 /// A terminal command line that runs `script` and waits for Enter, the
 /// way NIRUBAR opens `nirux clean` (kitty takes the program as its trailing
 /// arguments, the others want -e).
@@ -447,6 +642,31 @@ mod tests {
         assert!(out[0].selected);
         assert_eq!(out[1].name, "nplay");
         assert_eq!(out[1].installed, None);
+    }
+
+    #[test]
+    fn tuning_status_reads_and_tolerates() {
+        let t = parse_tuning(r#"{"format":1,"version":"1.1.0","tuning_version":1,"distro":"void","laptop":true,
+          "realtime":{"usable":false,"via":"none","rtprio":0,"memlock_kib":8192,"rtkit":true,"pipewire_rt":false,"groups":["audio"]},
+          "items":[{"key":"limits","label":"rtprio/memlock limits","ok":false,"detail":"rtprio=no","fixable":true,"hint":"run the tuning","needs":"relogin"},
+                   {"key":"future","label":"Something new","ok":true,"extra":42}],
+          "missing":["rtprio/memlock limits"],"needs_relogin":true,"needs_reboot":false,
+          "applied":{"tuning_version":null,"at":null},"tune_command":["reaper-suite","--tune"],"unknown":{}}"#).unwrap();
+        assert_eq!(t.version, "1.1.0");
+        assert!(!t.usable && t.laptop && t.needs_relogin);
+        assert_eq!(t.via, "none");
+        assert_eq!(t.memlock_kib, Some(8192));
+        assert_eq!(t.items.len(), 2);
+        assert_eq!(t.items[0].needs, "relogin");
+        assert!(t.items[1].ok && t.items[1].detail.is_empty());
+        assert_eq!(t.applied_version, None);
+        assert_eq!(t.tune_args, vec!["--tune".to_string()]);
+        let bare = parse_tuning("{}").unwrap();
+        assert_eq!(bare.via, "none");
+        assert_eq!(bare.tune_args, vec!["--tune".to_string()]);
+        assert!(parse_tuning("usage: reaper-suite").is_none());
+        assert_eq!(shell_word("reaper-suite"), "reaper-suite");
+        assert_eq!(shell_word("/a b/it's"), "'/a b/it'\\''s'");
     }
 
     #[test]
