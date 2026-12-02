@@ -83,6 +83,7 @@ stand nirubar 'case "$1" in --version) echo "NIRUBAR 0.34.2" ;; --check-config) 
 stand nirulock 'echo "NIRULOCK 0.29.0"'
 stand niruterm 'exit 0'
 stand niruscreensaver 'case "$1" in --version) echo "NIRUSCREENSAVER 0.19.0" ;; esac; exit 0'
+stand nirulogin 'case "$1" in --version) echo "NIRULOGIN 0.4.0" ;; esac; exit 0'
 stand nirux 'case "$1 $2" in
 "--version ") echo "NIRUX 0.12.373" ;;
 "extras list") printf "NAME         PINNED    INSTALLED    SELECTED\nnirusys      0.1.0     0.1.0        yes\nnirusid      0.1.1     -            no\nniruamp      0.6.0     0.5.0        yes\n" ;;
@@ -416,6 +417,23 @@ k Down p
 wait_for 'trace|spawned|niruscreensaver --preview photos'
 k Escape Escape
 echo "screensaver preview ok"
+
+# The login screen style: the preview spawns nirulogin in a window, Return
+# writes nirux/login.toml and Apply asks NIRUX to sync without a password.
+k 1
+k slash
+typ "login screen"
+k Return
+wait_for 'trace|picker|nirulogin:style'
+k Down Down Down p
+wait_for 'trace|spawned|nirulogin --preview --style deck'
+k Return
+wait_for 'trace|saved|nirulogin:style|deck'
+grep -q '^style = "deck"$' "$C/nirux/login.toml" || fail "login.toml not written"
+sleep 0.3
+[ "$(calls 'nirux login sync --no-password')" -ge 1 ] || fail "Apply did not run nirux login sync"
+k Escape
+echo "login style ok"
 
 # Extras: state from nirux; installing runs in the terminal.
 k 9

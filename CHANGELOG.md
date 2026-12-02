@@ -1,5 +1,25 @@
 # Changelog
 
+# NIRUSETTINGS 0.4.0
+
+Login screen.
+
+- **Appearance, Login screen**: the NIRU Login style (ascii, classic,
+  chrome, deck or studio; default ascii) and the login wallpaper, kept in
+  NIRUX's `~/.config/nirux/login.toml`. The chrome, deck and studio looks
+  need NIRULOGIN 0.4.0; with an older one installed they are refused,
+  because it would show ascii for them.
+- `p` on the style (or on a choice in its picker) shows NIRU Login in a
+  window with `nirulogin --preview --style NAME`: no greetd, no sign-in, no
+  power actions, no change to the session's keyboard.
+- Apply runs `nirux login sync --no-password` (NIRUX 0.12.418), which
+  writes `/etc/nirulogin/theme.toml` through the one exact sudo grant NIRUX
+  installs for it. Without the grant (an older NIRUX) the next
+  `nirux update` applies it. The look changes the next time the login
+  screen starts.
+- Tests: `tests/login.rs` (schema, validation, the NIRULOGIN 0.4 gate and
+  Apply with stand-ins) and the login style in `tests/xvfb.sh`.
+
 # NIRUSETTINGS 0.3.1
 
 Prebuilt.

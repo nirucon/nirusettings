@@ -46,12 +46,17 @@ NIRUSID). It takes about 6 MB of memory, shows its first frame in 15 to
 
 ## Features
 
-- **281 settings and four lists in seven sections**, all from the
+- **283 settings and four lists in seven sections**, all from the
   components' own parsers:
   - **Appearance**: the NIRUX theme (a picker with colour swatches, your own
     themes included), font size and file, the wallpaper (on, mode, folder,
     rotation, scaling, follow the theme, art or signature picture), reduced
-    motion and the colour overrides of the appearance contract.
+    motion and the colour overrides of the appearance contract, and the
+    **login screen** (NIRU Login): its style (ascii, classic, chrome, deck or
+    studio; `p` previews it in a window, nothing is signed in) and the login
+    wallpaper. Apply runs `nirux login sync --no-password`, which writes
+    the root-owned greeter file through NIRUX's one exact sudo grant and
+    never asks for a password.
   - **Window manager**: gaps, smart gaps, borders, master share, workspaces
     and their start layouts, swallowing, the default scratchpad,
     picture in picture, programs (terminal, browser, launcher), night light

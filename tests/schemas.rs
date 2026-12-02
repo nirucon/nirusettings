@@ -27,6 +27,7 @@ fn examples(file: &str) -> Vec<(&'static str, &'static str)> {
             "../niruscreensaver/config.example.toml",
         )],
         "nirux/sounds.toml" => vec![("nirux-sounds.example.toml", "../nirux/sounds.example.toml")],
+        "nirux/login.toml" => vec![("nirux-login.example.toml", "../nirux/login.example.toml")],
         "niruwm/appearance.toml" => vec![(
             "nirux-appearance.example.toml",
             "../nirux/appearance.example.toml",

@@ -58,6 +58,7 @@ pub const BUILTIN: &[(&str, &str)] = &[
         "nirux-sounds.toml",
         include_str!("../schema/nirux-sounds.toml"),
     ),
+    ("nirulogin.toml", include_str!("../schema/nirulogin.toml")),
 ];
 
 /// The extras catalogue (descriptions for the Extras view).

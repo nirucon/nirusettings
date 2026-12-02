@@ -1,0 +1,46 @@
+# NIRUSETTINGS schema (format 1): NIRU Login, the login screen.
+# The look is a NIRUX setting in ~/.config/nirux/login.toml (NIRUX 0.12.418).
+# NIRUX writes it, with the active theme's colours, into the root-owned
+# /etc/nirulogin/theme.toml that the greeter reads: Apply runs
+# `nirux login sync --no-password`, which uses the one exact sudo grant NIRUX
+# installs for that file and never asks for a password (without the grant
+# the next `nirux update` applies it). The chrome, deck and studio looks are
+# new in NIRULOGIN 0.4.0; an older NIRULOGIN shows ascii for them, so they
+# are refused while it is installed.
+format = 1
+component = "nirulogin"
+name = "NIRU Login"
+file = "nirux/login.toml"
+new_file = "# NIRU Login (the login screen). Edit with nirux login or NIRUSETTINGS.\n"
+binary = "nirulogin"
+apply = "sync"
+
+[modes.sync]
+run = ["nirux", "login", "sync", "--no-password"]
+says = "takes effect the next time the login screen starts"
+
+[[setting]]
+key = "style"
+preview = ["nirulogin", "--preview", "--style", "{value}"]
+type = "enum"
+choices = [
+  { value = "ascii", help = "the NIRUX banner typed out above the clock and the form, like the lock screen" },
+  { value = "classic", help = "the plain NIRUX title of the first NIRU Login" },
+  { value = "chrome", help = "the NIRUX logo in chrome letters over raster bars, like the NIRUX games (NIRULOGIN 0.4 or newer)", since = "0.4" },
+  { value = "deck", help = "a hi-fi front panel like NIRUX AUDIO: LCD clock and lamp buttons (NIRULOGIN 0.4 or newer)", since = "0.4" },
+  { value = "studio", help = "flat and modern like the NIRUX Studio REAPER theme (NIRULOGIN 0.4 or newer)", since = "0.4" },
+]
+default = "ascii"
+section = "Appearance"
+group = "Login screen"
+label = "Login screen style"
+help = "The look of NIRU Login, in the active theme's colours. Every look has the same fields and keys. Preview (p) shows it in a window; nothing is signed in."
+
+[[setting]]
+key = "wallpaper"
+type = "bool"
+default = false
+section = "Appearance"
+group = "Login screen"
+label = "Login wallpaper"
+help = "The login wallpaper (nirux login-wallpaper), darkened, under the look."

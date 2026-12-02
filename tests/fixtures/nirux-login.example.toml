@@ -1,0 +1,11 @@
+# NIRU Login (the login screen): ~/.config/nirux/login.toml.
+# NIRUX writes /etc/nirulogin/theme.toml from it and the active theme.
+# Change it with `nirux login style NAME`, `nirux login wallpaper on|off`
+# or NIRUSETTINGS (Appearance, Login screen).
+
+# ascii (default), classic, chrome, deck or studio. chrome, deck and studio
+# need NIRULOGIN 0.4.0 or newer; an older one shows ascii.
+style = "ascii"
+
+# true: the login wallpaper, darkened, under the look.
+wallpaper = false
