@@ -1,5 +1,11 @@
 # Changelog
 
+# NIRUSETTINGS 0.4.1
+
+- **Lock screen, Layout**: `jussi`, a 1950s radio broadcast with Jussi
+  Björling and O helga natt (NIRULOCK 0.35.0). It is refused while an
+  older NIRULOCK is installed.
+
 # NIRUSETTINGS 0.4.0
 
 Login screen.
