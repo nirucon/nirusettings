@@ -1,6 +1,6 @@
 [package]
 name = "nirusettings"
-version = "0.4.1"
+version = "0.4.2"
 edition = "2021"
 rust-version = "1.85"
 description = "A retro settings app for the NIRUX desktop"
@@ -15,6 +15,7 @@ serde_json = "1"
 toml = { version = "0.8", features = ["preserve_order"] }
 toml_edit = "0.22"
 libc = "0.2"
+nirukit = { git = "https://github.com/nirucon/nirukit", tag = "v0.1.0" }
 png = "0.17"
 
 [profile.release]

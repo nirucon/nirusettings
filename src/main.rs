@@ -46,6 +46,7 @@ fn fail(msg: &str) -> ! {
 }
 
 fn main() {
+    nirukit::app::init("nirusettings");
     let started = std::time::Instant::now();
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut section = None;
@@ -154,7 +155,7 @@ fn main() {
         Err(e) => fail(&format!("cannot open the display: {e}")),
     };
     if std::env::var_os("NIRUSETTINGS_MULTI").is_none()
-        && gui::x::raise_running(&c, screen_no, CLAIM, gui::shell::REQUEST_PROP, what)
+        && gui::x::raise_running(&c, screen_no, CLAIM, gui::shell::request_prop(), what)
     {
         if gui::shell::trace_on() {
             eprintln!("trace|instance|raised");

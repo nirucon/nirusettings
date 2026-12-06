@@ -158,11 +158,23 @@ dependencies = [
 ]
 
 [[package]]
-name = "nirusettings"
-version = "0.4.1"
+name = "nirukit"
+version = "0.1.0"
+source = "git+https://github.com/nirucon/nirukit?tag=v0.1.0#90bfc1fe258f33a7718fa7cba074b3f506e18a74"
 dependencies = [
  "ab_glyph",
  "libc",
+ "toml",
+ "x11rb",
+]
+
+[[package]]
+name = "nirusettings"
+version = "0.4.2"
+dependencies = [
+ "ab_glyph",
+ "libc",
+ "nirukit",
  "png",
  "serde",
  "serde_json",
