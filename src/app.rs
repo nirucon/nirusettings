@@ -7,6 +7,8 @@ use crate::gui::text::{Size, Text};
 use crate::gui::theme::Theme;
 use crate::gui::x::Pointer;
 use crate::worker::{self, After, Req, Resp, Worker};
+use keymap::K;
+use nirukit::keys::{Help, Keymap};
 use nirusettings::cli;
 use nirusettings::desktop;
 use nirusettings::keys;
@@ -23,6 +25,7 @@ use toml::Value;
 const SETTLE: Duration = Duration::from_millis(350);
 const BLINK: Duration = Duration::from_millis(530);
 
+pub mod keymap;
 mod pages;
 pub use pages::{AppPicker, Form, KeyRow, KeySource, Page};
 
@@ -229,6 +232,9 @@ pub struct Colors {
 }
 
 pub struct SettingsApp {
+    /// The app's own keys and the help overlay drawn from them.
+    pub keymap: Keymap<K>,
+    pub help: Help,
     pub store: Store,
     pub themes: Vec<String>,
     pub section: usize,
@@ -393,6 +399,8 @@ impl SettingsApp {
             blink_at: None,
             has_focus: true,
             quit: false,
+            keymap: keymap::table(),
+            help: Help::default(),
             title: "NIRUSETTINGS".into(),
             busy: 0,
             loaded_keys: false,
@@ -968,7 +976,9 @@ impl SettingsApp {
         if let Some(v) = &v {
             if let Err(err) = validate::value(&st, v, self.dynamic(e)) {
                 self.status(
-                    format!("{}: {err}. Nothing was changed.", st.label),
+                    nirukit::look::Problem::new(format!("change {}", st.label), err)
+                        .next("Nothing was changed")
+                        .to_string(),
                     Tone::Err,
                 );
                 return false;
@@ -1827,23 +1837,25 @@ impl SettingsApp {
         }
     }
 
-    fn main_key(&mut self, k: &KeyEv) {
+    fn main_key(&mut self, k: &KeyEv, act: Option<K>) {
         let row = self.rows.get(self.sel).cloned();
-        let ch = k.ch;
         let on_page = !self.pages.is_empty() && !self.searching();
-        // Shift+Up/Down moves an entry of an ordered list.
-        if k.shift && matches!(k.sym, 0xff52 | 0xff54) {
-            if let Some(Row::Item(t, i)) = row {
-                self.item_move(t, i, if k.sym == 0xff52 { -1 } else { 1 });
-                return;
+        let Some(act) = act else { return };
+        match act {
+            // Shift+Up/Down moves an entry of an ordered list.
+            K::MoveUp | K::MoveDown => {
+                let d = if act == K::MoveUp { -1 } else { 1 };
+                if let Some(Row::Item(t, i)) = row {
+                    self.item_move(t, i, d);
+                } else {
+                    self.move_sel(d);
+                }
             }
-        }
-        match k.sym {
-            0xff52 => self.move_sel(-1),
-            0xff54 => self.move_sel(1),
-            0xff55 => self.page(-1),
-            0xff56 => self.page(1),
-            0xff50 => {
+            K::Up => self.move_sel(-1),
+            K::Down => self.move_sel(1),
+            K::PageUp => self.page(-1),
+            K::PageDown => self.page(1),
+            K::Home => {
                 self.sel = 0;
                 self.move_sel(0);
                 if !self.rows.get(self.sel).is_some_and(Row::selectable) {
@@ -1851,23 +1863,23 @@ impl SettingsApp {
                 }
                 self.top = 0;
             }
-            0xff57 => {
+            K::End => {
                 self.sel = self.rows.len().saturating_sub(1);
                 if !self.rows.get(self.sel).is_some_and(Row::selectable) {
                     self.move_sel(-1);
                 }
                 self.scroll_to_sel();
             }
-            0xff1b if on_page => self.close_page(true),
-            0xff1b | 0xff09 | 0xfe20 => {
-                if self.searching() && k.sym == 0xff1b {
+            K::Close if on_page => self.close_page(true),
+            K::Close | K::Sidebar => {
+                if self.searching() && act == K::Close {
                     self.query.clear();
                     self.rebuild();
                 }
                 self.focus = Focus::Side;
             }
-            0xff51 | 0xff53 => {
-                let d = if k.sym == 0xff51 { -1 } else { 1 };
+            K::Less | K::More => {
+                let d = if act == K::Less { -1 } else { 1 };
                 match row {
                     Some(Row::Set(e)) => {
                         let kind = self.store.entries[e].setting.kind;
@@ -1902,7 +1914,7 @@ impl SettingsApp {
                     _ => {}
                 }
             }
-            0xff0d | 0xff8d => match row {
+            K::Open => match row {
                 Some(Row::Set(e)) => self.activate(e),
                 Some(Row::Act(a, _)) => self.run_act(&a),
                 Some(Row::Extra(i)) => self.extra_action(i, false),
@@ -1916,13 +1928,13 @@ impl SettingsApp {
                 Some(r) => self.open_row(&r),
                 None => {}
             },
-            0xffff => match row {
+            K::Remove => match row {
                 Some(Row::Set(e)) => self.reset(e),
                 Some(Row::Extra(i)) => self.extra_action(i, true),
                 Some(r) => self.delete_row(&r),
                 None => {}
             },
-            0x20 => match row {
+            K::Toggle => match row {
                 Some(Row::Set(e)) => {
                     let st = &self.store.entries[e].setting;
                     if st.kind == Kind::Bool {
@@ -1945,63 +1957,63 @@ impl SettingsApp {
                 Some(r) => self.open_row(&r),
                 None => {}
             },
-            _ => match (ch, row) {
-                (Some('+') | Some('='), Some(Row::Set(e))) => self.step(e, 1, false),
-                (Some('-') | Some('_'), Some(Row::Set(e))) => self.step(e, -1, false),
-                (Some('+') | Some('='), Some(Row::Field(f))) => self.field_step(f, 1, false),
-                (Some('-') | Some('_'), Some(Row::Field(f))) => self.field_step(f, -1, false),
-                (Some('r'), Some(Row::Set(e))) => self.reset(e),
-                (Some('r'), Some(Row::Key(i))) => {
+            _ => match (act, row) {
+                (K::More1, Some(Row::Set(e))) => self.step(e, 1, false),
+                (K::Less1, Some(Row::Set(e))) => self.step(e, -1, false),
+                (K::More1, Some(Row::Field(f))) => self.field_step(f, 1, false),
+                (K::Less1, Some(Row::Field(f))) => self.field_step(f, -1, false),
+                (K::Reset, Some(Row::Set(e))) => self.reset(e),
+                (K::Reset, Some(Row::Key(i))) => {
                     if let Some(kr) = self.key_view.get(i).cloned() {
                         self.key_restore(&kr.keys);
                     }
                 }
-                (Some('r'), Some(Row::Released(j))) => self.released_restore(j),
-                (Some('e'), Some(Row::Set(e))) => self.open_editor(e),
-                (Some('e'), Some(Row::Field(f))) => self.field_edit_text(Target::Field(f)),
-                (Some('p'), Some(Row::Set(e))) => self.preview(e, None),
-                (Some('p'), Some(Row::Act(Act::Preview(e), _))) => self.preview(e, None),
-                (Some('p'), _)
+                (K::Reset, Some(Row::Released(j))) => self.released_restore(j),
+                (K::Edit, Some(Row::Set(e))) => self.open_editor(e),
+                (K::Edit, Some(Row::Field(f))) => self.field_edit_text(Target::Field(f)),
+                (K::Preview, Some(Row::Set(e))) => self.preview(e, None),
+                (K::Preview, Some(Row::Act(Act::Preview(e), _))) => self.preview(e, None),
+                (K::Preview, _)
                     if self.form().is_some_and(|f| {
                         self.table(f.t).fields.iter().any(|x| x.program.is_some())
                     }) =>
                 {
                     self.open_app_picker(false)
                 }
-                (Some('a'), _)
+                (K::Add, _)
                     if SECTIONS[self.section] == "Key bindings"
                         && !self.searching()
                         && self.form().is_none() =>
                 {
                     self.open_key(None)
                 }
-                (Some('a'), _) if self.form().is_none() => {
+                (K::Add, _) if self.form().is_none() => {
                     if let Some(t) = self.page_table().filter(|&t| self.table(t).slots.is_none()) {
                         self.open_item(t, None, None);
                     }
                 }
-                (Some('x'), Some(Row::Extra(i))) => self.extra_action(i, true),
-                (Some('i'), Some(Row::Extra(i))) => self.extra_action(i, false),
+                (K::ExtraRemove, Some(Row::Extra(i))) => self.extra_action(i, true),
+                (K::ExtraInstall, Some(Row::Extra(i))) => self.extra_action(i, false),
                 _ => {}
             },
         }
     }
 
-    fn side_key(&mut self, k: &KeyEv) {
-        match k.sym {
-            0xff52 => {
+    fn side_key(&mut self, act: Option<K>) {
+        match act {
+            Some(K::Up) => {
                 if self.side_sel > 0 {
                     self.open_section(self.side_sel - 1);
                 }
             }
-            0xff54 => {
+            Some(K::Down) => {
                 if self.side_sel + 1 < SECTIONS.len() {
                     self.open_section(self.side_sel + 1);
                 }
             }
-            0xff50 => self.open_section(0),
-            0xff57 => self.open_section(SECTIONS.len() - 1),
-            0xff53 | 0xff0d | 0xff8d | 0xff09 | 0x20 => {
+            Some(K::Home) => self.open_section(0),
+            Some(K::End) => self.open_section(SECTIONS.len() - 1),
+            Some(K::More | K::Open | K::Sidebar | K::Toggle) => {
                 self.focus = Focus::Main;
                 if !self.rows.get(self.sel).is_some_and(Row::selectable) {
                     self.move_sel(1);
@@ -2114,16 +2126,17 @@ impl SettingsApp {
 
     fn layout(&mut self, w: i32, h: i32) {
         let body_h = self.body.height;
-        let header_h = 44;
-        let foot_h = body_h * 2 + self.small.height + 22;
-        let side_w = (w / 5).clamp(176, 240);
-        let gap = 8;
+        let px = nirukit::look::px;
+        let header_h = px(44);
+        let foot_h = body_h * 2 + self.small.height + px(22);
+        let side_w = (w / 5).clamp(px(176), px(240));
+        let gap = px(8);
         let l = &mut self.l;
         l.w = w;
         l.h = h;
         l.header = Rect::new(0, 0, w, header_h);
-        let sw = (w / 3).clamp(180, 340);
-        l.search = Rect::new(w - sw - 14, 10, sw, 24);
+        let sw = (w / 3).clamp(px(180), px(340));
+        l.search = Rect::new(w - sw - px(14), px(10), sw, px(24));
         l.side = Rect::new(
             gap + 4,
             header_h + gap,
@@ -2137,11 +2150,16 @@ impl SettingsApp {
             h - header_h - foot_h - 2 * gap,
         );
         l.foot = Rect::new(gap + 4, h - foot_h - 2, w - 2 * gap - 8, foot_h - 4);
-        l.row_h = (body_h + 9).max(20);
-        l.side_row_h = (body_h + 13).max(24);
-        l.rows = Rect::new(l.main.x + 2, l.main.y + 26, l.main.w - 4, l.main.h - 30);
+        l.row_h = (body_h + px(9)).max(px(20));
+        l.side_row_h = (body_h + px(13)).max(px(24));
+        l.rows = Rect::new(
+            l.main.x + 2,
+            l.main.y + px(26),
+            l.main.w - 4,
+            l.main.h - px(30),
+        );
         l.visible = (l.rows.h / l.row_h).max(1) as usize;
-        l.value_x = l.main.x + (l.main.w * 47 / 100).max(200);
+        l.value_x = l.main.x + (l.main.w * 47 / 100).max(px(200));
     }
 
     /// Which main row is at (x, y).
@@ -2446,6 +2464,8 @@ pub fn short_value(st: &schema::Setting, v: &Value) -> String {
 impl App for SettingsApp {
     fn paint(&mut self, f: &mut Frame) {
         crate::draw::paint(self, f);
+        let area = Rect::new(0, 0, self.l.w, self.l.h);
+        self.help.paint(f, area, "NIRUSETTINGS keys", &self.keymap);
     }
 
     fn dirty(&mut self, _out: &mut Vec<Rect>) {}
@@ -2464,9 +2484,12 @@ impl App for SettingsApp {
         );
         if key != self.theme_key {
             self.c = crate::draw::colors(&theme.palette);
+            // HiDPI: the same sizes times the suite's scale (1 on a normal
+            // screen, so nothing changes there).
+            let s = nirukit::look::scale();
             let px = theme.font_px.round().clamp(11.0, 22.0);
-            self.body = text.size(px);
-            self.small = text.size((px - 2.0).max(10.0));
+            self.body = text.size((px * s).round());
+            self.small = text.size(((px - 2.0).max(10.0) * s).round());
             self.theme_key = key;
             let (w, h) = (self.l.w, self.l.h);
             if w > 0 {
@@ -2477,6 +2500,10 @@ impl App for SettingsApp {
     }
 
     fn key(&mut self, k: &KeyEv) -> Redraw {
+        // The help overlay holds every key while it is open.
+        if self.help.key(k) {
+            return Redraw::Full;
+        }
         if self.confirm.is_some() {
             let c = self.confirm.take().unwrap();
             if matches!(k.sym, 0xff0d | 0xff8d) || k.ch == Some('y') {
@@ -2508,7 +2535,8 @@ impl App for SettingsApp {
             self.app_picker_key(k);
             return Redraw::Full;
         }
-        if k.ctrl && k.ch == Some('s') && self.form().is_some() {
+        let act = self.keymap.lookup(k);
+        if act == Some(K::Save) && self.form().is_some() {
             self.form_save();
             return Redraw::Full;
         }
@@ -2517,47 +2545,44 @@ impl App for SettingsApp {
             return Redraw::Full;
         }
         // Keys that work everywhere else.
-        if k.ctrl && matches!(k.ch, Some('q') | Some('w')) {
-            self.quit = true;
-            return Redraw::None;
-        }
-        if (k.ctrl && k.ch == Some('z')) || (!k.ctrl && k.ch == Some('u')) {
-            self.do_undo();
-            return Redraw::Full;
-        }
-        if (k.ctrl && k.ch == Some('f')) || k.ch == Some('/') {
-            self.focus = Focus::Search;
-            self.blink = true;
-            self.blink_at = Some(Instant::now() + BLINK);
-            trace("search|open");
-            return Redraw::Full;
-        }
-        if k.ch == Some('?') {
-            let text = if self.form().is_some() {
-                "Form: ↑↓ move · ←→ change · Return edits a field · p chooses a program · Delete unsets · Ctrl+S saves · Esc cancels"
-            } else if !self.pages.is_empty() || SECTIONS[self.section] == "Key bindings" {
-                "List: Return opens · a adds · Delete removes · Shift+↑↓ moves · r restores a key · u undoes · Esc goes back"
-            } else {
-                "↑↓ move · ←→ or +/- change (Shift: ×10) · Space toggles · Return edits · r resets · u undoes · p previews · / searches · 1-9 sections · Tab sidebar · Ctrl+Q quits"
-            };
-            self.status(text, Tone::Info);
-            return Redraw::Full;
-        }
-        if k.ch == Some('q') && self.focus == Focus::Side {
-            self.quit = true;
-            return Redraw::None;
-        }
-        if let Some(c) = k.ch {
-            if !k.ctrl && c.is_ascii_digit() {
-                self.open_section(section_of_digit(c));
-                self.focus = Focus::Main;
-                self.trace_sel();
+        match act {
+            Some(K::Quit) => {
+                self.quit = true;
+                return Redraw::None;
+            }
+            Some(K::Undo) => {
+                self.do_undo();
                 return Redraw::Full;
             }
+            Some(K::Find) => {
+                self.focus = Focus::Search;
+                self.blink = true;
+                self.blink_at = Some(Instant::now() + BLINK);
+                trace("search|open");
+                return Redraw::Full;
+            }
+            Some(K::Help) => {
+                self.help.show();
+                trace("help|open");
+                return Redraw::Full;
+            }
+            Some(K::QuitFromList) if self.focus == Focus::Side => {
+                self.quit = true;
+                return Redraw::None;
+            }
+            Some(K::Section) => {
+                if let Some(c) = k.ch.filter(char::is_ascii_digit) {
+                    self.open_section(section_of_digit(c));
+                    self.focus = Focus::Main;
+                    self.trace_sel();
+                    return Redraw::Full;
+                }
+            }
+            _ => {}
         }
         match self.focus {
-            Focus::Side => self.side_key(k),
-            _ => self.main_key(k),
+            Focus::Side => self.side_key(act),
+            _ => self.main_key(k, act),
         }
         Redraw::Full
     }
@@ -2594,6 +2619,7 @@ impl App for SettingsApp {
                 }
                 Redraw::None
             }
+            Mouse::Press { .. } if self.help.mouse(m) => Redraw::Full,
             Mouse::Press { x, y, button } => {
                 self.confirm = None;
                 if self.mouse_overlay(x, y, button) {

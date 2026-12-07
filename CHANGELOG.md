@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased (p5-kit): 0.5.0
+
+The suite's key standard and look from NIRUKIT 0.6.0 (`nirukit::keys`,
+`nirukit::look`); needs NIRUKIT 0.6.0.
+
+- `?` and `F1` open a help overlay with every key of the app, drawn from
+  the same key table the keys are dispatched from (so the help and the
+  keys cannot drift apart). `?` used to put a one-line summary in the
+  status line; the overlay has all of it. `Esc`, `?`, `F1` or a click
+  outside closes it; Up and Down scroll it in a small window.
+- All earlier keys keep working: `/` and `Ctrl+F` search, `Ctrl+Q` and
+  `Ctrl+W` quit, `q` quits from the section list, `u` and `Ctrl+Z` undo,
+  `1` to `9` and `0` open a section, `i` and `x` install and remove an
+  extra. Esc closes the top layer as before (an editor, a picker, a form,
+  the search), then goes to the section list.
+- HiDPI: text, rows, the header, the search field and the sidebar follow
+  the suite's scale (`NIRU_UI_SCALE`, `ui_scale` in
+  `~/.config/niruwm/appearance.toml`, else `Xft.dpi`); at scale 1 nothing
+  changes.
+- An empty list says what to press: "No rules yet: press a to add one".
+- A value that is refused reads "Could not change Gaps: REASON. Nothing
+  was changed."
+
 # NIRUSETTINGS 0.4.3
 
 - Built on NIRUKIT 0.5.0 (was 0.1.0), the shared toolkit of the NIRUX GUI apps.

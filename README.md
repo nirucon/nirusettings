@@ -261,8 +261,8 @@ nirusettings --schemas         # the schema files in use, and their problems
 | Tab, Esc | between the sections and the settings; Esc also closes an editor |
 | `p` | preview a screensaver scene; in a form, choose a program |
 | `a` | add an entry to a list, or a key binding |
-| `?` | the keys, in the status line |
-| Ctrl+Q, `q` in the section list | quit |
+| `?`, F1 | every key, in a help overlay (Esc closes it) |
+| Ctrl+Q, Ctrl+W, `q` in the section list | quit |
 
 In a text field: Left, Right, Home, End, Backspace, Delete, Ctrl+U clears,
 Return keeps it (or says why not), Esc leaves it as it was. In the module

@@ -238,7 +238,12 @@ impl SettingsApp {
             None => {
                 let n = self.store.items(t).len();
                 if n == 0 {
-                    rows.push(Row::Note(format!("No {}s yet.", tb.item)));
+                    let key = self.keymap.key_for(super::K::Add).unwrap_or_default();
+                    rows.push(Row::Note(nirukit::look::empty_text(
+                        &format!("{}s", tb.item),
+                        &key,
+                        "add one",
+                    )));
                 }
                 for i in 0..n {
                     rows.push(Row::Item(t, i));
