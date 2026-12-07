@@ -1,0 +1,16 @@
+# What NIRUX stages for nirusettings as an app of a program generation (nirux
+# docs/design/gui-generations.md). Each source is a release asset listed in
+# SHA256SUMS; tools/bundle.sh publishes them and checks this file against them.
+bin nirusettings
+desktop nirusettings.desktop
+icon nirusettings.svg
+data schema-extras.toml nirusettings/schema/extras.toml
+data schema-nirubar-own.toml nirusettings/schema/nirubar-own.toml
+data schema-nirubar.toml nirusettings/schema/nirubar.toml
+data schema-niruidle.toml nirusettings/schema/niruidle.toml
+data schema-nirulock.toml nirusettings/schema/nirulock.toml
+data schema-nirulogin.toml nirusettings/schema/nirulogin.toml
+data schema-niruscreensaver.toml nirusettings/schema/niruscreensaver.toml
+data schema-niruwm.toml nirusettings/schema/niruwm.toml
+data schema-nirux-appearance.toml nirusettings/schema/nirux-appearance.toml
+data schema-nirux-sounds.toml nirusettings/schema/nirux-sounds.toml
