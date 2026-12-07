@@ -159,8 +159,8 @@ dependencies = [
 
 [[package]]
 name = "nirukit"
-version = "0.1.0"
-source = "git+https://github.com/nirucon/nirukit?tag=v0.1.0#90bfc1fe258f33a7718fa7cba074b3f506e18a74"
+version = "0.5.0"
+source = "git+https://github.com/nirucon/nirukit?tag=v0.5.0#2415b1fda547def63b7f7be09effe5130cf139a5"
 dependencies = [
  "ab_glyph",
  "libc",
@@ -170,7 +170,7 @@ dependencies = [
 
 [[package]]
 name = "nirusettings"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "ab_glyph",
  "libc",
