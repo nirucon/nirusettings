@@ -2535,7 +2535,7 @@ impl App for SettingsApp {
             self.app_picker_key(k);
             return Redraw::Full;
         }
-        let act = self.keymap.lookup(k);
+        let act = keymap::lookup(&self.keymap, k);
         if act == Some(K::Save) && self.form().is_some() {
             self.form_save();
             return Redraw::Full;

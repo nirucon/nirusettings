@@ -13,7 +13,9 @@ The suite's key standard and look from NIRUKIT 0.6.0 (`nirukit::keys`,
 - All earlier keys keep working: `/` and `Ctrl+F` search, `Ctrl+Q` and
   `Ctrl+W` quit, `q` quits from the section list, `u` and `Ctrl+Z` undo,
   `1` to `9` and `0` open a section, `i` and `x` install and remove an
-  extra. Esc closes the top layer as before (an editor, a picker, a form,
+  extra. As before, Ctrl and Alt do not change a key (Ctrl+Down moves
+  like Down, Ctrl+R resets like r) and Shift does not change a named key
+  that has no Shift meaning of its own. Esc closes the top layer as before (an editor, a picker, a form,
   the search), then goes to the section list.
 - HiDPI: text, rows, the header, the search field and the sidebar follow
   the suite's scale (`NIRU_UI_SCALE`, `ui_scale` in

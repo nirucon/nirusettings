@@ -3,6 +3,7 @@
 //! overlay (`?`, `F1`), so the two cannot drift apart. The suite's standard
 //! keys come first; the keys NIRUSETTINGS had before stay as aliases.
 use nirukit::keys::{Keymap, Standard};
+use nirukit::shell::KeyEv;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum K {
@@ -110,6 +111,34 @@ pub fn table() -> Keymap<K> {
         .bind("~x", K::ExtraRemove, "")
 }
 
+/// What a key does, as NIRUSETTINGS has always read it: the table first;
+/// then, as before the table, Ctrl and Alt do not change a key (Ctrl+Down
+/// moves like Down, Ctrl+R resets like r), except that Ctrl+digit does not
+/// open a section and Ctrl+U does not undo; then a named key with Shift is the key without it
+/// (Shift+Home, Shift+Enter).
+pub fn lookup(map: &Keymap<K>, k: &KeyEv) -> Option<K> {
+    if let Some(a) = map.lookup(k) {
+        return Some(a);
+    }
+    if k.logo {
+        return None;
+    }
+    let mut bare = k.clone();
+    bare.ctrl = false;
+    bare.alt = false;
+    if let Some(a) = map.lookup(&bare) {
+        return (!(k.ctrl && matches!(a, K::Section | K::Undo))).then_some(a);
+    }
+    if k.ch.is_none() && bare.shift {
+        bare.shift = false;
+        if bare.sym == 0xfe20 {
+            bare.sym = 0xff09;
+        }
+        return map.lookup(&bare).filter(|&a| !(a == K::Section && k.ctrl));
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -120,5 +149,63 @@ mod tests {
         assert!(t.problems().is_empty(), "{:?}", t.problems());
         assert_eq!(t.keys_for(K::Help), "?, F1");
         assert_eq!(t.key_for(K::Add).as_deref(), Some("a"));
+    }
+
+    fn ev(sym: u32, ctrl: bool, alt: bool, shift: bool) -> KeyEv {
+        KeyEv {
+            sym,
+            ctrl,
+            shift,
+            alt,
+            logo: false,
+            base: sym,
+            ch: nirukit::shell::keysym_char(sym),
+        }
+    }
+
+    #[test]
+    fn modifiers_do_not_change_a_key_as_before() {
+        let t = table();
+        // Ctrl or Alt with an arrow moves like the plain arrow.
+        assert_eq!(lookup(&t, &ev(0xff54, true, false, false)), Some(K::Down));
+        assert_eq!(lookup(&t, &ev(0xff52, false, true, false)), Some(K::Up));
+        assert_eq!(lookup(&t, &ev(0xff51, true, false, false)), Some(K::Less));
+        assert_eq!(lookup(&t, &ev(0xff53, false, true, false)), Some(K::More));
+        // Shift+arrows keep their own meaning, also with Ctrl.
+        assert_eq!(lookup(&t, &ev(0xff52, true, false, true)), Some(K::MoveUp));
+        assert_eq!(lookup(&t, &ev(0xff53, false, false, true)), Some(K::More));
+        // Named keys with modifiers: Shift+Home, Ctrl+Enter, Ctrl+Tab, Alt+Esc.
+        assert_eq!(lookup(&t, &ev(0xff50, false, false, true)), Some(K::Home));
+        assert_eq!(lookup(&t, &ev(0xff0d, true, false, false)), Some(K::Open));
+        assert_eq!(
+            lookup(&t, &ev(0xff09, true, false, false)),
+            Some(K::Sidebar)
+        );
+        assert_eq!(lookup(&t, &ev(0xff1b, false, true, false)), Some(K::Close));
+        // Letters with Ctrl or Alt act as the letter (Ctrl+R resets).
+        assert_eq!(
+            lookup(&t, &ev('r' as u32, true, false, false)),
+            Some(K::Reset)
+        );
+        assert_eq!(
+            lookup(&t, &ev('e' as u32, false, true, false)),
+            Some(K::Edit)
+        );
+        // Ctrl+digit never opened a section; Alt+digit did.
+        assert_eq!(lookup(&t, &ev('3' as u32, true, false, false)), None);
+        assert_eq!(
+            lookup(&t, &ev('3' as u32, false, true, false)),
+            Some(K::Section)
+        );
+        assert_eq!(lookup(&t, &ev('u' as u32, true, false, false)), None);
+        // The standard keys still win.
+        assert_eq!(
+            lookup(&t, &ev('q' as u32, true, false, false)),
+            Some(K::Quit)
+        );
+        assert_eq!(
+            lookup(&t, &ev('f' as u32, true, false, false)),
+            Some(K::Find)
+        );
     }
 }
