@@ -1,5 +1,11 @@
 # Changelog
 
+# NIRUSETTINGS 0.5.1 (2026-12-07)
+
+- The bar's modules list offers `rootname` (NIRUBAR 0.38.0): the root
+  window's name from a status script (`xsetroot -name`), with its panel
+  timeout under Panel timeouts.
+
 # NIRUSETTINGS 0.5.0 (2026-12-07)
 
 The suite's key standard and look from NIRUKIT 0.6.0 (`nirukit::keys`,

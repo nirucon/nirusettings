@@ -609,6 +609,19 @@ label = "Sun panel"
 help = "Seconds before the sun panel closes itself; 0 keeps it open until dismissed. Unset: Panels close after, under Look."
 
 [[setting]]
+key = "popup_timeout.rootname"
+type = "int"
+optional = true
+min = 0
+max = 86400
+step = 1
+unit = "s"
+section = "Bar"
+group = "Panel timeouts (nirubar/config.toml)"
+label = "Root name panel"
+help = "Seconds before the root name panel closes itself; 0 keeps it open until dismissed. Unset: Panels close after, under Look."
+
+[[setting]]
 key = "popup_timeout.calendar"
 type = "int"
 optional = true
