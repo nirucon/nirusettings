@@ -378,7 +378,9 @@ k ctrl+s
 wait_for 'trace|keyshadow|super+slash is the same key as super+7'
 k slash
 typ "tile layout"
-k Tab End Return
+# With the suite search engine the binding is the fourth hit (after Start
+# layouts, gap and smart gaps, before the battery saver).
+k Tab Down Down Down Return
 wait_for 'trace|form|niruwm:keys'
 k End Return
 wait_for 'trace|keyremoved|super+t'
