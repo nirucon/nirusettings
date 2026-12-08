@@ -1,8 +1,6 @@
 # Changelog
 
-## Unreleased (b-tidy, frugal-opt)
-
-NIRUSETTINGS 0.5.2.
+# NIRUSETTINGS 0.5.2 (2026-12-08)
 
 - New switches (owner decision 2026-12-08): Screensaver > Behaviour has
   "Battery saver: dark scene on battery" (`battery_saver`, NIRUSCREENSAVER
