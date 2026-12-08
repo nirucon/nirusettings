@@ -32,6 +32,22 @@ fn examples(file: &str) -> Vec<(&'static str, &'static str)> {
             "nirux-appearance.example.toml",
             "../nirux/appearance.example.toml",
         )],
+        "nirux/keyboard.toml" => vec![(
+            "nirux-keyboard.example.toml",
+            "../nirux/keyboard.example.toml",
+        )],
+        "niruwm/displays.toml" => vec![(
+            "nirux-displays.example.toml",
+            "../nirux/displays.example.toml",
+        )],
+        "nirunotify/config.toml" => vec![(
+            "nirunotify-config.example.toml",
+            "../nirunotify/config.example.toml",
+        )],
+        "nirulauncher/config.toml" => vec![(
+            "nirulauncher-config.example.toml",
+            "../nirulauncher/config.example.toml",
+        )],
         _ => vec![],
     }
 }
@@ -43,6 +59,10 @@ fn sources(component: &str) -> &'static [&'static str] {
         "nirubar" => &["../nirubar/src/config.rs"],
         "nirulock" => &["../nirulock/src/config.rs", "../nirulock/src/music.rs"],
         "niruscreensaver" => &["../niruscreensaver/src/config.rs"],
+        "nirunotify" => &["../nirunotify/src/config.rs"],
+        "nirulauncher" => &["../nirulauncher/src/config.rs"],
+        "nirux-keyboard" => &["../nirux/core/src/keyboard/looks.rs"],
+        "niruwm-displays" => &["../niruwm/src/bin/niructl.rs"],
         _ => &[],
     }
 }

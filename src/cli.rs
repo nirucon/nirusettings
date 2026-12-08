@@ -34,6 +34,59 @@ pub fn find(store: &Store, name: &str) -> Result<usize, String> {
     }
 }
 
+/// A switch by its id (`nirux:autoupdate`) or its name (`autoupdate`).
+pub fn find_switch<'a>(list: &'a [schema::Switch], name: &str) -> Option<&'a schema::Switch> {
+    list.iter().find(|s| s.id == name).or_else(|| {
+        let hits: Vec<&schema::Switch> = list
+            .iter()
+            .filter(|s| s.id.split_once(':').map(|x| x.1) == Some(name))
+            .collect();
+        (hits.len() == 1).then(|| hits[0])
+    })
+}
+
+/// `--get` for a switch: on, off or unknown, and what its status said.
+pub fn get_switch(sw: &schema::Switch) -> String {
+    let st = crate::sources::switch_state(sw);
+    let v = match st.on {
+        Some(true) => "on",
+        Some(false) => "off",
+        None => "unknown",
+    };
+    format!("{v}  ({})", st.line)
+}
+
+/// `--set ID on|off` for a switch: runs its command here, with this
+/// terminal (it may ask for a password), then says the new state.
+pub fn set_switch(sw: &schema::Switch, value: &str) -> Result<String, String> {
+    let on = match value.trim().to_lowercase().as_str() {
+        "on" | "true" | "yes" | "1" => true,
+        "off" | "false" | "no" | "0" => false,
+        _ => return Err(format!("{}: write on or off", sw.id)),
+    };
+    let argv = sw.command(on);
+    let (prog, args) = argv.split_first().ok_or("an empty command")?;
+    let status = std::process::Command::new(prog)
+        .args(args)
+        .status()
+        .map_err(|e| format!("cannot start {prog}: {e}"))?;
+    if !status.success() {
+        return Err(format!("{} failed ({status})", argv.join(" ")));
+    }
+    Ok(format!("{} = {}", sw.id, get_switch(sw)))
+}
+
+/// The section that holds setting or list `name` (`--show`).
+pub fn section_of(store: &Store, name: &str) -> Result<String, String> {
+    if let Some(sw) = find_switch(&schema::switches(), name) {
+        return Ok(sw.section.clone());
+    }
+    if let Some(t) = find_table(store, name) {
+        return Ok(store.tables[t].table.section.clone());
+    }
+    find(store, name).map(|e| store.entries[e].setting.section.clone())
+}
+
 fn dynamic(store: &Store, e: usize) -> Vec<String> {
     store.entries[e]
         .setting
@@ -169,6 +222,34 @@ pub fn list(store: &Store, section: Option<&str>, json: bool) -> String {
                 "{mark} {:<44} {value}  [{source}]\n",
                 id(store, e)
             ));
+        }
+    }
+    let switches: Vec<schema::Switch> = schema::switches()
+        .into_iter()
+        .filter(|sw| section.is_none_or(|s| sw.section.eq_ignore_ascii_case(s)))
+        .collect();
+    let states = crate::sources::switch_states(&switches);
+    for (sw, st) in switches.iter().zip(states) {
+        let value = match st.on {
+            Some(true) => "on",
+            Some(false) => "off",
+            None => "unknown",
+        };
+        if json {
+            rows.push(serde_json::json!({
+                "id": sw.id,
+                "section": sw.section,
+                "group": sw.group,
+                "label": sw.label,
+                "type": "switch",
+                "value": st.on,
+                "status": st.line,
+                "source": "command",
+                "modified": false,
+                "command": sw.status.join(" "),
+            }));
+        } else {
+            out.push_str(&format!("  {:<44} {value}  [command]\n", sw.id));
         }
     }
     if json {

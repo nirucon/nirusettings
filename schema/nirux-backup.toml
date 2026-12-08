@@ -1,0 +1,93 @@
+# NIRUSETTINGS schema (format 1): NIRUX backup (nirux backup, manual
+# chapter 11). Written from nirux src/88-backup.sh (NIRUX 0.13). The switch
+# "Back up this computer" (switches.toml) runs `nirux backup setup` or
+# `nirux backup off`, which write `enabled`, `key` and `recipient`; the
+# rest is here. A new file starts with the keys setup expects.
+format = 1
+component = "nirux-backup"
+name = "NIRUX backup"
+file = "nirux/backup.toml"
+new_file = "# NIRUX backup (nirux backup --help, manual chapter 11). Written by NIRUSETTINGS.\n[backup]\nenabled = false\nrecipient = \"\"\n"
+binary = "nirux"
+apply = "next"
+
+[modes.next]
+says = "used by the next backup copy (nirux backup status shows it)"
+
+[[setting]]
+key = "backup.every"
+type = "enum"
+choices = [
+  { value = "weekly", help = "a copy once a week" },
+  { value = "daily", help = "a copy every day" },
+]
+default = "weekly"
+section = "System"
+group = "Backup"
+label = "How often"
+help = "The copy is made by the nightly run while you are away."
+
+[[setting]]
+key = "backup.keep"
+type = "int"
+min = 1
+max = 30
+default = 2
+section = "System"
+group = "Backup"
+label = "Copies kept"
+help = "Copies kept for this computer; older ones are deleted."
+
+[[setting]]
+key = "backup.what"
+type = "enum"
+choices = [
+  { value = "settings", help = ".config, .local/bin, Thunderbird, keys, NIRUX and shell files" },
+  { value = "home", help = "the whole home folder except games, media, caches and programs" },
+]
+default = "settings"
+section = "System"
+group = "Backup"
+label = "What a copy holds"
+help = "Your settings, or your whole home folder."
+
+[[setting]]
+key = "backup.max_file_mb"
+type = "int"
+min = 1
+max = 1048576
+step = 256
+unit = "MB"
+default = 1024
+section = "System"
+group = "Backup"
+label = "Largest file"
+help = "Files larger than this are left out."
+
+[[setting]]
+key = "backup.destination"
+type = "path"
+pattern = "nonempty"
+default = "~/Nextcloud/Backup/nirux"
+section = "System"
+group = "Backup"
+label = "Folder for the copies"
+help = "A folder Nextcloud carries off the computer. Each computer gets a folder of its own inside it."
+
+[[setting]]
+key = "backup.include"
+type = "list"
+default = []
+section = "System"
+group = "Backup"
+label = "Also keep"
+help = "Comma separated paths relative to your home that the defaults leave out, such as Games/Saves."
+
+[[setting]]
+key = "backup.exclude"
+type = "list"
+default = []
+section = "System"
+group = "Backup"
+label = "Also leave out"
+help = "Comma separated paths relative to your home, such as .config/retroarch."

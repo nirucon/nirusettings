@@ -1,0 +1,249 @@
+# NIRUSETTINGS schema (format 1): NIRULAUNCHER and NIRUPANEL.
+# Written from nirulauncher src/config.rs and config.example.toml
+# (NIRULAUNCHER 0.26.1). Numbers outside a range are clamped there; these
+# ranges are the same. The web search engines ([[search.sources]]) stay in
+# the file.
+format = 1
+component = "nirulauncher"
+name = "NIRULAUNCHER"
+file = "nirulauncher/config.toml"
+new_file = "# NIRULAUNCHER settings. Written by NIRUSETTINGS.\n"
+binary = "nirulauncher"
+check = [["nirulauncher", "--check-config"]]
+apply = "next"
+
+[modes.next]
+says = "takes effect the next time the launcher or panel opens"
+
+[[setting]]
+key = "rank_by_usage"
+type = "bool"
+default = true
+section = "System"
+group = "Launcher"
+label = "Rank by use"
+help = "Among equally good matches, what you start often and recently comes first, and the empty field shows up to five recent rows. A better text match always wins."
+
+[[setting]]
+key = "width"
+type = "int"
+min = 320
+max = 2000
+step = 20
+unit = "px"
+default = 640
+section = "System"
+group = "Launcher"
+label = "Width"
+help = "The launcher's width, 320 to 2000 pixels (never wider than the screen)."
+
+[[setting]]
+key = "max_rows"
+type = "int"
+min = 3
+max = 40
+default = 12
+section = "System"
+group = "Launcher"
+label = "Rows shown"
+help = "At most this many result rows (3 to 40); fewer results make the window shorter."
+
+[[setting]]
+key = "row_height"
+type = "int"
+min = 16
+max = 80
+step = 2
+unit = "px"
+default = 26
+section = "System"
+group = "Launcher"
+label = "Row height"
+help = "One result row, 16 to 80 pixels."
+
+[[setting]]
+key = "padding"
+type = "int"
+min = 0
+max = 80
+step = 2
+unit = "px"
+default = 12
+section = "System"
+group = "Launcher"
+label = "Padding"
+help = "Space inside the window's edge, 0 to 80 pixels."
+
+[[setting]]
+key = "font_size"
+type = "float"
+min = 8.0
+max = 40.0
+step = 0.5
+default = 15.0
+section = "System"
+group = "Launcher"
+label = "Font size"
+help = "8 to 40."
+
+[[setting]]
+key = "hints.style"
+type = "enum"
+choices = [
+  { value = "letters", help = "a, s, d, f ... on each window" },
+  { value = "numbers", help = "1, 2, 3 ... on each window" },
+]
+default = "letters"
+section = "System"
+group = "Launcher"
+label = "Window jump labels"
+help = "The labels of the window jump (Ctrl+Alt+W)."
+
+[[setting]]
+key = "note.file"
+type = "path"
+optional = true
+section = "System"
+group = "Launcher"
+label = "Quick note file"
+help = "Where the quick note (Super+Shift+N) writes. Unset: ~/Notes/inbox.md."
+
+[[setting]]
+key = "files.enabled"
+type = "bool"
+default = true
+section = "System"
+group = "File search"
+label = "File search"
+help = "Super+O, / in the unified view and the files in NIRUPANEL's search."
+
+[[setting]]
+key = "files.roots"
+type = "list"
+min_items = 1
+default = ["~"]
+section = "System"
+group = "File search"
+label = "Folders searched"
+help = "Comma separated; ~ is your home folder."
+
+[[setting]]
+key = "files.backend"
+type = "enum"
+choices = [
+  { value = "auto", help = "plocate or locate when its database covers the folders, else fd, else the built-in walk" },
+  { value = "plocate", help = "always plocate" },
+  { value = "locate", help = "always locate" },
+  { value = "fd", help = "always fd (or fdfind)" },
+  { value = "builtin", help = "the launcher's own bounded walk" },
+]
+default = "auto"
+section = "System"
+group = "File search"
+label = "Search with"
+help = "Which tool finds the files."
+
+[[setting]]
+key = "files.max_results"
+type = "int"
+min = 1
+max = 500
+step = 10
+default = 50
+section = "System"
+group = "File search"
+label = "Most results"
+help = "At most this many files per search (1 to 500)."
+
+[[setting]]
+key = "files.show_hidden"
+type = "bool"
+default = false
+section = "System"
+group = "File search"
+label = "Hidden files too"
+help = "On: files and folders whose names start with a dot are found too."
+
+[[setting]]
+key = "panel.modules"
+type = "list"
+item = "enum"
+unique = true
+ordered = true
+choices = [
+  { value = "apps", help = "The apps you use most, with their icons" },
+  { value = "today", help = "Date, week, weather, name day and today's events" },
+  { value = "system", help = "CPU, memory, disk, temperature and battery" },
+  { value = "updates", help = "NIRUX and system package updates" },
+  { value = "media", help = "What NIRUAMP plays, with play and pause" },
+  { value = "clipboard", help = "The newest clipboard entries" },
+  { value = "notifications", help = "What NIRUNOTIFY showed" },
+  { value = "computers", help = "Your computers on Tailscale" },
+  { value = "toggles", help = "Do not disturb, night light, Wi-Fi and Bluetooth" },
+  { value = "power", help = "Lock, sleep, log out, restart and shut down" },
+  { value = "keys", help = "Lets the search find key bindings" },
+]
+default = ["apps", "today", "system", "updates", "media", "clipboard", "notifications", "computers", "toggles", "power", "keys"]
+section = "System"
+group = "NIRUPANEL"
+label = "Modules"
+help = "What NIRUPANEL (Super+Space) shows, in order. A module left out is not shown."
+
+[[setting]]
+key = "panel.app_rows"
+type = "int"
+min = 1
+max = 4
+default = 2
+section = "System"
+group = "NIRUPANEL"
+label = "Rows of apps"
+help = "1 to 4 rows of app icons."
+
+[[setting]]
+key = "panel.search"
+type = "list"
+item = "enum"
+unique = true
+choices = [
+  { value = "apps", help = "Apps" },
+  { value = "keys", help = "Key bindings" },
+  { value = "settings", help = "Settings and actions" },
+  { value = "computers", help = "Computers on Tailscale" },
+  { value = "manual", help = "Topics of the NIRUX manual" },
+  { value = "files", help = "Files, from two letters on" },
+]
+default = ["apps", "keys", "settings", "computers", "manual", "files"]
+section = "System"
+group = "NIRUPANEL"
+label = "The search finds"
+help = "What NIRUPANEL's search field finds. Empty: apps only."
+
+[[setting]]
+key = "panel.computers.rows"
+type = "int"
+min = 1
+max = 4
+default = 2
+section = "System"
+group = "NIRUPANEL"
+label = "Rows of computers"
+help = "1 to 4 rows of computers in the computers module."
+
+[[setting]]
+key = "panel.computers.hosts"
+type = "list"
+default = []
+section = "System"
+group = "NIRUPANEL"
+label = "Computers shown"
+help = "Comma separated names, in the order to show them. Empty: this computer and your others on Tailscale."
+
+[[setting]]
+key = "panel.computers.hide"
+type = "list"
+default = []
+section = "System"
+group = "NIRUPANEL"
+label = "Computers left out"
+help = "Comma separated names never shown."

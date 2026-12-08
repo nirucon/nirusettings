@@ -18,8 +18,10 @@ use std::path::{Path, PathBuf};
 pub const FORMAT: i64 = 1;
 
 /// The sections of the window, in order. Settings name one of the first
-/// `SETTING_SECTIONS`; the last three are views of their own. The keys 1 to
-/// 9 open the first nine, 0 the tenth.
+/// `SETTING_SECTIONS`; the last two are views of their own. The keys 1 to
+/// 9 open the first nine, 0 the tenth. System holds NIRUX's own settings
+/// and switches, the installed versions and the update actions (until
+/// 0.6.0 those were a view called Updates).
 pub const SECTIONS: &[&str] = &[
     "Appearance",
     "Window manager",
@@ -28,13 +30,13 @@ pub const SECTIONS: &[&str] = &[
     "Screensaver",
     "Sound",
     "Studio",
+    "System",
     "Key bindings",
     "Extras",
-    "Updates",
 ];
 
 /// How many of `SECTIONS` hold settings (the rest are views).
-pub const SETTING_SECTIONS: usize = 7;
+pub const SETTING_SECTIONS: usize = 8;
 
 /// The built-in schema files, in the order their settings are listed.
 pub const BUILTIN: &[(&str, &str)] = &[
@@ -59,7 +61,41 @@ pub const BUILTIN: &[(&str, &str)] = &[
         include_str!("../schema/nirux-sounds.toml"),
     ),
     ("nirulogin.toml", include_str!("../schema/nirulogin.toml")),
+    (
+        "nirux-keyboard.toml",
+        include_str!("../schema/nirux-keyboard.toml"),
+    ),
+    (
+        "niruwm-displays.toml",
+        include_str!("../schema/niruwm-displays.toml"),
+    ),
+    ("nirunotify.toml", include_str!("../schema/nirunotify.toml")),
+    (
+        "nirulauncher.toml",
+        include_str!("../schema/nirulauncher.toml"),
+    ),
+    (
+        "nirux-backup.toml",
+        include_str!("../schema/nirux-backup.toml"),
+    ),
+    (
+        "nirux-snapshots.toml",
+        include_str!("../schema/nirux-snapshots.toml"),
+    ),
+    (
+        "nirux-fleet.toml",
+        include_str!("../schema/nirux-fleet.toml"),
+    ),
+    ("nirux-sync.toml", include_str!("../schema/nirux-sync.toml")),
+    (
+        "nirux-browser.toml",
+        include_str!("../schema/nirux-browser.toml"),
+    ),
 ];
+
+/// The switches: settings that are a `nirux` command rather than a key in
+/// a file (the nightly update, the backup, the boot look, ...).
+pub const SWITCHES: &str = include_str!("../schema/switches.toml");
 
 /// The extras catalogue (descriptions for the Extras view).
 pub const EXTRAS: &str = include_str!("../schema/extras.toml");
@@ -640,6 +676,91 @@ pub fn load_with(dir: Option<&Path>) -> (Vec<Schema>, Vec<String>) {
     (out, warnings)
 }
 
+/// A setting that is a command, not a key in a file: `status` tells whether
+/// it is on (its first line contains one of `on_when`), `on` and `off`
+/// switch it. The commands are argument lists, never run by a shell. The
+/// window runs `on` and `off` in a terminal, since they may ask for a
+/// password; `nirusettings --set ID on|off` runs them in the one it was
+/// started from.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Switch {
+    /// `component:name`, as setting ids are (`nirux:autoupdate`).
+    pub id: String,
+    pub label: String,
+    #[serde(default)]
+    pub help: String,
+    pub section: String,
+    #[serde(default)]
+    pub group: String,
+    pub status: Vec<String>,
+    pub on_when: Vec<String>,
+    pub on: Vec<String>,
+    pub off: Vec<String>,
+}
+
+impl Switch {
+    /// Whether the first line of `status` output says it is on.
+    pub fn is_on(&self, output: &str) -> bool {
+        let first = output.lines().next().unwrap_or("").to_lowercase();
+        self.on_when
+            .iter()
+            .any(|w| first.contains(&w.to_lowercase()))
+    }
+
+    /// The command that switches it on (`true`) or off.
+    pub fn command(&self, on: bool) -> &[String] {
+        if on {
+            &self.on
+        } else {
+            &self.off
+        }
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SwitchFile {
+    format: i64,
+    #[serde(rename = "switch", default)]
+    switches: Vec<Switch>,
+}
+
+/// Parse a switches file and check it in itself.
+pub fn parse_switches(text: &str) -> Result<Vec<Switch>, String> {
+    let f: SwitchFile = toml::from_str(text).map_err(|e| format!("switches.toml: {e}"))?;
+    if f.format != FORMAT {
+        return Err(format!("switches.toml: format {}", f.format));
+    }
+    let mut seen = std::collections::HashSet::new();
+    for s in &f.switches {
+        let at = |m: &str| format!("switches.toml: switch {}: {m}", s.id);
+        if !seen.insert(s.id.clone()) || !s.id.contains(':') {
+            return Err(at("needs a unique component:name id"));
+        }
+        if !SECTIONS[..SETTING_SECTIONS].contains(&s.section.as_str()) {
+            return Err(at(&format!("unknown section {:?}", s.section)));
+        }
+        if s.status.is_empty() || s.on.is_empty() || s.off.is_empty() || s.on_when.is_empty() {
+            return Err(at("needs status, on_when, on and off"));
+        }
+    }
+    Ok(f.switches)
+}
+
+/// The switches: `switches.toml` in the override folder when it parses,
+/// else the built-in one.
+pub fn switches() -> Vec<Switch> {
+    switches_with(Some(&override_dir()))
+}
+
+pub fn switches_with(dir: Option<&Path>) -> Vec<Switch> {
+    dir.and_then(|d| std::fs::read_to_string(d.join("switches.toml")).ok())
+        .and_then(|t| parse_switches(&t).ok())
+        .or_else(|| parse_switches(SWITCHES).ok())
+        .unwrap_or_default()
+}
+
 #[derive(Clone, Debug, Deserialize)]
 pub struct Extra {
     pub name: String,
@@ -681,6 +802,42 @@ mod tests {
             assert!(!s.settings.is_empty(), "{name} has no settings");
         }
         assert!(extras_with(None).len() >= 10);
+        let sw = parse_switches(SWITCHES).unwrap_or_else(|e| panic!("{e}"));
+        assert!(sw.iter().any(|s| s.id == "nirux:autoupdate"));
+    }
+
+    #[test]
+    fn a_switch_reads_its_status_line() {
+        let sw = parse_switches(SWITCHES).unwrap();
+        let get = |id: &str| sw.iter().find(|s| s.id == id).unwrap();
+        // The first lines `nirux ... status` prints (NIRUX 0.13).
+        let cases = [
+            ("nirux:autoupdate", "Nightly update: yes (settings: /etc/nirux/autoupdate.conf)\nUser: niru", true),
+            ("nirux:autoupdate", "Nightly update: no (settings: /etc/nirux/autoupdate.conf)", false),
+            ("nirux:checkup", "Checkup: yes (settings: /etc/nirux/checkup.conf)", true),
+            ("nirux:checkup", "Checkup: no (settings: /etc/nirux/checkup.conf)", false),
+            ("nirux:backup", "backup: on for othala, weekly, keeping 2, settings", true),
+            ("nirux:backup", "backup: off for othala (nirux backup setup switches it on)", false),
+            ("nirux:hibernate", "nirusleep: off (sleep is plain suspend)", false),
+            ("nirux:hibernate", "nirusleep 0.3.0: on\n  swap file  /swapfile", true),
+            ("nirux:boot", "NIRUX boot look: yes", true),
+            ("nirux:boot", "NIRUX boot look: off (nirux boot on turns it on)", false),
+            ("nirux:widevine", "widevine: 4.10.3050.0 on, Netflix and other protected video play in Helium", true),
+            ("nirux:widevine", "widevine: off (nirux widevine on turns it on)", false),
+            ("nirux:widevine", "widevine: not installed, so Netflix and other protected video do not play in Helium", false),
+            ("nirux:browser-m365", "microsoft 365 sign-in: on\npolicy: x", true),
+            ("nirux:browser-m365", "microsoft 365 sign-in: off", false),
+            // Only the first line counts.
+            ("nirux:checkup", "Checkup: no\nyes", false),
+        ];
+        for (id, out, on) in cases {
+            assert_eq!(get(id).is_on(out), on, "{id}: {out}");
+        }
+        assert_eq!(
+            get("nirux:autoupdate").command(true),
+            ["nirux", "autoupdate", "enable"]
+        );
+        assert!(parse_switches("format = 1\n[[switch]]\nid = \"x\"\nlabel = \"X\"\nsection = \"System\"\nstatus = [\"a\"]\non_when = [\"on\"]\non = [\"a\"]\noff = [\"b\"]\n").is_err());
     }
 
     #[test]

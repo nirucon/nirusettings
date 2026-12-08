@@ -1,0 +1,165 @@
+# NIRUSETTINGS schema (format 1): NIRUNOTIFY, notifications and the OSD.
+# Written from nirunotify src/config.rs (Config::from_value) and
+# config.example.toml (NIRUNOTIFY 0.12.1). Out-of-range numbers are clamped
+# there; these ranges are the same. Font and margin come from
+# niruwm/appearance.toml unless set here.
+format = 1
+component = "nirunotify"
+name = "NIRUNOTIFY"
+file = "nirunotify/config.toml"
+new_file = "# NIRUNOTIFY settings. Written by NIRUSETTINGS.\n"
+binary = "nirunotify"
+check = [["nirunotify", "--check-config"]]
+apply = "reload"
+
+[modes.reload]
+run = ["niructl", "reload"]
+says = "applied live (niructl reload)"
+live = true
+
+[[setting]]
+key = "position"
+type = "enum"
+choices = ["top-right", "top-left", "bottom-right", "bottom-left"]
+default = "top-right"
+section = "System"
+group = "Notifications"
+label = "Corner"
+help = "Where notifications appear."
+
+[[setting]]
+key = "monitor"
+type = "string"
+default = ""
+section = "System"
+group = "Notifications"
+label = "Screen"
+help = "Empty or focused: the screen with the focused window; pointer: under the mouse; primary: the RandR primary; or an output name such as DP-1. Also for the volume and brightness OSD."
+
+[[setting]]
+key = "width"
+type = "int"
+min = 220
+max = 900
+step = 20
+unit = "px"
+default = 360
+section = "System"
+group = "Notifications"
+label = "Width"
+help = "Width of a notification, 220 to 900 pixels."
+
+[[setting]]
+key = "margin"
+type = "int"
+min = 0
+max = 100
+step = 2
+unit = "px"
+optional = true
+section = "System"
+group = "Notifications"
+label = "Margin"
+help = "Gap from the screen edge and between notifications. Unset: the margin of NIRUX appearance."
+
+[[setting]]
+key = "max_visible"
+type = "int"
+min = 1
+max = 12
+default = 5
+section = "System"
+group = "Notifications"
+label = "Shown at once"
+help = "At most this many notifications on screen (1 to 12); the rest wait in the history."
+
+[[setting]]
+key = "default_timeout_ms"
+type = "int"
+min = 500
+max = 600000
+step = 500
+unit = "ms"
+default = 6000
+section = "System"
+group = "Notifications"
+label = "Time on screen"
+help = "How long a notification stays when its program does not say."
+
+[[setting]]
+key = "max_timeout_ms"
+type = "int"
+min = 1000
+max = 600000
+step = 1000
+unit = "ms"
+default = 60000
+section = "System"
+group = "Notifications"
+label = "Longest time on screen"
+help = "No notification stays longer, even one its program asks to keep."
+
+[[setting]]
+key = "critical_timeout_ms"
+type = "int"
+min = 1000
+max = 600000
+step = 1000
+unit = "ms"
+default = 30000
+section = "System"
+group = "Notifications"
+label = "Time on screen for urgent ones"
+help = "How long an urgent notification stays."
+
+[[setting]]
+key = "critical_ignore_dnd"
+type = "bool"
+default = false
+section = "System"
+group = "Notifications"
+label = "Urgent ones show during do not disturb"
+help = "On: an urgent notification shows even with do not disturb on."
+
+[[setting]]
+key = "away_summary"
+type = "bool"
+default = true
+section = "System"
+group = "Notifications"
+label = "While you were away card"
+help = "After a long lock, what came meanwhile is one card instead of a pile of notifications. Urgent ones still show on their own."
+
+[[setting]]
+key = "away_after_minutes"
+type = "int"
+min = 1
+max = 240
+step = 5
+unit = "min"
+default = 10
+section = "System"
+group = "Notifications"
+label = "Away after a lock of"
+help = "A lock at least this long gives the While you were away card (1 to 240 minutes)."
+
+[[setting]]
+key = "font_size"
+type = "float"
+min = 8.0
+max = 32.0
+step = 0.5
+optional = true
+section = "System"
+group = "Notifications"
+label = "Font size"
+help = "8 to 32. Unset: the font size of NIRUX appearance."
+
+[[setting]]
+key = "font_path"
+type = "path"
+optional = true
+section = "System"
+group = "Notifications"
+label = "Font file"
+help = "A .ttf or .otf file. Unset: the font of NIRUX appearance."

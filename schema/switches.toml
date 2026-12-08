@@ -1,0 +1,86 @@
+# NIRUSETTINGS switches (format 1): settings that are a `nirux` command, not
+# a key in a file. `status` is asked when the System section opens; the
+# first line of its output contains one of `on_when` when the switch is on.
+# `on` and `off` run in a terminal from the window (they may ask for your
+# password), or in your own with `nirusettings --set ID on|off`.
+# Written from nirux src/60-system-rules.sh, 87-sleep-autoupdate.sh,
+# 88-backup.sh, 63-boot.sh, 64-sleep.sh, 42-widevine.sh and
+# 31-browser-addon.sh (NIRUX 0.13).
+format = 1
+
+[[switch]]
+id = "nirux:autoupdate"
+section = "System"
+group = "Updates"
+label = "Nightly update"
+help = "NIRUX updates itself at night while nobody is using the computer (nirux autoupdate). Needs your password once to switch."
+status = ["nirux", "autoupdate", "status"]
+on_when = ["Nightly update: yes"]
+on = ["nirux", "autoupdate", "enable"]
+off = ["nirux", "autoupdate", "disable"]
+
+[[switch]]
+id = "nirux:checkup"
+section = "System"
+group = "Updates"
+label = "Weekly checkup"
+help = "A weekly check and clean of the system, with a report (nirux checkup)."
+status = ["nirux", "checkup", "status"]
+on_when = ["Checkup: yes"]
+on = ["nirux", "checkup", "enable"]
+off = ["nirux", "checkup", "disable"]
+
+[[switch]]
+id = "nirux:backup"
+section = "System"
+group = "Backup"
+label = "Back up this computer"
+help = "An encrypted copy of your settings (or your home) to Nextcloud. On: nirux backup setup asks for the backup passphrase once. Off: nirux backup off."
+status = ["nirux", "backup", "status"]
+on_when = ["backup: on"]
+on = ["nirux", "backup", "setup"]
+off = ["nirux", "backup", "off"]
+
+[[switch]]
+id = "nirux:hibernate"
+section = "System"
+group = "Boot and sleep"
+label = "Hibernate after sleeping"
+help = "NIRUSLEEP: sleep that saves to disk after a while (Window manager > Battery and power sets the minutes). Needs your password."
+status = ["nirux", "hibernate", "status"]
+on_when = [": on"]
+on = ["nirux", "hibernate", "on"]
+off = ["nirux", "hibernate", "off"]
+
+[[switch]]
+id = "nirux:boot"
+section = "System"
+group = "Boot and sleep"
+label = "NIRUX boot look"
+help = "The NIRUX GRUB menu and boot splash with the disk password prompt (nirux boot). Needs your password."
+status = ["nirux", "boot", "status"]
+on_when = ["boot look: yes", "boot look: on"]
+on = ["nirux", "boot", "on"]
+off = ["nirux", "boot", "off"]
+
+[[switch]]
+id = "nirux:widevine"
+section = "System"
+group = "Browser"
+label = "Protected video in Helium"
+help = "The Widevine module, so Netflix and other protected video play in Helium (nirux widevine)."
+status = ["nirux", "widevine", "status"]
+on_when = [" on,"]
+on = ["nirux", "widevine", "on"]
+off = ["nirux", "widevine", "off"]
+
+[[switch]]
+id = "nirux:browser-m365"
+section = "System"
+group = "Browser"
+label = "Microsoft 365 sign-in in Helium"
+help = "Lets Teams and Microsoft 365 sign in inside Helium (nirux browser-m365). Needs your password."
+status = ["nirux", "browser-m365", "status"]
+on_when = ["sign-in: on"]
+on = ["nirux", "browser-m365", "on"]
+off = ["nirux", "browser-m365", "off"]

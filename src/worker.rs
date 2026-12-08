@@ -4,7 +4,8 @@
 use crate::gui::shell::Waker;
 use nirusettings::desktop::{self, App};
 use nirusettings::keys::Binding;
-use nirusettings::sources::{self, Extra, Key, Nirux, Realtime};
+use nirusettings::schema::Switch;
+use nirusettings::sources::{self, Extra, Key, Nirux, Realtime, SwitchState};
 use nirusettings::writer::{Done, Job, Writer};
 use std::sync::mpsc::{channel, Receiver, Sender};
 
@@ -15,6 +16,8 @@ pub enum After {
     Nirux,
     /// The realtime status (Studio).
     Realtime,
+    /// The switches (System).
+    Switches,
 }
 
 pub enum Req {
@@ -25,6 +28,8 @@ pub enum Req {
     /// reaper-suite's realtime status.
     Realtime,
     Versions(Vec<String>),
+    /// Ask every switch for its state.
+    Switches(Vec<Switch>),
     Terminal {
         argv: Vec<String>,
         after: After,
@@ -48,6 +53,7 @@ pub enum Resp {
     Nirux(Nirux),
     Realtime(Realtime),
     Versions(Vec<(String, Option<String>)>),
+    Switches(Vec<SwitchState>),
     TerminalDone {
         after: After,
         error: Option<String>,
@@ -96,6 +102,7 @@ pub fn start(waker: Waker) -> Worker {
                 }
                 Req::Nirux => Resp::Nirux(sources::nirux()),
                 Req::Realtime => Resp::Realtime(sources::realtime()),
+                Req::Switches(list) => Resp::Switches(sources::switch_states(&list)),
                 Req::Versions(bins) => Resp::Versions(
                     bins.into_iter()
                         .map(|b| {

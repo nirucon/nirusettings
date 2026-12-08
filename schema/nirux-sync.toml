@@ -1,0 +1,44 @@
+# NIRUSETTINGS schema (format 1): what `nirux sync` copies between your
+# machines (manual chapter 11). Written from nirux src/82-sync.sh (NIRUX
+# 0.13).
+format = 1
+component = "nirux-sync"
+name = "NIRUX sync"
+file = "nirux/sync.toml"
+new_file = "# NIRUX sync (nirux sync items). Written by NIRUSETTINGS.\n"
+binary = "nirux"
+apply = "next"
+
+[modes.next]
+says = "used by the next nirux sync"
+
+[[setting]]
+key = "sync.items"
+type = "list"
+item = "enum"
+unique = true
+min_items = 1
+choices = [
+  { value = "quotes", help = "The lock screen quotes" },
+  { value = "keys.d", help = "Key bindings added by programs" },
+  { value = "theme", help = "The theme (only the theme key of config.toml)" },
+  { value = "lock", help = "Lock screen and screensaver settings" },
+  { value = "launcher", help = "Launcher settings and favourites" },
+  { value = "sounds", help = "Event sounds and your own sound files" },
+  { value = "sid", help = "~/Music/SID with Songlengths.md5" },
+]
+default = ["quotes", "keys.d", "theme", "lock", "launcher", "sounds", "sid"]
+section = "System"
+group = "Sync between machines"
+label = "What sync copies"
+help = "The items nirux sync push and pull copy when you name none."
+
+[[setting]]
+key = "sync.exclude"
+type = "list"
+unique = true
+default = []
+section = "System"
+group = "Sync between machines"
+label = "Never copied"
+help = "Comma separated item names, or paths under your home such as ~/.config/niru/quotes/."

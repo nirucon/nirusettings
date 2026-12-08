@@ -1,0 +1,453 @@
+# NIRUSETTINGS schema (format 1): NIRUX keyboard lighting.
+# Written from nirux keyboard.example.toml and src/66-keyboard.sh (NIRUX
+# 0.13). NIRUX's keyboard watcher rereads the file within two seconds;
+# without the file it uses these defaults. Colours are "theme" (the theme
+# accent), "keep" or six hex digits; effects are a name (`nirux keyboard
+# effects` lists them) or a number.
+format = 1
+component = "nirux-keyboard"
+name = "NIRUX keyboard"
+file = "nirux/keyboard.toml"
+new_file = "# NIRUX keyboard lighting (nirux keyboard status). Written by NIRUSETTINGS.\n"
+binary = "nirux"
+apply = "watch"
+
+[modes.watch]
+says = "applied within two seconds (nirux keyboard status shows it)"
+live = true
+
+
+[[setting]]
+key = "keyboard.enabled"
+type = "bool"
+default = true
+section = "Appearance"
+group = "Keyboard lighting"
+label = "Keyboard lighting follows NIRUX"
+help = "Off: NIRUX never touches the lighting of a QMK/VIA keyboard (Keychron and others)."
+
+[[setting]]
+key = "keyboard.follow_modes"
+type = "bool"
+default = true
+section = "Appearance"
+group = "Keyboard lighting"
+label = "Looks for screensaver, lock, studio, games"
+help = "Off: only the theme look, no screensaver, lock, studio or game looks."
+
+[[setting]]
+key = "keyboard.games"
+type = "list"
+default = ["nirux-thegame", "nirux-ii", "nirux-iii", "nirux-iv"]
+section = "Appearance"
+group = "Keyboard lighting"
+label = "Programs that count as a game"
+help = "Process names; while one runs the keyboard shows the game look."
+
+[[setting]]
+key = "keyboard.recording_lamp"
+type = "bool"
+default = true
+section = "Appearance"
+group = "Keyboard status lights"
+label = "Recording lamp"
+help = "Keychron only: red while REAPER records or has a track armed (needs reaper-suite 1.4.0 or later)."
+
+[[setting]]
+key = "keyboard.notification_flash"
+type = "bool"
+default = true
+section = "Appearance"
+group = "Keyboard status lights"
+label = "Flash for critical notifications"
+help = "Keychron only: a short pulse for critical notifications and three flashes for a VMA alert. Normal notifications never flash."
+
+[[setting]]
+key = "keyboard.flash_gap"
+type = "int"
+min = 2
+max = 600
+step = 5
+unit = "s"
+default = 10
+section = "Appearance"
+group = "Keyboard status lights"
+label = "Seconds between two flashes"
+help = "At least this long between two critical notification flashes (2 to 600), so a burst never strobes. A VMA always gets through."
+
+[[setting]]
+key = "keyboard.mic_lamp"
+type = "bool"
+default = true
+section = "Appearance"
+group = "Keyboard status lights"
+label = "Flash when the microphone is muted"
+help = "Keychron only: a short red flash when the default microphone is muted."
+
+[[setting]]
+key = "keyboard.mic_glow"
+type = "bool"
+default = true
+section = "Appearance"
+group = "Keyboard status lights"
+label = "Glow while the microphone is muted"
+help = "Keychron only: a dull red glow for as long as the microphone stays muted."
+
+[[setting]]
+key = "keyboard.camera_lamp"
+type = "bool"
+default = true
+section = "Appearance"
+group = "Keyboard status lights"
+label = "Glow while a camera is in use"
+help = "Keychron only: a calm magenta glow while a camera is in use."
+
+[[setting]]
+key = "keyboard.theme.color"
+type = "string"
+pattern = "kbcolor"
+default = "theme"
+section = "Appearance"
+group = "Keyboard: while you work"
+label = "Colour"
+help = "theme (the theme accent), keep, or a colour like ff0000."
+
+[[setting]]
+key = "keyboard.theme.effect"
+type = "string"
+pattern = "word"
+default = "solid"
+section = "Appearance"
+group = "Keyboard: while you work"
+label = "Effect"
+help = "solid, breathing, another effect name (nirux keyboard effects lists them) or its number."
+
+[[setting]]
+key = "keyboard.theme.brightness"
+type = "int"
+min = 0
+max = 255
+step = 5
+default = 180
+section = "Appearance"
+group = "Keyboard: while you work"
+label = "Brightness"
+help = "0 to 255; 0 is dark."
+
+[[setting]]
+key = "keyboard.theme.speed"
+type = "int"
+min = 0
+max = 255
+step = 5
+default = 64
+section = "Appearance"
+group = "Keyboard: while you work"
+label = "Speed"
+help = "0 to 255: how fast an effect moves."
+
+[[setting]]
+key = "keyboard.screensaver.effect"
+type = "string"
+pattern = "word"
+default = "breathing"
+section = "Appearance"
+group = "Keyboard: while the screensaver runs"
+label = "Effect"
+help = "solid, breathing, another effect name (nirux keyboard effects lists them) or its number."
+
+[[setting]]
+key = "keyboard.screensaver.brightness"
+type = "int"
+min = 0
+max = 255
+step = 5
+default = 160
+section = "Appearance"
+group = "Keyboard: while the screensaver runs"
+label = "Brightness"
+help = "0 to 255; 0 is dark."
+
+[[setting]]
+key = "keyboard.screensaver.speed"
+type = "int"
+min = 0
+max = 255
+step = 5
+default = 40
+section = "Appearance"
+group = "Keyboard: while the screensaver runs"
+label = "Speed"
+help = "0 to 255: how fast an effect moves."
+
+[[setting]]
+key = "keyboard.lock.brightness"
+type = "int"
+min = 0
+max = 255
+step = 5
+default = 0
+section = "Appearance"
+group = "Keyboard: while the screen is locked"
+label = "Brightness"
+help = "0 to 255; 0 is dark."
+
+[[setting]]
+key = "keyboard.studio.effect"
+type = "string"
+pattern = "word"
+default = "solid"
+section = "Appearance"
+group = "Keyboard: while studio mode is on"
+label = "Effect"
+help = "solid, breathing, another effect name (nirux keyboard effects lists them) or its number."
+
+[[setting]]
+key = "keyboard.studio.brightness"
+type = "int"
+min = 0
+max = 255
+step = 5
+default = 40
+section = "Appearance"
+group = "Keyboard: while studio mode is on"
+label = "Brightness"
+help = "0 to 255; 0 is dark."
+
+[[setting]]
+key = "keyboard.game.effect"
+type = "string"
+pattern = "word"
+default = "cycle-left-right"
+section = "Appearance"
+group = "Keyboard: while a nirux game runs"
+label = "Effect"
+help = "solid, breathing, another effect name (nirux keyboard effects lists them) or its number."
+
+[[setting]]
+key = "keyboard.game.brightness"
+type = "int"
+min = 0
+max = 255
+step = 5
+default = 255
+section = "Appearance"
+group = "Keyboard: while a nirux game runs"
+label = "Brightness"
+help = "0 to 255; 0 is dark."
+
+[[setting]]
+key = "keyboard.game.speed"
+type = "int"
+min = 0
+max = 255
+step = 5
+default = 150
+section = "Appearance"
+group = "Keyboard: while a nirux game runs"
+label = "Speed"
+help = "0 to 255: how fast an effect moves."
+
+[[setting]]
+key = "keyboard.recording.color"
+type = "string"
+pattern = "kbcolor"
+default = "ff0000"
+section = "Appearance"
+group = "Keyboard: while reaper records"
+label = "Colour"
+help = "theme (the theme accent), keep, or a colour like ff0000."
+
+[[setting]]
+key = "keyboard.recording.effect"
+type = "string"
+pattern = "word"
+default = "solid"
+section = "Appearance"
+group = "Keyboard: while reaper records"
+label = "Effect"
+help = "solid, breathing, another effect name (nirux keyboard effects lists them) or its number."
+
+[[setting]]
+key = "keyboard.recording.brightness"
+type = "int"
+min = 0
+max = 255
+step = 5
+default = 255
+section = "Appearance"
+group = "Keyboard: while reaper records"
+label = "Brightness"
+help = "0 to 255; 0 is dark."
+
+[[setting]]
+key = "keyboard.armed.color"
+type = "string"
+pattern = "kbcolor"
+default = "ff0000"
+section = "Appearance"
+group = "Keyboard: a track armed in reaper"
+label = "Colour"
+help = "theme (the theme accent), keep, or a colour like ff0000."
+
+[[setting]]
+key = "keyboard.armed.effect"
+type = "string"
+pattern = "word"
+default = "breathing"
+section = "Appearance"
+group = "Keyboard: a track armed in reaper"
+label = "Effect"
+help = "solid, breathing, another effect name (nirux keyboard effects lists them) or its number."
+
+[[setting]]
+key = "keyboard.armed.brightness"
+type = "int"
+min = 0
+max = 255
+step = 5
+default = 90
+section = "Appearance"
+group = "Keyboard: a track armed in reaper"
+label = "Brightness"
+help = "0 to 255; 0 is dark."
+
+[[setting]]
+key = "keyboard.armed.speed"
+type = "int"
+min = 0
+max = 255
+step = 5
+default = 24
+section = "Appearance"
+group = "Keyboard: a track armed in reaper"
+label = "Speed"
+help = "0 to 255: how fast an effect moves."
+
+[[setting]]
+key = "keyboard.mic.color"
+type = "string"
+pattern = "kbcolor"
+default = "ff0000"
+section = "Appearance"
+group = "Keyboard: microphone muted"
+label = "Colour"
+help = "theme (the theme accent), keep, or a colour like ff0000."
+
+[[setting]]
+key = "keyboard.mic.effect"
+type = "string"
+pattern = "word"
+default = "solid"
+section = "Appearance"
+group = "Keyboard: microphone muted"
+label = "Effect"
+help = "solid, breathing, another effect name (nirux keyboard effects lists them) or its number."
+
+[[setting]]
+key = "keyboard.mic.brightness"
+type = "int"
+min = 0
+max = 255
+step = 5
+default = 45
+section = "Appearance"
+group = "Keyboard: microphone muted"
+label = "Brightness"
+help = "0 to 255; 0 is dark."
+
+[[setting]]
+key = "keyboard.camera.color"
+type = "string"
+pattern = "kbcolor"
+default = "ff00ff"
+section = "Appearance"
+group = "Keyboard: camera in use"
+label = "Colour"
+help = "theme (the theme accent), keep, or a colour like ff0000."
+
+[[setting]]
+key = "keyboard.camera.effect"
+type = "string"
+pattern = "word"
+default = "solid"
+section = "Appearance"
+group = "Keyboard: camera in use"
+label = "Effect"
+help = "solid, breathing, another effect name (nirux keyboard effects lists them) or its number."
+
+[[setting]]
+key = "keyboard.camera.brightness"
+type = "int"
+min = 0
+max = 255
+step = 5
+default = 70
+section = "Appearance"
+group = "Keyboard: camera in use"
+label = "Brightness"
+help = "0 to 255; 0 is dark."
+
+[[setting]]
+key = "keyboard.critical.color"
+type = "string"
+pattern = "kbcolor"
+default = "theme"
+section = "Appearance"
+group = "Keyboard: critical notification"
+label = "Colour"
+help = "theme (the theme accent), keep, or a colour like ff0000."
+
+[[setting]]
+key = "keyboard.critical.effect"
+type = "string"
+pattern = "word"
+default = "solid"
+section = "Appearance"
+group = "Keyboard: critical notification"
+label = "Effect"
+help = "solid, breathing, another effect name (nirux keyboard effects lists them) or its number."
+
+[[setting]]
+key = "keyboard.critical.brightness"
+type = "int"
+min = 0
+max = 255
+step = 5
+default = 255
+section = "Appearance"
+group = "Keyboard: critical notification"
+label = "Brightness"
+help = "0 to 255; 0 is dark."
+
+[[setting]]
+key = "keyboard.vma.color"
+type = "string"
+pattern = "kbcolor"
+default = "ff0000"
+section = "Appearance"
+group = "Keyboard: vma alert"
+label = "Colour"
+help = "theme (the theme accent), keep, or a colour like ff0000."
+
+[[setting]]
+key = "keyboard.vma.effect"
+type = "string"
+pattern = "word"
+default = "solid"
+section = "Appearance"
+group = "Keyboard: vma alert"
+label = "Effect"
+help = "solid, breathing, another effect name (nirux keyboard effects lists them) or its number."
+
+[[setting]]
+key = "keyboard.vma.brightness"
+type = "int"
+min = 0
+max = 255
+step = 5
+default = 255
+section = "Appearance"
+group = "Keyboard: vma alert"
+label = "Brightness"
+help = "0 to 255; 0 is dark."

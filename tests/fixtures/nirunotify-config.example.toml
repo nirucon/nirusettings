@@ -1,0 +1,32 @@
+# NIRUNOTIFY settings.
+# Location: ~/.config/nirunotify/config.toml (or $XDG_CONFIG_HOME/nirunotify/)
+#
+# Colours follow the active NIRUWM theme (`theme` in niruwm/config.toml) and
+# update live after `niructl theme` or `niructl reload`. Font, margin and
+# spacing come from niruwm/appearance.toml unless set explicitly below.
+
+# Width of each notification surface, in pixels.
+width = 360
+# Gap from the screen edge and between stacked notifications.
+margin = 12
+# Maximum visible notifications. Older ones stay in memory history.
+max_visible = 5
+# Server-side default when a client sends -1.
+default_timeout_ms = 6000
+# Upper bound for any timeout, including a client's persistent 0.
+max_timeout_ms = 60000
+# Urgent notifications use this timeout; they may also bypass DND if enabled.
+critical_timeout_ms = 30000
+critical_ignore_dnd = false
+# After a lock of at least this long, what came meanwhile is one
+# "While you were away" card (urgent ones still show on their own).
+away_summary = true
+away_after_minutes = 10
+# Which screen notifications and the volume/brightness OSD use, chosen again
+# for every one: empty or "focused" = the NIRUWM focused screen; "pointer" =
+# the screen under the pointer; "primary" = RandR primary; or an output name.
+monitor = ""
+# font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+font_size = 14.0
+# top-right, top-left, bottom-right or bottom-left.
+position = "top-right"

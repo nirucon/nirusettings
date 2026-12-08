@@ -348,6 +348,62 @@ pub fn merge_extras(out: &mut Vec<Extra>, text: &str) {
     }
 }
 
+/// What a switch's `status` command said: on, off, or unknown (the
+/// program is missing or did not answer), and its first line.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct SwitchState {
+    pub on: Option<bool>,
+    pub line: String,
+}
+
+/// Ask one switch (`nirux autoupdate status`, ...), at most 15 seconds.
+pub fn switch_state(sw: &crate::schema::Switch) -> SwitchState {
+    let Some(prog) = sw.status.first() else {
+        return SwitchState::default();
+    };
+    if paths::which(prog).is_none() {
+        return SwitchState {
+            on: None,
+            line: format!("{prog} is not installed"),
+        };
+    }
+    match run(&sw.status, &[], Duration::from_secs(15)) {
+        None => SwitchState {
+            on: None,
+            line: format!("{} did not answer", sw.status.join(" ")),
+        },
+        Some(o) => {
+            let text = if o.stdout.trim().is_empty() {
+                o.stderr
+            } else {
+                o.stdout
+            };
+            let line = text.lines().next().unwrap_or("").trim().to_string();
+            if !o.ok && line.is_empty() {
+                return SwitchState {
+                    on: None,
+                    line: format!("{} failed", sw.status.join(" ")),
+                };
+            }
+            SwitchState {
+                on: Some(sw.is_on(&text)),
+                line,
+            }
+        }
+    }
+}
+
+/// Every switch at once, each on a thread of its own (a `nirux` status
+/// takes a few hundred milliseconds).
+pub fn switch_states(list: &[crate::schema::Switch]) -> Vec<SwitchState> {
+    std::thread::scope(|s| {
+        let jobs: Vec<_> = list.iter().map(|sw| s.spawn(|| switch_state(sw))).collect();
+        jobs.into_iter()
+            .map(|j| j.join().unwrap_or_default())
+            .collect()
+    })
+}
+
 /// The installed NIRUX release and the newest one the bar has seen.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Nirux {

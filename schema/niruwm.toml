@@ -822,6 +822,45 @@ group = "Battery and power"
 label = "Hibernate after sleeping"
 help = "With NIRUSLEEP on (nirux hibernate on): minutes of sleep before the laptop saves to disk and switches off (0 to 10080). 0 keeps plain sleep."
 
+[[setting]]
+key = "battery.frugal"
+type = "bool"
+default = true
+since = "0.40"
+section = "Window manager"
+group = "Battery and power"
+label = "Frugal mode on battery"
+help = "On battery the bar's title stops scrolling and the compositor stops; all of it returns on AC. The screensaver and lock screen keep their look unless their own battery saver is on. niructl frugal shows the state."
+
+[[setting]]
+key = "monitors.back_and_forth"
+type = "bool"
+default = false
+since = "0.41"
+section = "Window manager"
+group = "Layout"
+label = "Workspace key goes back and forth"
+help = "The key of the workspace already shown goes back to the workspace used before it."
+
+[[setting]]
+key = "wallpaper.files"
+type = "list"
+default = []
+section = "Appearance"
+group = "Wallpaper"
+label = "Only these pictures"
+help = "Comma separated picture files to rotate through instead of the whole folder. Empty: the folder."
+
+[[setting]]
+key = "notices.auto_changes"
+type = "bool"
+default = true
+since = "0.42"
+section = "System"
+group = "Notices"
+label = "Say when NIRUX changes something itself"
+help = "A short notice when frugal mode, night light, the power profile or an automatic rollback changes something without being asked, with where to change it."
+
 # ── Lists of tables ─────────────────────────────────────────────────────────
 # Edited one entry at a time in a form; the whole list is checked by the
 # schema and by `niruwm --check-config` before it is written.

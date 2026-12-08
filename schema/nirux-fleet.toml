@@ -1,0 +1,32 @@
+# NIRUSETTINGS schema (format 1): your other NIRUX machines (nirux fleet,
+# manual chapter 11). Written from nirux src/80-fleet.sh (NIRUX 0.13).
+format = 1
+component = "nirux-fleet"
+name = "NIRUX fleet"
+file = "nirux/fleet.toml"
+new_file = "# NIRUX fleet (nirux fleet status). Written by NIRUSETTINGS.\n"
+binary = "nirux"
+apply = "next"
+
+[modes.next]
+says = "used by the next nirux fleet, sync and handoff command"
+
+[[setting]]
+key = "fleet.hosts"
+type = "list"
+unique = true
+default = []
+section = "System"
+group = "Fleet"
+label = "Machines"
+help = "Comma separated names or addresses of your other NIRUX machines. Empty: found on Tailscale."
+
+[[setting]]
+key = "fleet.exclude"
+type = "list"
+unique = true
+default = []
+section = "System"
+group = "Fleet"
+label = "Never listed"
+help = "Comma separated names that are never treated as NIRUX machines (a server, a NAS)."

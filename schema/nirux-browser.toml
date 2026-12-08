@@ -1,0 +1,27 @@
+# NIRUSETTINGS schema (format 1): the browser NIRUX manages (Helium).
+# Written from nirux src/40-browser-apps.sh (NIRUX 0.13). The file is
+# NIRUX's own, since NIRUWM refuses keys it does not know.
+format = 1
+component = "nirux-browser"
+name = "NIRUX browser"
+file = "nirux/browser.toml"
+new_file = "# NIRUX browser settings (nirux doctor shows the result). Written by NIRUSETTINGS.\n"
+binary = "nirux"
+apply = "update"
+
+[modes.update]
+says = "takes effect at the next nirux update"
+
+[[setting]]
+key = "browser.hardware_video"
+type = "enum"
+choices = [
+  { value = "auto", help = "on with AMD and Intel graphics, off with NVIDIA" },
+  { value = "on", help = "NVIDIA too: needs the proprietary driver and nvidia-vaapi-driver (experimental)" },
+  { value = "off", help = "never; Helium starts as upstream ships it" },
+]
+default = "auto"
+section = "System"
+group = "Browser"
+label = "Hardware video decoding"
+help = "Lets Helium decode video on the graphics card, which saves battery. nirux doctor shows the graphics card and the result."

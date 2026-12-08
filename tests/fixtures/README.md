@@ -6,6 +6,10 @@ Copies of the components' example configurations (2026-11-26), read by
 - `nirulock-config.example.toml`: nirulock `config.example.toml` (NIRULOCK 0.34.0)
 - `niruscreensaver-config.example.toml`: NIRUSCREENSAVER 0.19.0
 - `nirux-sounds.example.toml`, `nirux-appearance.example.toml`: nirux 0.12.373
+- `nirux-keyboard.example.toml`, `nirux-displays.example.toml`: nirux 0.13.2
+  (2026-12-08)
+- `nirunotify-config.example.toml`: NIRUNOTIFY 0.12.1 (2026-12-08)
+- `nirulauncher-config.example.toml`: NIRULAUNCHER 0.26.1 (2026-12-08)
 
 When the component repositories are checked out next to this one
 (`../niruwm`, `../nirubar`, ...), the test also reads their current files.

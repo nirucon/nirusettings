@@ -1,0 +1,32 @@
+# NIRUSETTINGS schema (format 1): NIRUWM display profiles, the two keys at
+# the top of ~/.config/niruwm/displays.toml. Written from niruwm
+# src/bin/niructl.rs and nirux displays.example.toml (NIRUWM 0.41). The
+# profiles themselves are made in NIRU Display or with niructl display save.
+format = 1
+component = "niruwm-displays"
+name = "Display profiles"
+file = "niruwm/displays.toml"
+new_file = "# NIRUX display profiles (niructl display list). Written by NIRUSETTINGS.\n"
+binary = "niruwm"
+apply = "display"
+
+[modes.display]
+says = "used at the next screen change; the startup profile at the next login"
+
+[[setting]]
+key = "automatic"
+type = "bool"
+default = false
+section = "System"
+group = "Displays"
+label = "Switch profiles automatically"
+help = "A saved display profile is applied when screens are plugged in or out or the laptop lid closes (niructl display automatic)."
+
+[[setting]]
+key = "startup_profile"
+type = "string"
+optional = true
+section = "System"
+group = "Displays"
+label = "Profile at login"
+help = "The name of a saved display profile applied once at login (niructl display list shows them). Unset: none."

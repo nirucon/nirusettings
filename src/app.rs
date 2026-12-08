@@ -13,7 +13,7 @@ use nirusettings::cli;
 use nirusettings::desktop;
 use nirusettings::keys;
 use nirusettings::schema::{self, Kind, SECTIONS};
-use nirusettings::sources::{self, Extra, Key, Nirux, Realtime};
+use nirusettings::sources::{self, Extra, Key, Nirux, Realtime, SwitchState};
 use nirusettings::store::{self, Change, Current, Source, Store};
 use nirusettings::validate;
 use std::collections::HashMap;
@@ -93,6 +93,8 @@ pub enum Row {
     Class,
     /// A built-in key released by an `unbind` entry (its index in the list).
     Released(usize),
+    /// Switch `i` of `switches` (a setting that is a `nirux` command).
+    Switch(usize),
 }
 
 impl Row {
@@ -278,6 +280,9 @@ pub struct SettingsApp {
     pub nirux: Option<Nirux>,
     /// reaper-suite's realtime status, for the Studio section.
     pub realtime: Option<Realtime>,
+    /// The switches (`schema/switches.toml`) and, once asked, their state.
+    pub switches: Vec<schema::Switch>,
+    pub switch_state: Option<Vec<SwitchState>>,
     pub versions: HashMap<String, Option<String>>,
     pub warnings: Vec<String>,
     /// Theme colours for the theme swatches, by name.
@@ -297,6 +302,7 @@ pub struct SettingsApp {
     loaded_extras: bool,
     loaded_nirux: bool,
     loaded_realtime: bool,
+    loaded_switches: bool,
 }
 
 fn as_string_list(v: Option<&Value>) -> Vec<String> {
@@ -363,6 +369,8 @@ impl SettingsApp {
             extras: None,
             nirux: None,
             realtime: None,
+            switches: schema::switches(),
+            switch_state: None,
             versions: HashMap::new(),
             warnings,
             swatches: HashMap::new(),
@@ -407,6 +415,7 @@ impl SettingsApp {
             loaded_extras: false,
             loaded_nirux: false,
             loaded_realtime: false,
+            loaded_switches: false,
         };
         if section.is_some() {
             app.focus = Focus::Main;
@@ -545,14 +554,23 @@ impl SettingsApp {
             match SECTIONS[self.section] {
                 "Key bindings" => self.key_rows(&mut rows),
                 "Extras" => self.extra_rows(&mut rows),
-                "Updates" => self.update_rows(&mut rows),
                 name => {
+                    if name == "System" {
+                        self.update_rows(&mut rows);
+                        self.ask_switches();
+                    }
                     let entries = self.section_entries(self.section);
                     // Lists of tables sit at the end of their group.
                     let tables: Vec<usize> = (0..self.store.tables.len())
                         .filter(|&t| self.store.tables[t].table.section == name)
                         .collect();
                     let mut placed: Vec<usize> = Vec::new();
+                    // The Updates switches sit with the update actions.
+                    let mut switched: Vec<usize> = if name == "System" {
+                        self.switches_of(name, "Updates")
+                    } else {
+                        Vec::new()
+                    };
                     let mut group = String::new();
                     let mut schema_name = String::new();
                     let flush = |group: &str, rows: &mut Vec<Row>, placed: &mut Vec<usize>| {
@@ -568,9 +586,20 @@ impl SettingsApp {
                         let sname = self.store.schema_of(e).name.clone();
                         if st.group != group || sname != schema_name {
                             flush(&group, &mut rows, &mut placed);
+                            let new_group = st.group != group;
                             group = st.group.clone();
                             schema_name = sname;
                             rows.push(Row::Head(group.clone()));
+                            if new_group {
+                                // A switch leads its group (Backup: on or
+                                // off, then how).
+                                for i in self.switches_of(name, &group) {
+                                    if !switched.contains(&i) {
+                                        switched.push(i);
+                                        rows.push(Row::Switch(i));
+                                    }
+                                }
+                            }
                         }
                         rows.push(Row::Set(e));
                         let preview = &self.store.entries[e].setting;
@@ -591,6 +620,25 @@ impl SettingsApp {
                             rows.push(Row::Table(t));
                         }
                     }
+                    // Switches whose group has no file setting.
+                    let mut heads: Vec<String> = Vec::new();
+                    for (i, sw) in self.switches.iter().enumerate() {
+                        if sw.section == name
+                            && !switched.contains(&i)
+                            && !heads.contains(&sw.group)
+                        {
+                            heads.push(sw.group.clone());
+                        }
+                    }
+                    for g in heads {
+                        rows.push(Row::Head(g.clone()));
+                        for i in self.switches_of(name, &g) {
+                            if !switched.contains(&i) {
+                                switched.push(i);
+                                rows.push(Row::Switch(i));
+                            }
+                        }
+                    }
                     if name == "Studio" {
                         self.realtime_rows(&mut rows);
                     }
@@ -608,6 +656,47 @@ impl SettingsApp {
             .unwrap_or(0);
         self.top = self.top.min(self.rows.len().saturating_sub(1));
         self.scroll_to_sel();
+    }
+
+    /// The switches of a section's group, in file order.
+    fn switches_of(&self, section: &str, group: &str) -> Vec<usize> {
+        (0..self.switches.len())
+            .filter(|&i| self.switches[i].section == section && self.switches[i].group == group)
+            .collect()
+    }
+
+    /// Ask the switches for their state, once per opening of the section.
+    fn ask_switches(&mut self) {
+        if !self.loaded_switches && !self.switches.is_empty() {
+            self.loaded_switches = true;
+            self.busy += 1;
+            let _ = self.worker.tx.send(Req::Switches(self.switches.clone()));
+        }
+    }
+
+    /// The state of switch `i`, when known.
+    pub fn switch_on(&self, i: usize) -> Option<bool> {
+        self.switch_state.as_ref()?.get(i)?.on
+    }
+
+    /// Return, Space or a click on a switch: its other command, in a
+    /// terminal after a question (it may ask for a password there).
+    fn switch_toggle(&mut self, i: usize) {
+        let Some(sw) = self.switches.get(i).cloned() else {
+            return;
+        };
+        let Some(on) = self.switch_on(i) else {
+            let why = self
+                .switch_state
+                .as_ref()
+                .and_then(|s| s.get(i))
+                .map(|s| s.line.clone())
+                .filter(|l| !l.is_empty())
+                .unwrap_or_else(|| "still asking".into());
+            self.status(format!("{}: {why}", sw.label), Tone::Info);
+            return;
+        };
+        self.ask_terminal(&sw.command(!on).join(" "), After::Switches);
     }
 
     fn extra_rows(&mut self, rows: &mut Vec<Row>) {
@@ -823,7 +912,12 @@ impl SettingsApp {
         }
         rows.push(Row::Head("NIRUX".into()));
         match &self.nirux {
-            None => rows.push(Row::Note("Asking for the versions...".into())),
+            None => {
+                rows.push(Row::Note("Asking for the versions...".into()));
+                for i in self.switches_of("System", "Updates") {
+                    rows.push(Row::Switch(i));
+                }
+            }
             Some(n) => {
                 rows.push(Row::Info(
                     "Installed".into(),
@@ -855,6 +949,10 @@ impl SettingsApp {
                     Act::NiruxStatus,
                     "What is installed and running (nirux status)".into(),
                 ));
+                // The nightly update and the weekly checkup.
+                for i in self.switches_of("System", "Updates") {
+                    rows.push(Row::Switch(i));
+                }
                 rows.push(Row::Head("Components".into()));
                 for (c, v) in &n.components {
                     rows.push(Row::Info(
@@ -923,12 +1021,66 @@ impl SettingsApp {
         }
     }
 
+    /// Open the section of setting or list `id` (`component:key`, or a
+    /// key only one component has) with it selected: `nirusettings --show`.
+    /// `false` when there is no such setting.
+    pub fn show(&mut self, id: &str) -> bool {
+        let switch = cli::find_switch(&self.switches, id)
+            .and_then(|sw| self.switches.iter().position(|x| x == sw));
+        let row = match (switch, cli::find_table(&self.store, id)) {
+            (Some(i), _) => Row::Switch(i),
+            (None, Some(t)) => Row::Table(t),
+            (None, None) => match cli::find(&self.store, id) {
+                Ok(e) => Row::Set(e),
+                Err(e) => {
+                    self.status(e, Tone::Warn);
+                    return false;
+                }
+            },
+        };
+        let name = match &row {
+            Row::Table(t) => self.store.tables[*t].table.section.clone(),
+            Row::Set(e) => self.store.entries[*e].setting.section.clone(),
+            Row::Switch(i) => self.switches[*i].section.clone(),
+            _ => unreachable!(),
+        };
+        let Some(s) = SECTIONS.iter().position(|n| *n == name) else {
+            return false;
+        };
+        if self.form().is_some_and(Form::dirty) {
+            self.status(
+                format!("{id}: save or leave the open form first"),
+                Tone::Warn,
+            );
+            return false;
+        }
+        self.pages.clear();
+        self.editor = None;
+        self.picker = None;
+        self.open_section(s);
+        self.focus = Focus::Main;
+        let Some(i) = self.rows.iter().position(|r| *r == row) else {
+            return false;
+        };
+        self.sel = i;
+        // Room above it for its heading, and it stays in view once the
+        // window knows its height.
+        self.top = i.saturating_sub(3);
+        self.scroll_to_sel();
+        trace(&format!("show|{id}|{i}"));
+        true
+    }
+
     fn open_section(&mut self, s: usize) {
         if s >= SECTIONS.len() {
             return;
         }
         self.section = s;
         self.side_sel = s;
+        // The switches are asked again each time the section opens.
+        if SECTIONS[s] == "System" && self.switch_state.is_some() {
+            self.loaded_switches = false;
+        }
         self.query.clear();
         self.top = 0;
         self.rows.clear();
@@ -1916,6 +2068,7 @@ impl SettingsApp {
             }
             K::Open => match row {
                 Some(Row::Set(e)) => self.activate(e),
+                Some(Row::Switch(i)) => self.switch_toggle(i),
                 Some(Row::Act(a, _)) => self.run_act(&a),
                 Some(Row::Extra(i)) => self.extra_action(i, false),
                 Some(Row::Check(label, _, ok, _)) => {
@@ -1935,6 +2088,7 @@ impl SettingsApp {
                 None => {}
             },
             K::Toggle => match row {
+                Some(Row::Switch(i)) => self.switch_toggle(i),
                 Some(Row::Set(e)) => {
                     let st = &self.store.entries[e].setting;
                     if st.kind == Kind::Bool {
@@ -2094,6 +2248,25 @@ impl SettingsApp {
                     _,
                 )),
             ) => self.page_help(r).unwrap_or_default(),
+            Some(Row::Switch(i)) => match self.switches.get(*i) {
+                Some(sw) => {
+                    let now = self
+                        .switch_state
+                        .as_ref()
+                        .and_then(|s| s.get(*i))
+                        .map(|s| s.line.clone())
+                        .unwrap_or_else(|| format!("asking {}", sw.status.join(" ")));
+                    let next = match self.switch_on(*i) {
+                        Some(on) => format!(
+                            " · Return runs {} in a terminal",
+                            sw.command(!on).join(" ")
+                        ),
+                        None => String::new(),
+                    };
+                    (sw.help.clone(), format!("{} · now: {now}{next}", sw.id))
+                }
+                None => (String::new(), String::new()),
+            },
             Some(Row::Extra(i)) => match &self.extras {
                 Some((x, _)) => {
                     let x = &x[*i];
@@ -2360,6 +2533,28 @@ impl SettingsApp {
                         trace(&format!("spawned|{}", argv.join(" ")));
                     }
                 }
+                Resp::Switches(s) => {
+                    self.busy = self.busy.saturating_sub(1);
+                    trace(&format!(
+                        "switches|{}",
+                        self.switches
+                            .iter()
+                            .zip(&s)
+                            .map(|(w, st)| format!(
+                                "{}={}",
+                                w.id,
+                                match st.on {
+                                    Some(true) => "on",
+                                    Some(false) => "off",
+                                    None => "?",
+                                }
+                            ))
+                            .collect::<Vec<_>>()
+                            .join(",")
+                    ));
+                    self.switch_state = Some(s);
+                    self.rebuild();
+                }
                 Resp::Extras(x, from) => {
                     self.busy = self.busy.saturating_sub(1);
                     trace(&format!("extras|{}|{from}", x.len()));
@@ -2409,6 +2604,10 @@ impl SettingsApp {
                         After::Nirux => {
                             self.nirux = None;
                             self.loaded_nirux = false;
+                        }
+                        After::Switches => {
+                            self.switch_state = None;
+                            self.loaded_switches = false;
                         }
                         After::Realtime => {
                             self.realtime = None;
@@ -2684,6 +2883,8 @@ impl App for SettingsApp {
                                     }
                                 }
                                 Row::Act(a, _) => self.run_act(&a),
+                                Row::Switch(j) if button == 1 => self.switch_toggle(j),
+                                Row::Switch(_) => {}
                                 Row::Extra(j) if button == 3 => self.extra_action(j, true),
                                 Row::Extra(j) if x >= self.l.value_x => self.extra_action(j, false),
                                 Row::Extra(_) => {}
@@ -2824,7 +3025,9 @@ impl App for SettingsApp {
 
     fn request(&mut self, what: &str) -> Redraw {
         trace(&format!("request|{what}"));
-        if let Some(s) = section_index(what) {
+        if let Some(id) = what.strip_prefix("show:") {
+            self.show(id);
+        } else if let Some(s) = section_index(what) {
             self.open_section(s);
             self.focus = Focus::Main;
         }
@@ -2912,7 +3115,7 @@ pub fn section_index(what: &str) -> Option<usize> {
         "studio" | "daw" | "realtime" | "recording" => "studio",
         "keys" | "bindings" | "shortcuts" => "key bindings",
         "extra" | "extras" => "extras",
-        "update" | "updates" | "nirux" => "updates",
+        "update" | "updates" | "nirux" | "system" | "sys" => "system",
         other => other,
     };
     SECTIONS.iter().position(|s| s.to_lowercase() == alias)
@@ -2924,12 +3127,15 @@ mod tests {
 
     #[test]
     fn sections_open_by_name_number_and_digit() {
-        assert_eq!(SECTIONS[schema::SETTING_SECTIONS - 1], "Studio");
+        assert_eq!(SECTIONS[schema::SETTING_SECTIONS - 1], "System");
         assert_eq!(section_index("studio"), Some(6));
         assert_eq!(section_index("daw"), Some(6));
         assert_eq!(section_index("7"), Some(6));
-        assert_eq!(section_index("keys"), Some(7));
-        assert_eq!(section_index("updates"), Some(9));
+        assert_eq!(section_index("system"), Some(7));
+        assert_eq!(section_index("updates"), Some(7));
+        assert_eq!(section_index("8"), Some(7));
+        assert_eq!(section_index("keys"), Some(8));
+        assert_eq!(section_index("extras"), Some(9));
         assert_eq!(section_index("0"), Some(9));
         assert_eq!(section_index("10"), Some(9));
         assert_eq!(section_index("11"), None);

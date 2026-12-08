@@ -1,0 +1,33 @@
+# NIRUSETTINGS schema (format 1): NIRUX configuration snapshots (nirux
+# snapshot, manual chapter 11). Written from nirux src/81-snapshot.sh
+# (NIRUX 0.13).
+format = 1
+component = "nirux-snapshots"
+name = "NIRUX snapshots"
+file = "nirux/snapshots.toml"
+new_file = "# NIRUX configuration snapshots (nirux snapshot list). Written by NIRUSETTINGS.\n"
+binary = "nirux"
+apply = "next"
+
+[modes.next]
+says = "used by the next snapshot"
+
+[[setting]]
+key = "snapshots.keep"
+type = "int"
+min = 1
+max = 50
+default = 3
+section = "System"
+group = "Snapshots"
+label = "Snapshots kept"
+help = "How many configuration snapshots (taken before every update and restore) are kept."
+
+[[setting]]
+key = "snapshots.strict"
+type = "bool"
+default = false
+section = "System"
+group = "Snapshots"
+label = "An update needs its snapshot"
+help = "On: an update stops when its configuration snapshot fails (a full disk, for example). Off: it only warns."

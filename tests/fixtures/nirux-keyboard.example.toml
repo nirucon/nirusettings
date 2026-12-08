@@ -1,0 +1,134 @@
+# NIRUX keyboard lighting.
+# Location: ~/.config/nirux/keyboard.toml (XDG respected). Read by nirux.
+#
+# The lighting of a QMK/VIA keyboard (Keychron and others) follows NIRUX: the
+# theme accent while you work, and its own look while the screensaver runs,
+# the screen is locked, studio mode is on or a NIRUX game is running. A
+# Keychron also gets four status lights: recording in REAPER, a flash for
+# critical notifications and VMA alerts, a muted microphone and a camera in
+# use. Nothing here is needed: without this file NIRUX uses the values shown.
+#
+# Changes take effect within two seconds. Check with: nirux keyboard status
+#
+# Only the theme look is saved in the keyboard, and only when it changed, so
+# the keyboard keeps it when you plug it into another computer. The other
+# looks are never saved.
+[keyboard]
+# false: NIRUX never touches the keyboard lighting.
+enabled = true
+# false: only the theme look, no screensaver, lock, studio or game looks.
+follow_modes = true
+# Programs that count as a game (process names).
+games = ["nirux-thegame", "nirux-ii", "nirux-iii", "nirux-iv"]
+
+# Status lights, only while a Keychron keyboard is connected (USB vendor
+# 0x3434). With another keyboard, or none, they do not run at all.
+# A recording lamp while REAPER records or has a track armed (needs
+# reaper-suite 1.4.0 or later; REAPER starts the lamp script itself).
+recording_lamp = true
+# A short pulse for critical notifications and three red and white flashes
+# for a VMA alert from NIRUTODAY. Normal notifications never flash.
+notification_flash = true
+# Seconds between two critical notification flashes (2 to 600), so a burst
+# never strobes. A VMA has its own limit and always gets through.
+flash_gap = 10
+# A short red flash when the default microphone is muted.
+mic_lamp = true
+# And a dull red glow for as long as it stays muted.
+mic_glow = true
+# A calm magenta glow while a camera is in use.
+camera_lamp = true
+
+# Every look has the same four keys. A look leaves out what it shares with
+# [keyboard.theme] and takes it from there. A keyboard that is not a Keychron
+# has only off and solid by name; give other effects by number (VIA shows them).
+
+# While you work.
+[keyboard.theme]
+# "theme" (the theme accent), a hex colour "RRGGBB", or "keep".
+color = "theme"
+# solid, breathing, another effect (nirux keyboard effects lists them), or a number.
+effect = "solid"
+# 0 to 255.
+brightness = 180
+# 0 to 255: how fast an effect moves.
+speed = 64
+
+[keyboard.screensaver]
+# While the screensaver runs: slow breathing in the accent.
+effect = "breathing"
+# A little dimmer than while you work.
+brightness = 160
+# Slow.
+speed = 40
+
+[keyboard.lock]
+# While the screen is locked: dark. A low value, such as 12, is a faint glow.
+brightness = 0
+
+[keyboard.studio]
+# While studio mode is on (a DAW is open): still.
+effect = "solid"
+# Dim, so it does not distract.
+brightness = 40
+
+[keyboard.game]
+# While a NIRUX game runs: a rainbow wave across the keys.
+effect = "cycle-left-right"
+# Full brightness.
+brightness = 255
+# Lively.
+speed = 150
+
+# The status lights, highest first: a flash, the lock, recording, armed,
+# mic muted, camera, then the screensaver, studio mode, a game and the theme.
+
+[keyboard.recording]
+# While REAPER records: red.
+color = "ff0000"
+# Steady.
+effect = "solid"
+# Full brightness.
+brightness = 255
+
+[keyboard.armed]
+# A track armed in REAPER, not recording: red.
+color = "ff0000"
+# Breathing.
+effect = "breathing"
+# Dim.
+brightness = 90
+# Slow.
+speed = 24
+
+[keyboard.mic]
+# The microphone muted (after a short flash at full brightness): red.
+color = "ff0000"
+# Steady.
+effect = "solid"
+# A dull glow.
+brightness = 45
+
+[keyboard.camera]
+# A camera in use ("on air"): magenta.
+color = "ff00ff"
+# Steady.
+effect = "solid"
+# A calm glow.
+brightness = 70
+
+[keyboard.critical]
+# A critical notification: a short pulse in the theme accent.
+color = "theme"
+# The pulse is steady light that rises and falls.
+effect = "solid"
+# The peak of the pulse.
+brightness = 255
+
+[keyboard.vma]
+# A VMA alert: three flashes of this colour and white.
+color = "ff0000"
+# Steady flashes.
+effect = "solid"
+# Full brightness.
+brightness = 255

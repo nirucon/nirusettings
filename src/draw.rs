@@ -425,6 +425,7 @@ fn main(app: &mut SettingsApp, p: &mut P) {
             Row::Field(k) => field_row(app, p, rr, ty, k, selected),
             Row::Class => class_row(app, p, rr, ty, selected),
             Row::Extra(x) => extra_row(app, p, rr, ty, x, selected),
+            Row::Switch(i) => switch_row(app, p, rr, ty, i, selected),
             Row::Set(e) => set_row(app, p, rr, ty, e, selected),
         }
     }
@@ -871,6 +872,52 @@ fn class_row(app: &mut SettingsApp, p: &mut P, rr: Rect, ty: i32, selected: bool
                 if empty { c.dim } else { c.err },
             );
         }
+    }
+}
+
+/// A switch: its label, then on or off (or what is still unknown) and the
+/// first line its status command printed.
+fn switch_row(app: &SettingsApp, p: &mut P, rr: Rect, ty: i32, i: usize, selected: bool) {
+    let c = app.c;
+    let l = &app.l;
+    let Some(sw) = app.switches.get(i) else {
+        return;
+    };
+    let state = app.switch_state.as_ref().and_then(|s| s.get(i));
+    let (mark, col) = match state.and_then(|s| s.on) {
+        Some(true) => ("*", c.ok),
+        Some(false) => (".", c.dim),
+        None => ("?", c.muted),
+    };
+    pixfont::draw(p.cv, rr.x + 10, rr.y + (rr.h - 8) / 2, mark, 1, col);
+    p.fit(
+        rr.x + 26,
+        ty,
+        &sw.label,
+        l.value_x - rr.x - 34,
+        if selected { c.fg } else { c.muted },
+    );
+    let value = match state {
+        None => "...".to_string(),
+        Some(s) => match s.on {
+            Some(true) => "on".into(),
+            Some(false) => "off".into(),
+            None => "unknown".into(),
+        },
+    };
+    let w = p.t(
+        l.value_x,
+        ty,
+        &value,
+        if state.and_then(|s| s.on) == Some(true) {
+            c.ok
+        } else {
+            c.fg
+        },
+    );
+    if let Some(s) = state.filter(|s| !s.line.is_empty()) {
+        let x = l.value_x + w + 12;
+        p.fit_s(x, ty + 1, &s.line, rr.right() - x - 8, c.dim);
     }
 }
 

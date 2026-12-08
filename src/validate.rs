@@ -148,6 +148,14 @@ pub fn pattern(name: &str, s: &str) -> Result<(), String> {
                     .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
         }
         "word" => !s.is_empty() && !s.chars().any(char::is_whitespace),
+        // NIRUX keyboard lighting: the theme accent, the keyboard's own
+        // colour, or six hex digits.
+        "kbcolor" => {
+            let t = s.trim().trim_start_matches('#');
+            s == "theme"
+                || s == "keep"
+                || (t.len() == 6 && t.bytes().all(|b| b.is_ascii_hexdigit()))
+        }
         "strftime" => strftime(s),
         "keys" => return crate::keys::parse_keys(s).map(|_| ()),
         "action" => return crate::keys::check_action(s),
@@ -163,6 +171,7 @@ pub fn pattern(name: &str, s: &str) -> Result<(), String> {
             "btaddr" => "must be a Bluetooth address like AA:BB:CC:DD:EE:FF, or empty".into(),
             "theme" => "letters, digits, - and _ only".into(),
             "word" => "one word, no spaces".into(),
+            "kbcolor" => "theme, keep, or a colour like ff0000".into(),
             _ => "must be a date or time format like %Y-%m-%d".into(),
         })
     }
@@ -491,6 +500,10 @@ mod tests {
         assert!(pattern("hhmm", "24:00").is_err());
         assert!(pattern("hex", "#88C0d0").is_ok());
         assert!(pattern("hex", "88c0d").is_err());
+        assert!(pattern("kbcolor", "theme").is_ok());
+        assert!(pattern("kbcolor", "keep").is_ok());
+        assert!(pattern("kbcolor", "ff00FF").is_ok());
+        assert!(pattern("kbcolor", "red").is_err());
         assert!(pattern("btaddr", "").is_ok());
         assert!(pattern("btaddr", "aa:bb:cc:dd:ee:ff").is_ok());
         assert!(pattern("btaddr", "aa:bb").is_err());

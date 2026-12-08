@@ -1,0 +1,82 @@
+# NIRUX display profiles: ~/.config/niruwm/displays.toml.
+#
+# The easiest way to make one is to arrange the screens (NIRU Display, or
+# xrandr) and save the result: `niructl display save NAME`, or Save as… in
+# NIRU Display. Saving records each screen's identity (make, model and serial
+# from its EDID), so the profile follows its screens even when connector names
+# change. This file shows the format for writing or editing one by hand.
+#
+# Try a profile:   niructl display preview NAME [SECONDS]
+# Keep it:         niructl display keep TOKEN   (the token is printed)
+# Undo it:         niructl display revert TOKEN
+# What fits now:   niructl display doctor
+# Full reference:  https://github.com/nirucon/niruwm/blob/main/docs/display-profiles.md
+
+# Switch profiles automatically when screens are plugged in or out or the
+# laptop lid closes. Off unless set (niructl display automatic on|off).
+# automatic = true
+
+# Applied once at login (niructl display startup set NAME).
+# startup_profile = "Desk"
+
+[[profile]]
+name = "Laptop"
+[[profile.outputs]]
+name = "eDP-1"
+mode = "preferred"
+position = "0x0"
+rotation = "normal"
+primary = true
+
+# Laptop open next to one external screen. With an identity the entry follows
+# that monitor to whatever connector it is on; without one it matches the
+# connector name, exactly as profiles from before NIRUWM 0.17 do.
+[[profile]]
+name = "Desk"
+[[profile.outputs]]
+name = "eDP-1"
+mode = "preferred"
+position = "0x0"
+rotation = "normal"
+primary = true
+[[profile.outputs]]
+name = "HDMI-1"
+mode = "2560x1440"
+rate = 59.95
+position = "1920x0"
+rotation = "normal"
+primary = false
+[profile.outputs.identity]
+manufacturer = "DEL"
+product_code = 41234
+model = "DELL U2723QE"
+serial = "ABC1234"
+
+# Lid closed on a dock: only the external screen. `off` names the screens the
+# profile leaves off on purpose, so it also fits with the lid open.
+[[profile]]
+name = "Docked"
+[[profile.outputs]]
+name = "DP-2"
+mode = "preferred"
+position = "0x0"
+rotation = "normal"
+primary = true
+[profile.outputs.identity]
+manufacturer = "DEL"
+product_code = 41234
+model = "DELL U2723QE"
+serial = "ABC1234"
+[[profile.off]]
+name = "eDP-1"
+
+# A profile only for applying by hand: never chosen automatically.
+[[profile]]
+name = "Presentation"
+auto = false
+[[profile.outputs]]
+name = "HDMI-1"
+mode = "preferred"
+position = "0x0"
+rotation = "normal"
+primary = true
