@@ -2,6 +2,44 @@
 
 # Unreleased
 
+- NIRUSETTINGS is the one place for every setting (phase 8a). A new
+  **System** section (key 8) holds what used to be the Updates view (the
+  installed release, the newest one, the component versions and the
+  update actions) and NIRUX's own settings that needed a file edit or a
+  `nirux` command until now:
+  - NIRUNOTIFY (`nirunotify/config.toml`): corner, screen, width, margin,
+    how many at once, the three times on screen, urgent ones during do not
+    disturb, the While you were away card and its time, font size and file.
+  - NIRULAUNCHER and NIRUPANEL (`nirulauncher/config.toml`): rank by use,
+    width, rows, row height, padding, font size, window jump labels, the
+    quick note file, the file search (on, folders, tool, most results,
+    hidden files) and NIRUPANEL's modules, rows of apps, what its search
+    finds and the computers module (rows, shown, left out).
+  - Backup (`nirux/backup.toml`): how often, copies kept, what a copy holds,
+    the largest file, the folder, and paths to keep or leave out.
+  - Configuration snapshots (`nirux/snapshots.toml`), the fleet
+    (`nirux/fleet.toml`), what `nirux sync` copies (`nirux/sync.toml`) and
+    hardware video decoding in Helium (`nirux/browser.toml`).
+  - Display profiles (`niruwm/displays.toml`): switch automatically and the
+    profile at login.
+  - `notices.auto_changes` (NIRUWM 0.42 or newer): whether NIRUX says on
+    screen when it changes something by itself.
+- **Switches** (`schema/switches.toml`, described in docs/SCHEMA.md) for
+  what is a command rather than a key: the nightly update, the weekly
+  checkup, the backup of this computer, hibernation (NIRUSLEEP), the NIRUX
+  boot look, protected video and Microsoft 365 sign-in in Helium. Each
+  shows its state from its status command; Return runs the other command
+  in a terminal. `--get`, `--set ID on|off` and `--list` know them too.
+- Appearance gets NIRUX keyboard lighting (`nirux/keyboard.toml`, all 41
+  keys: on, follow the modes, games, the status lights and every look) and
+  "Only these pictures" (`wallpaper.files`); Window manager gets frugal
+  mode on battery (`battery.frugal`) and the workspace key going back and
+  forth (`monitors.back_and_forth`).
+- `nirusettings --show ID` opens the window, or raises the running one, at
+  one setting, list or switch, selected. NIRUPANEL and the launcher use it
+  for the settings their search finds.
+- The section keys: 8 is System, 9 Key bindings and 0 Extras;
+  `nirusettings updates` opens System.
 - Lock screen > Look: the battery saver switch is called "Battery saver:
   simple look on battery"; the old label was cut off in a window 1100 px
   wide. A test keeps every label within 42 characters.

@@ -3,8 +3,9 @@
 A retro settings app for the NIRUX desktop: one window, a control panel in
 the live NIRUX theme colours with pixel-font headings and faint scanlines,
 for the theme, the window manager, the bar, the lock screen, the
-screensaver, the event sounds, studio mode and realtime audio, the key
-bindings, the extras and updates.
+screensaver, the event sounds, studio mode and realtime audio, NIRUX
+itself (updates, backup, notifications, the launcher, keyboard lighting,
+the fleet), the key bindings and the extras.
 Small, fast, keyboard driven, and careful with your files.
 
 **Status: alpha** · Part of the [NIRUX](https://github.com/nirucon/nirux) suite · [MIT License](LICENSE)
@@ -19,7 +20,8 @@ More screenshots: [the scratchpad slots](docs/screenshots/scratchpads.png),
 [the lock screen](docs/screenshots/lock.png),
 [the theme picker](docs/screenshots/themes.png),
 [search](docs/screenshots/search.png), [extras](docs/screenshots/extras.png),
-[studio and realtime](docs/screenshots/studio.png).
+[studio and realtime](docs/screenshots/studio.png),
+[the System section](docs/screenshots/system.png).
 They are taken by the GUI test in a private X server with NIRUX's example
 configuration, so no real host data is shown.
 
@@ -46,11 +48,14 @@ NIRUSID). It takes about 6 MB of memory, shows its first frame in 15 to
 
 ## Features
 
-- **283 settings and four lists in seven sections**, all from the
-  components' own parsers:
+- **375 settings, four lists and seven switches in eight sections**, all
+  from the components' own parsers:
   - **Appearance**: the NIRUX theme (a picker with colour swatches, your own
     themes included), font size and file, the wallpaper (on, mode, folder,
-    rotation, scaling, follow the theme, art or signature picture), reduced
+    rotation, scaling, follow the theme, art or signature picture, only
+    some pictures), the **keyboard lighting** of a QMK/VIA keyboard (on,
+    the looks for work, screensaver, lock, studio and games, and a
+    Keychron's status lights), reduced
     motion and the colour overrides of the appearance contract, and the
     **login screen** (NIRU Login): its style (ascii, classic, chrome, deck or
     studio; `p` previews it in a window, nothing is signed in) and the login
@@ -84,6 +89,22 @@ NIRUSID). It takes about 6 MB of memory, shows its first frame in 15 to
     the PipeWire buffer (quantum, 256 by default) and sample rate, and
     whether DAW windows are opaque. Below them the **realtime status** from
     reaper-suite (see below).
+  - **System**: the installed NIRUX release, the newest one, each
+    component's version and the update actions, then NIRUX's own settings:
+    whether NIRUX says on screen when it changes something by itself,
+    display profiles (switch automatically, the profile at login),
+    notifications (NIRUNOTIFY: corner, screen, size, times, the While you
+    were away card), the launcher and NIRUPANEL (NIRULAUNCHER: size, rank
+    by use, window jump labels, quick note file, file search, the panel's
+    modules and what its search finds), backup (how often, copies, what,
+    where, more or fewer paths), configuration snapshots, the fleet, what
+    `nirux sync` copies and hardware video in Helium.
+  - **Switches** for what is a `nirux` command rather than a key in a
+    file: the nightly update, the weekly checkup, the backup of this
+    computer, hibernation (NIRUSLEEP), the NIRUX boot look, protected video
+    and Microsoft 365 sign-in in Helium. Each shows what its status
+    command says; Return runs the other command in a terminal, since it may
+    ask for your password (`schema/switches.toml`).
 - **Realtime audio** (Studio): whether REAPER and PipeWire can get
   realtime scheduling now and how (the limits, or rtkit as a fallback for
   PipeWire only), the session's limits and groups, and every check of
@@ -117,8 +138,6 @@ NIRUSID). It takes about 6 MB of memory, shows its first frame in 15 to
   (Super+/ and Super+7 on a Swedish keyboard) is marked and explained.
 - **Extras**: what is installed, pinned and available (`nirux extras list`);
   Return installs or updates one in a terminal, Delete removes it.
-- **Updates**: the installed NIRUX release, the newest one the bar has
-  seen, the version of each component, and `nirux update` in a terminal.
 - **Search** across every setting and key binding with `/`.
 - **Where a value comes from**: `FILE` (set in the file) or `DEFAULT`, a `*`
   for a value that differs from the default, `R` (or `r`) resets it, `u`
@@ -128,7 +147,9 @@ NIRUSID). It takes about 6 MB of memory, shows its first frame in 15 to
   NIRUWM and NIRUBAR, NIRUIDLE and the sounds reread their files); a
   setting that waits for the next lock, start or login says so.
 - **One window**: a second start raises the first and opens the section
-  it was given (`nirusettings bar`).
+  it was given (`nirusettings bar`), or one setting (`nirusettings --show
+  nirulock:battery_saver`), which is how NIRUPANEL and the launcher open a
+  setting they found.
 
 ## Safe writes
 
@@ -230,8 +251,10 @@ NIRUSETTINGS never needs root.
 ```sh
 nirusettings                   # the window
 nirusettings bar               # open at a section: appearance, wm, bar, lock,
-                               # screensaver, sound, studio, keys, extras,
-                               # updates, or its number (1-9, 0 for updates)
+                               # screensaver, sound, studio, system (updates),
+                               # keys, extras, or its number (1-9, 0 for extras)
+nirusettings --show nirux-backup:backup.every   # open at one setting, selected
+nirusettings --set nirux:autoupdate on          # a switch runs its nirux command here
 nirusettings --list [SECTION] [--json]   # every setting, value and source
 nirusettings --get gap
 nirusettings --set bar.position bottom   # the same checks as the window
@@ -257,7 +280,7 @@ nirusettings --schemas         # the schema files in use, and their problems
 | `r`, Delete | reset to the default |
 | `u`, Ctrl+Z | undo the last change |
 | `/`, Ctrl+F | search every setting and key binding |
-| `1` to `9`, `0` | open a section (`0` is the tenth, Updates) |
+| `1` to `9`, `0` | open a section (`8` System, `9` Key bindings, `0` Extras) |
 | Tab, Esc | between the sections and the settings; Esc also closes an editor |
 | `p` | preview a screensaver scene; in a form, choose a program |
 | `a` | add an entry to a list, or a key binding |

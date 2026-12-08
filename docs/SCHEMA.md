@@ -21,9 +21,13 @@ This is format 1.
 The built-in files are `niruwm.toml`, `nirux-appearance.toml`,
 `nirubar.toml`, `nirubar-own.toml` (NIRUBAR's own
 `~/.config/nirubar/config.toml`), `nirulock.toml`, `niruidle.toml`,
-`niruscreensaver.toml` and `nirux-sounds.toml`, in the order their
-settings are listed.
-`extras.toml` describes the extras for the Extras view.
+`niruscreensaver.toml`, `nirux-sounds.toml`, `nirulogin.toml`,
+`nirux-keyboard.toml`, `niruwm-displays.toml`, `nirunotify.toml`,
+`nirulauncher.toml`, `nirux-backup.toml`, `nirux-snapshots.toml`,
+`nirux-fleet.toml`, `nirux-sync.toml` and `nirux-browser.toml`, in the
+order their settings are listed.
+`extras.toml` describes the extras for the Extras view, and
+`switches.toml` the switches (see below).
 
 ## A schema file
 
@@ -69,7 +73,7 @@ all run for every change to that file.
 | `aliases` | Other names the component accepts for the same key in the same table (`["title"]` for `bar.show_title`). A change is written to the name the file already uses, never as a second key. |
 | `type` | `bool`, `int`, `float`, `enum`, `string`, `path`, `colour` (6 hex digits) or `list`. |
 | `label`, `help` | The name in the list and one line of help (shown under the list and on hover). |
-| `section` | One of `Appearance`, `Window manager`, `Bar`, `Lock screen`, `Screensaver`, `Sound`, `Studio`. |
+| `section` | One of `Appearance`, `Window manager`, `Bar`, `Lock screen`, `Screensaver`, `Sound`, `Studio`, `System`. |
 | `group` | A heading inside the section. |
 | `default` | The value the component uses when the key is absent. Required unless `optional`. It is checked against the setting's own rules. |
 | `optional` | The key may be absent with no default ("unset"). Clearing the value removes the key. |
@@ -161,6 +165,37 @@ numbers the window shows in a comment where they differ), `--set ID
 ID FIELD=VALUE...` adds an entry (in the window's numbers; an entry with the
 same id is replaced), `--remove ID WHICH` removes one by its id, its first
 field or its place, and `--reset ID` removes the whole list.
+
+## Switches
+
+Some settings are not a key in a file but a command: the nightly update is
+`nirux autoupdate enable` and `disable`, the boot look `nirux boot on` and
+`off`. They are described in `switches.toml` (built in, and replaced by a
+parsing file of that name in the override folder, like the schemas):
+
+```toml
+format = 1
+
+[[switch]]
+id = "nirux:autoupdate"              # component:name, as setting ids
+section = "System"                   # a settings section
+group = "Updates"                    # the heading it shows under
+label = "Nightly update"
+help = "One line of help."
+status = ["nirux", "autoupdate", "status"]   # asked when the section opens
+on_when = ["Nightly update: yes"]    # the first line of its output contains one: on
+on = ["nirux", "autoupdate", "enable"]
+off = ["nirux", "autoupdate", "disable"]
+```
+
+Every command is an argument list, never run by a shell. The window asks
+all switches at once in the background when the section opens, and shows
+each one's state with the first line its status printed. Return, Space or
+a click runs the other command in a terminal after a question, since it
+may ask for a password, and asks again afterwards.
+`nirusettings --get ID` prints on, off or unknown with that line,
+`nirusettings --set ID on|off` runs the command in the terminal it was
+started from, and `--list` shows the switches with the type `switch`.
 
 ## Checking and writing
 
