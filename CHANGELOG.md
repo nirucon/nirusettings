@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased (b-tidy)
+
+NIRUSETTINGS 0.5.2.
+
+- The tests are hermetic: they read the built-in schemas only
+  (`schema::builtin()`), so replacement schemas in
+  `~/.local/share/nirusettings/schema` can no longer make them pass or
+  fail. A new unit test covers the override folder itself (a parsing
+  replacement is used, a broken one warns and the built-in one is kept).
+  Nothing changes for users.
+
 # NIRUSETTINGS 0.5.1 (2026-12-07)
 
 - The bar's modules list offers `rootname` (NIRUBAR 0.38.0): the root

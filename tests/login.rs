@@ -17,7 +17,7 @@ fn script(dir: &Path, name: &str, body: &str) {
 
 #[test]
 fn login_style_schema_gate_and_apply() {
-    let (schemas, errors) = schema::load_all();
+    let (schemas, errors) = schema::builtin();
     assert!(errors.is_empty(), "{errors:?}");
     let s = schemas
         .iter()

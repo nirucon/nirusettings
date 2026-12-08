@@ -12,7 +12,7 @@
 //! replaces the built-in one, so a schema can be updated without a rebuild.
 use serde::Deserialize;
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// The version of the schema format this program reads.
 pub const FORMAT: i64 = 1;
@@ -607,11 +607,22 @@ fn check_schema(s: &Schema) -> Result<(), String> {
 /// name in the override directory when that file parses. Problems with an
 /// override are returned as warnings and the built-in schema is kept.
 pub fn load_all() -> (Vec<Schema>, Vec<String>) {
-    let dir = override_dir();
+    load_with(Some(&override_dir()))
+}
+
+/// The built-in schemas only, whatever the override directory holds (the
+/// tests use this, so a user's replacement schemas never change them).
+pub fn builtin() -> (Vec<Schema>, Vec<String>) {
+    load_with(None)
+}
+
+/// The built-in schemas, each replaced by a parsing file of the same name
+/// in `dir` when one is given.
+pub fn load_with(dir: Option<&Path>) -> (Vec<Schema>, Vec<String>) {
     let mut out = Vec::new();
     let mut warnings = Vec::new();
     for (name, text) in BUILTIN {
-        let over = std::fs::read_to_string(dir.join(name)).ok();
+        let over = dir.and_then(|d| std::fs::read_to_string(d.join(name)).ok());
         if let Some(t) = over {
             match parse(name, &t) {
                 Ok(s) => {
@@ -646,9 +657,14 @@ struct ExtrasFile {
 /// The extras catalogue: `extras.toml` in the override folder, else the
 /// built-in one.
 pub fn extras() -> Vec<Extra> {
+    extras_with(Some(&override_dir()))
+}
+
+/// The extras catalogue from `dir/extras.toml` when given and readable,
+/// else the built-in one.
+pub fn extras_with(dir: Option<&Path>) -> Vec<Extra> {
     let parse = |t: &str| toml::from_str::<ExtrasFile>(t).ok().map(|f| f.extras);
-    std::fs::read_to_string(override_dir().join("extras.toml"))
-        .ok()
+    dir.and_then(|d| std::fs::read_to_string(d.join("extras.toml")).ok())
         .and_then(|t| parse(&t))
         .or_else(|| parse(EXTRAS))
         .unwrap_or_default()
@@ -664,14 +680,14 @@ mod tests {
             let s = parse(name, text).unwrap_or_else(|e| panic!("{e}"));
             assert!(!s.settings.is_empty(), "{name} has no settings");
         }
-        assert!(extras().len() >= 10);
+        assert!(extras_with(None).len() >= 10);
     }
 
     #[test]
     fn split_and_aliases() {
         assert_eq!(split_key("bar.position"), ("bar", "position"));
         assert_eq!(split_key("gap"), ("", "gap"));
-        let (all, w) = load_all();
+        let (all, w) = builtin();
         assert!(w.is_empty(), "{w:?}");
         let title = all
             .iter()
@@ -681,5 +697,34 @@ mod tests {
         assert_eq!(title.names(), vec!["bar.show_title", "bar.title"]);
         assert_eq!(fmt_float(0.55), "0.55");
         assert_eq!(fmt_float(15.0), "15.0");
+    }
+
+    #[test]
+    fn overrides_replace_a_schema_and_bad_ones_warn() {
+        let dir = std::env::temp_dir().join(format!("nirusettings-ovr-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (name, text) = BUILTIN[0];
+        let base = parse(name, text).unwrap();
+        let changed = text.replacen("\nlabel = \"", "\nlabel = \"OVR ", 1);
+        std::fs::write(dir.join(name), &changed).unwrap();
+        let (all, w) = load_with(Some(&dir));
+        assert!(w.is_empty(), "{w:?}");
+        assert_eq!(all.len(), BUILTIN.len());
+        let first = &all[0];
+        assert_eq!(first.component, base.component);
+        assert_ne!(changed, text);
+        assert!(first.settings.iter().any(|s| s.label.starts_with("OVR ")));
+        std::fs::write(dir.join(name), "format = 999\n").unwrap();
+        let (all, w) = load_with(Some(&dir));
+        assert_eq!(all.len(), BUILTIN.len());
+        assert_eq!(w.len(), 1, "{w:?}");
+        assert!(w[0].contains("built-in schema used"), "{w:?}");
+        std::fs::write(
+            dir.join("extras.toml"),
+            "[[extra]]\nname = \"x\"\ndescription = \"y\"\n",
+        )
+        .unwrap();
+        assert_eq!(extras_with(Some(&dir)).len(), 1);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

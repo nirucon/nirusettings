@@ -174,7 +174,7 @@ fn check_schema(s: &Schema, problems: &mut Vec<String>) {
 
 #[test]
 fn every_schema_key_matches_the_examples() {
-    let (schemas, warnings) = schema::load_all();
+    let (schemas, warnings) = schema::builtin();
     assert!(warnings.is_empty(), "{warnings:?}");
     let mut problems = Vec::new();
     for s in &schemas {
@@ -189,7 +189,7 @@ fn bar_modules_match_the_bar_catalogue() {
     let Some(src) = read(&root().join("../nirubar/src/editor.rs")) else {
         return;
     };
-    let (schemas, _) = schema::load_all();
+    let (schemas, _) = schema::builtin();
     let st = schemas
         .iter()
         .flat_map(|s| &s.settings)
@@ -214,7 +214,7 @@ fn bar_modules_match_the_bar_catalogue() {
 /// `[popup_timeout]` must be the bar's own list.
 #[test]
 fn nirubar_own_file_matches_the_bar() {
-    let (schemas, _) = schema::load_all();
+    let (schemas, _) = schema::builtin();
     let own = schemas
         .iter()
         .find(|s| s.file == "nirubar/config.toml")
@@ -282,7 +282,7 @@ fn table_fields_match_niruwm() {
             })
             .collect()
     };
-    let (schemas, _) = schema::load_all();
+    let (schemas, _) = schema::builtin();
     let wm = schemas.iter().find(|s| s.component == "niruwm").unwrap();
     for (key, strukt) in [
         ("scratchpad.slot", "ScratchpadSlot"),
