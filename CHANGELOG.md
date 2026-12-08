@@ -1,8 +1,16 @@
 # Changelog
 
-## Unreleased (b-tidy)
+## Unreleased (b-tidy, frugal-opt)
 
 NIRUSETTINGS 0.5.2.
+
+- New switches (owner decision 2026-12-08): Screensaver > Behaviour has
+  "Battery saver: dark scene on battery" (`battery_saver`, NIRUSCREENSAVER
+  0.22.1 or newer) and Lock screen > Look has "Battery saver: simpler lock
+  screen on battery" (`battery_saver`, NIRULOCK 0.39.1 or newer). Both are
+  off by default, so the full screensaver scenes and lock screen look run
+  on battery; on, they bring back the battery-saving look of frugal mode.
+  The example fixtures carry the new key.
 
 - The tests are hermetic: they read the built-in schemas only
   (`schema::builtin()`), so replacement schemas in

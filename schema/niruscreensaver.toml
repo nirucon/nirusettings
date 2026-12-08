@@ -218,6 +218,16 @@ label = "Show the host name"
 help = "The machine's name under the clock."
 
 [[setting]]
+key = "battery_saver"
+type = "bool"
+default = false
+since = "0.22.1"
+section = "Screensaver"
+group = "Behaviour"
+label = "Battery saver: dark scene on battery"
+help = "Off: the chosen scene runs on battery as on the charger. On: the still dark scene on battery, with no music."
+
+[[setting]]
 key = "palette.background"
 type = "colour"
 optional = true

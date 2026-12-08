@@ -320,3 +320,35 @@ fn table_fields_match_niruwm() {
         assert!(known, "NIRUWM action {verb} is missing from keys::ACTIONS");
     }
 }
+
+/// Owner decision 2026-12-08: the full screensaver and lock screen run on
+/// battery unless the battery saver is switched on.
+#[test]
+fn battery_saver_switches_are_off_by_default() {
+    let (schemas, _) = schema::builtin();
+    for (component, section, label, since) in [
+        (
+            "niruscreensaver",
+            "Screensaver",
+            "Battery saver: dark scene on battery",
+            "0.22.1",
+        ),
+        (
+            "nirulock",
+            "Lock screen",
+            "Battery saver: simpler lock screen on battery",
+            "0.39.1",
+        ),
+    ] {
+        let s = schemas.iter().find(|s| s.component == component).unwrap();
+        let st = s
+            .settings
+            .iter()
+            .find(|st| st.key == "battery_saver")
+            .unwrap_or_else(|| panic!("{component}: no battery_saver"));
+        assert_eq!(st.section, section);
+        assert_eq!(st.label, label);
+        assert_eq!(st.default, Some(toml::Value::Boolean(false)));
+        assert_eq!(st.since.as_deref(), Some(since));
+    }
+}
