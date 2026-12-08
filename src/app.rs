@@ -9,6 +9,7 @@ use crate::gui::x::Pointer;
 use crate::worker::{self, After, Req, Resp, Worker};
 use keymap::K;
 use nirukit::keys::{Help, Keymap};
+use nirukit::search::{Fields, Kind as Found, Query};
 use nirusettings::cli;
 use nirusettings::desktop;
 use nirusettings::keys;
@@ -475,15 +476,86 @@ impl SettingsApp {
         !self.query.is_empty()
     }
 
-    fn matches(&self, e: usize, words: &[String]) -> bool {
-        let st = &self.store.entries[e].setting;
-        let s = &self.store.schemas[self.store.entries[e].schema];
-        let hay = format!(
-            "{} {} {} {} {} {} {}",
-            st.label, st.key, st.help, st.section, st.group, s.name, s.component
-        )
-        .to_lowercase();
-        words.iter().all(|w| hay.contains(w.as_str()))
+    /// The search fields of a setting, a list or a switch, built the way
+    /// NIRULAUNCHER and NIRUPANEL build a NIRUSETTINGS row (`catalog`), so
+    /// the same words rank them the same way (`nirukit::search`).
+    fn setting_fields(
+        label: &str,
+        section: &str,
+        group: &str,
+        key: &str,
+        component: &str,
+        program: &str,
+        help: &str,
+    ) -> Fields {
+        let detail = if group.is_empty() || group == section {
+            section.to_string()
+        } else {
+            format!("{section} › {group}")
+        };
+        let keywords = format!(
+            "settings {} {key} {component} {program} {help}",
+            key.replace(['.', '_'], " ")
+        );
+        Fields::new(label, label, "", &detail, &keywords)
+    }
+
+    /// The rows the search finds, best first, in the suite's one order:
+    /// settings, lists and switches, then key bindings with an equally good
+    /// match. Each is `(section, row)`.
+    fn search_rows(&self) -> Vec<(String, Row)> {
+        let query = Query::new(&self.query);
+        let mut found: Vec<(Found, u16, String, Row)> = Vec::new();
+        let mut add = |kind: Found, fields: Fields, section: &str, row: Row| {
+            if let Some(score) = fields.score(&query) {
+                found.push((kind, score, section.to_string(), row));
+            }
+        };
+        for (t, entry) in self.store.tables.iter().enumerate() {
+            let tb = &entry.table;
+            if tb.section == "Key bindings" {
+                continue;
+            }
+            let s = &self.store.schemas[entry.schema];
+            let fields = Self::setting_fields(
+                &tb.label, &tb.section, &tb.group, &tb.key, &s.component, &s.name, &tb.help,
+            );
+            add(Found::Setting, fields, &tb.section, Row::Table(t));
+        }
+        for (i, sw) in self.switches.iter().enumerate() {
+            let (component, key) = sw.id.split_once(':').unwrap_or(("", sw.id.as_str()));
+            let fields = Self::setting_fields(
+                &sw.label, &sw.section, &sw.group, key, component, "", &sw.help,
+            );
+            add(Found::Setting, fields, &sw.section, Row::Switch(i));
+        }
+        for sec in 0..schema::SETTING_SECTIONS {
+            for e in self.section_entries(sec) {
+                let st = &self.store.entries[e].setting;
+                let s = &self.store.schemas[self.store.entries[e].schema];
+                let fields = Self::setting_fields(
+                    &st.label, &st.section, &st.group, &st.key, &s.component, &s.name, &st.help,
+                );
+                add(Found::Setting, fields, &st.section, Row::Set(e));
+            }
+        }
+        for (i, k) in self.key_view.iter().enumerate() {
+            let fields = Fields::new(
+                &k.label,
+                &k.label,
+                &k.group,
+                &k.keys,
+                &format!("{} {}", k.description, k.action.as_deref().unwrap_or("")),
+            );
+            add(Found::Key, fields, "Key bindings", Row::Key(i));
+        }
+        // Score first, then the kind (a setting before a key binding), then
+        // where it is listed; the sort is stable.
+        found.sort_by_key(|(kind, score, _, _)| (*score, *kind));
+        found
+            .into_iter()
+            .map(|(_, _, section, row)| (section, row))
+            .collect()
     }
 
     /// Build the rows of the open view (or of the search).
@@ -491,54 +563,23 @@ impl SettingsApp {
         let keep = self.rows.get(self.sel).cloned();
         let mut rows = Vec::new();
         if self.searching() {
-            let words: Vec<String> = self
-                .query
-                .to_lowercase()
-                .split_whitespace()
-                .map(str::to_string)
-                .collect();
-            for (t, entry) in self.store.tables.iter().enumerate() {
-                let tb = &entry.table;
-                if tb.section == "Key bindings" {
-                    continue;
-                }
-                let hay =
-                    format!("{} {} {} {}", tb.label, tb.key, tb.help, tb.group).to_lowercase();
-                if words.iter().all(|w| hay.contains(w.as_str())) {
-                    rows.push(Row::Head(format!("{}: list", tb.section)));
-                    rows.push(Row::Table(t));
+            // Best first; each section under its heading, the sections in
+            // the order of their best match.
+            let found = self.search_rows();
+            let mut sections: Vec<String> = Vec::new();
+            for (section, _) in &found {
+                if !sections.contains(section) {
+                    sections.push(section.clone());
                 }
             }
-            let mut last = String::new();
-            for (sec, name) in SECTIONS.iter().enumerate().take(schema::SETTING_SECTIONS) {
-                for e in self.section_entries(sec) {
-                    if self.matches(e, &words) {
-                        if last != *name {
-                            last = name.to_string();
-                            rows.push(Row::Head(last.clone()));
-                        }
-                        rows.push(Row::Set(e));
-                    }
-                }
-            }
-            let mut first = true;
-            for (i, k) in self.key_view.iter().enumerate() {
-                let hay = format!(
-                    "{} {} {} {} {}",
-                    k.label,
-                    k.keys,
-                    k.description,
-                    k.group,
-                    k.action.as_deref().unwrap_or("")
-                )
-                .to_lowercase();
-                if words.iter().all(|w| hay.contains(w.as_str())) {
-                    if first {
-                        rows.push(Row::Head("Key bindings".into()));
-                        first = false;
-                    }
-                    rows.push(Row::Key(i));
-                }
+            for section in &sections {
+                rows.push(Row::Head(section.clone()));
+                rows.extend(
+                    found
+                        .iter()
+                        .filter(|(s, _)| s == section)
+                        .map(|(_, r)| r.clone()),
+                );
             }
             if rows.is_empty() {
                 rows.push(Row::Note(format!("Nothing matches \"{}\".", self.query)));
@@ -649,6 +690,8 @@ impl SettingsApp {
             self.hover = None;
         }
         self.rows = rows;
+        // While searching the best match is selected.
+        let keep = if self.searching() { None } else { keep };
         self.sel = keep
             .filter(Row::selectable)
             .and_then(|k| self.rows.iter().position(|r| *r == k))

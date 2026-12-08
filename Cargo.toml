@@ -15,7 +15,9 @@ serde_json = "1"
 toml = { version = "0.8", features = ["preserve_order"] }
 toml_edit = "0.22"
 libc = "0.2"
-nirukit = { git = "https://github.com/nirucon/nirukit", tag = "v0.6.0" }
+# nirukit::search (the suite search engine) is new in 0.7.0; until it is
+# tagged the p8a-search branch is used.
+nirukit = { git = "https://github.com/nirucon/nirukit", branch = "p8a-search" }
 png = "0.17"
 
 [profile.release]

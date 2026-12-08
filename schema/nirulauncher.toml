@@ -207,13 +207,17 @@ item = "enum"
 unique = true
 choices = [
   { value = "apps", help = "Apps" },
+  { value = "windows", help = "Open windows" },
   { value = "keys", help = "Key bindings" },
-  { value = "settings", help = "Settings and actions" },
+  { value = "settings", help = "Every NIRUSETTINGS setting, and the launcher's settings and actions" },
+  { value = "commands", help = "The nirux and niructl commands of the manual" },
   { value = "computers", help = "Computers on Tailscale" },
+  { value = "clipboard", help = "NIRUCLIPBOARD's history" },
+  { value = "notifications", help = "NIRUNOTIFY's history" },
   { value = "manual", help = "Topics of the NIRUX manual" },
   { value = "files", help = "Files, from two letters on" },
 ]
-default = ["apps", "keys", "settings", "computers", "manual", "files"]
+default = ["apps", "windows", "keys", "settings", "commands", "computers", "clipboard", "notifications", "manual", "files"]
 section = "System"
 group = "NIRUPANEL"
 label = "The search finds"

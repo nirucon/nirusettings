@@ -2,6 +2,17 @@
 
 # Unreleased
 
+- The search field (`/`) ranks with the suite's one search engine
+  (`nirukit::search`, NIRUKIT 0.7.0), the one NIRULAUNCHER and NIRUPANEL
+  use: words in any order, without regard to case or accents, exact and
+  prefix matches first, a typo still found from three letters, the best
+  match selected and its section first. It also finds the System switches.
+  NIRUPANEL and the launcher list NIRUSETTINGS' settings with the same
+  fields, so the same words give the same best setting everywhere.
+- NIRUPANEL's search groups (`nirulauncher:panel.search`) include windows,
+  commands, clipboard and notifications (NIRULAUNCHER 0.27.0; an older one
+  ignores them).
+
 - NIRUSETTINGS is the one place for every setting (phase 8a). A new
   **System** section (key 8) holds what used to be the Updates view (the
   installed release, the newest one, the component versions and the
