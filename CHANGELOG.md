@@ -1,6 +1,10 @@
 # Changelog
 
-# NIRUSETTINGS 0.6.0 (2026-12-08)
+# NIRUSETTINGS 0.6.1 (2026-12-08)
+
+0.6.0 was tagged but never published: its release check found the new
+setting schemas missing from `nirux-app`, so NIRUX would not have staged
+them. 0.6.1 names every schema.
 
 - The search field (`/`) ranks with the suite's one search engine
   (`nirukit::search`, NIRUKIT 0.7.0), the one NIRULAUNCHER and NIRUPANEL
