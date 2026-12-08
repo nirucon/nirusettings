@@ -1,5 +1,11 @@
 # Changelog
 
+# Unreleased
+
+- Lock screen > Look: the battery saver switch is called "Battery saver:
+  simple look on battery"; the old label was cut off in a window 1100 px
+  wide. A test keeps every label within 42 characters.
+
 # NIRUSETTINGS 0.5.2 (2026-12-08)
 
 - New switches (owner decision 2026-12-08): Screensaver > Behaviour has

@@ -336,7 +336,7 @@ fn battery_saver_switches_are_off_by_default() {
         (
             "nirulock",
             "Lock screen",
-            "Battery saver: simpler lock screen on battery",
+            "Battery saver: simple look on battery",
             "0.39.1",
         ),
     ] {
@@ -351,4 +351,40 @@ fn battery_saver_switches_are_off_by_default() {
         assert_eq!(st.default, Some(toml::Value::Boolean(false)));
         assert_eq!(st.since.as_deref(), Some(since));
     }
+}
+
+/// Every label fits beside its value in a window 1100 px wide: at the
+/// default 14 px monospace font the label column is about 362 px, 42
+/// characters (owner report 2026-12-08: the lock page's battery saver label
+/// was cut off at 1100 px).
+#[test]
+fn labels_fit_a_window_1100_px_wide() {
+    const MAX: usize = 42;
+    let (schemas, _) = schema::builtin();
+    let mut long = Vec::new();
+    for s in &schemas {
+        for st in &s.settings {
+            if st.label.chars().count() > MAX {
+                long.push(format!("{}:{} {:?}", s.component, st.key, st.label));
+            }
+        }
+        for t in &s.tables {
+            if t.label.chars().count() > MAX {
+                long.push(format!("{}:{} {:?}", s.component, t.key, t.label));
+            }
+            for f in &t.fields {
+                if f.setting.label.chars().count() > MAX {
+                    long.push(format!(
+                        "{}:{}.{} {:?}",
+                        s.component, t.key, f.setting.key, f.setting.label
+                    ));
+                }
+            }
+        }
+    }
+    assert!(
+        long.is_empty(),
+        "labels over {MAX} characters:\n{}",
+        long.join("\n")
+    );
 }

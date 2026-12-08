@@ -107,7 +107,7 @@ default = false
 since = "0.39.1"
 section = "Lock screen"
 group = "Look"
-label = "Battery saver: simpler lock screen on battery"
+label = "Battery saver: simple look on battery"
 help = "Off: the chosen look runs on battery as on the charger. On: a still, simpler look on battery (an animated layout becomes minimal, no spectrum or quotes)."
 
 [[setting]]
