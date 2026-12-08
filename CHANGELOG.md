@@ -1,6 +1,6 @@
 # Changelog
 
-# Unreleased
+# NIRUSETTINGS 0.6.0 (2026-12-08)
 
 - The search field (`/`) ranks with the suite's one search engine
   (`nirukit::search`, NIRUKIT 0.7.0), the one NIRULAUNCHER and NIRUPANEL

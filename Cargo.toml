@@ -1,6 +1,6 @@
 [package]
 name = "nirusettings"
-version = "0.5.2"
+version = "0.6.0"
 edition = "2021"
 rust-version = "1.85"
 description = "A retro settings app for the NIRUX desktop"
@@ -15,9 +15,8 @@ serde_json = "1"
 toml = { version = "0.8", features = ["preserve_order"] }
 toml_edit = "0.22"
 libc = "0.2"
-# nirukit::search (the suite search engine) is new in 0.7.0; until it is
-# tagged the p8a-search branch is used.
-nirukit = { git = "https://github.com/nirucon/nirukit", branch = "p8a-search" }
+# nirukit::search (the suite search engine) is new in 0.7.0.
+nirukit = { git = "https://github.com/nirucon/nirukit", tag = "v0.7.0" }
 png = "0.17"
 
 [profile.release]
