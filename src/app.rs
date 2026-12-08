@@ -518,14 +518,26 @@ impl SettingsApp {
             }
             let s = &self.store.schemas[entry.schema];
             let fields = Self::setting_fields(
-                &tb.label, &tb.section, &tb.group, &tb.key, &s.component, &s.name, &tb.help,
+                &tb.label,
+                &tb.section,
+                &tb.group,
+                &tb.key,
+                &s.component,
+                &s.name,
+                &tb.help,
             );
             add(Found::Setting, fields, &tb.section, Row::Table(t));
         }
         for (i, sw) in self.switches.iter().enumerate() {
             let (component, key) = sw.id.split_once(':').unwrap_or(("", sw.id.as_str()));
             let fields = Self::setting_fields(
-                &sw.label, &sw.section, &sw.group, key, component, "", &sw.help,
+                &sw.label,
+                &sw.section,
+                &sw.group,
+                key,
+                component,
+                "",
+                &sw.help,
             );
             add(Found::Setting, fields, &sw.section, Row::Switch(i));
         }
@@ -534,7 +546,13 @@ impl SettingsApp {
                 let st = &self.store.entries[e].setting;
                 let s = &self.store.schemas[self.store.entries[e].schema];
                 let fields = Self::setting_fields(
-                    &st.label, &st.section, &st.group, &st.key, &s.component, &s.name, &st.help,
+                    &st.label,
+                    &st.section,
+                    &st.group,
+                    &st.key,
+                    &s.component,
+                    &s.name,
+                    &st.help,
                 );
                 add(Found::Setting, fields, &st.section, Row::Set(e));
             }

@@ -159,8 +159,8 @@ dependencies = [
 
 [[package]]
 name = "nirukit"
-version = "0.6.0"
-source = "git+https://github.com/nirucon/nirukit?tag=v0.6.0#c6832f28f0ca2f59e7756c3fc2abba467381a954"
+version = "0.7.0"
+source = "git+https://github.com/nirucon/nirukit?branch=p8a-search#6c7343093bb170109036a0d0c12743e1615c0ea5"
 dependencies = [
  "ab_glyph",
  "libc",
