@@ -523,6 +523,22 @@ fn layouts_match_niruwm() {
     a.sort();
     t.sort();
     assert_eq!(a, t, "the layout action");
+    // NIRUBAR checks the same file and must know the same names (0.41.4+).
+    if let Some(bar) = read(&root().join("../nirubar/src/config.rs")) {
+        if let Some(start) = bar.find("pub const KNOWN_LAYOUTS") {
+            let end = start + bar[start..].find("];").unwrap();
+            let mut b: Vec<&str> = bar[start..end]
+                .split('=')
+                .nth(1)
+                .unwrap()
+                .split('"')
+                .skip(1)
+                .step_by(2)
+                .collect();
+            b.sort();
+            assert_eq!(b, t, "NIRUBAR's KNOWN_LAYOUTS");
+        }
+    }
 }
 
 /// Enum settings whose program parses the value in a `match` (a function
