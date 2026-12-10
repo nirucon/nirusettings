@@ -12,7 +12,7 @@ once.
   0.41.2); the **Remote panel** timeout in NIRUBAR's own file.
 - Window manager: every NIRUWM 0.43 layout in **Start layouts** (bstack,
   bstack-horizontal, deck, grid, gaplessgrid) and in the `layout` action;
-  **Scroll layout: glide time** and **centre the column** (`[scroll]`).
+  **Scroll: glide time** and **Scroll: centre the column** (`[scroll]`).
 - Key bindings: the actions NIRUWM 0.41 to 0.44 added, each checked the
   way NIRUWM parses it: `cfact`, `nmaster`, `master_ratio`, `resize`,
   `focus_dir`, `swap_dir`, `focus_window`, `close_window`, `tag_back`,

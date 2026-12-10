@@ -275,7 +275,7 @@ default = 160
 since = "0.43"
 section = "Window manager"
 group = "Layout"
-label = "Scroll layout: glide time"
+label = "Scroll: glide time"
 help = "How long the view takes to glide to the focused column in the scroll layout (0 to 1000 ms; 0 jumps at once)."
 
 [[setting]]
@@ -289,7 +289,7 @@ default = "never"
 since = "0.43"
 section = "Window manager"
 group = "Layout"
-label = "Scroll layout: centre the column"
+label = "Scroll: centre the column"
 help = "never moves the view only as far as needed; always keeps the focused column in the middle."
 
 [[setting]]
