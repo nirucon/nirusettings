@@ -207,7 +207,7 @@ echo "step, undo, reset, toggle ok"
 # Search across everything; Return on a switch toggles it (another file).
 k slash
 typ "music while"
-wait_for 'trace|search|music while|1'
+wait_for 'trace|search|music while|2'
 k Return
 wait_for 'trace|saved|nirulock:pause_music.enabled|false'
 grep -A3 '^\[pause_music\]' "$C/niruui/lock.toml" | grep -q '^enabled = false' || fail "pause music not off"
