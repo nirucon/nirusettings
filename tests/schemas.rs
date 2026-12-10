@@ -567,7 +567,18 @@ fn enum_choices_match_the_programs() {
             let ours: Vec<String> = st.choices.iter().map(|c| schema::plain(&c.value)).collect();
             let mut missing: Vec<&String> = arms.iter().filter(|a| !ours.contains(a)).collect();
             missing.sort();
-            let mut extra: Vec<&String> = ours.iter().filter(|o| !arms.contains(o)).collect();
+            // A choice marked `since` may be newer than the program read
+            // (the version NIRUX pins until it pins the new release).
+            let newer: Vec<String> = st
+                .choices
+                .iter()
+                .filter(|c| c.since.is_some())
+                .map(|c| schema::plain(&c.value))
+                .collect();
+            let mut extra: Vec<&String> = ours
+                .iter()
+                .filter(|o| !arms.contains(o) && !newer.contains(o))
+                .collect();
             extra.sort();
             if !missing.is_empty() || !extra.is_empty() {
                 problems.push(format!(
