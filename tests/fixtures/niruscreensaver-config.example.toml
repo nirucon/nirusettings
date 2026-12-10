@@ -11,7 +11,8 @@
 #   "dark-sid"  as dark, with the NIRUX music while nothing else plays: the
 #               folder from NIRULOCK's [pause_music] (lock.toml), default
 #               ~/.local/share/nirux/music (NIRUX's own chiptunes); .sid
-#               tunes and .ogg/.opus/.flac/.wav files
+#               tunes and .ogg/.opus/.flac/.wav files, shuffled like the
+#               lock's (shuffle = false there plays them in natural order)
 #   "ascii"     "NIRUX ascii": a large NIRUX banner in ASCII with "A MINIMAL
 #               X11 DESKTOP" under it, centred on every screen in the
 #               theme's accent colour, typed out behind a blinking cursor,
@@ -48,6 +49,19 @@ visualizer = true
 #   "music"  the spectrum while music plays, otherwise nothing
 #   "none"   neither (visualizer = false also means this)
 visual = "auto"
+# Where the spectrum comes from:
+#   "auto"     NIRUAUVI's shared service when niruauvi is installed (one
+#              capture for every visualiser, levelled bands, nothing at all
+#              in silence), otherwise CAVA (the default)
+#   "niruauvi" NIRUAUVI only (falls back to CAVA if the service cannot start)
+#   "cava"     CAVA, as before 0.23
+spectrum_source = "auto"
+# How NIRUAUVI's spectrum moves (CAVA keeps its own smoothing):
+#   "calm"     small movements settle slowly, beats still rise at once
+#              (about 40 ms from sound to bar; the default)
+#   "balanced" more of the music's detail, a little more restless
+#   "direct"   the analysis almost as it is: least delay, most motion
+spectrum_smoothing = "calm"
 # Which quote collections (~/.config/niru/quotes/NAME.txt) to show, by name;
 # "*" matches anything, "?" one character. One pattern or an array:
 #   quotes = ["*"]                       every collection (the default)

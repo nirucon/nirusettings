@@ -105,6 +105,36 @@ label = "Spectrum or quotes"
 help = "What the cava layout shows where the spectrum is drawn."
 
 [[setting]]
+key = "spectrum_source"
+type = "enum"
+choices = [
+  { value = "auto", help = "NIRUAUVI's shared service when niruauvi is installed, otherwise CAVA" },
+  { value = "niruauvi", help = "NIRUAUVI only (falls back to CAVA if the service cannot start)" },
+  { value = "cava", help = "CAVA, as before" },
+]
+default = "auto"
+since = "0.23"
+section = "Screensaver"
+group = "Clock scene"
+label = "Spectrum source"
+help = "Where the spectrum comes from. auto uses NIRUAUVI's shared analysis (one capture for every visualiser, nothing in silence) when it is installed, else CAVA."
+
+[[setting]]
+key = "spectrum_smoothing"
+type = "enum"
+choices = [
+  { value = "calm", help = "small movements settle slowly, beats still rise at once (about 40 ms; the default)" },
+  { value = "balanced", help = "more of the music's detail, a little more restless" },
+  { value = "direct", help = "the analysis almost as it is: least delay, most motion" },
+]
+default = "calm"
+since = "0.24"
+section = "Screensaver"
+group = "Clock scene"
+label = "Spectrum motion"
+help = "How NIRUAUVI's spectrum moves (NIRUSCREENSAVER); CAVA keeps its own smoothing."
+
+[[setting]]
 key = "visualizer"
 type = "bool"
 default = true

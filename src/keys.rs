@@ -469,7 +469,7 @@ pub const ACTIONS: &[(&str, &str, &str)] = &[
     ("pip_corner", "", "Picture in picture to the next corner"),
     (
         "layout",
-        "tile|left|monocle|centered|centeredfloat|floating|fibonacci|scroll",
+        "tile|left|bstack|bstack-horizontal|monocle|deck|centered|centeredfloat|grid|gaplessgrid|floating|fibonacci|scroll",
         "Set the layout",
     ),
     ("layout_next", "", "Next layout"),
@@ -479,6 +479,65 @@ pub const ACTIONS: &[(&str, &str, &str)] = &[
     ("dec_master", "", "One window fewer in the master area"),
     ("inc_master_ratio", "", "Wider master area"),
     ("dec_master_ratio", "", "Narrower master area"),
+    ("nmaster", "N|+1|-1", "Set or change the number of masters"),
+    (
+        "master_ratio",
+        "R|+D|-D",
+        "Set or change the master ratio (0.1 to 0.9)",
+    ),
+    (
+        "resize",
+        "left|right|up|down",
+        "Narrower, wider, shorter or taller (a floating window, or the master area)",
+    ),
+    (
+        "focus_dir",
+        "left|right|up|down",
+        "Focus the window in a direction, across screens",
+    ),
+    (
+        "swap_dir",
+        "left|right|up|down",
+        "Swap the window with the one in a direction, or move it to the next screen",
+    ),
+    ("focus_window", "ID", "Focus a window by id, on any screen"),
+    ("close_window", "ID", "Close a window by id"),
+    ("tag_back", "", "Back to the workspace used before this one"),
+    (
+        "mark_set",
+        "[X]",
+        "Mark the focused window with a letter or digit (none: the next key)",
+    ),
+    ("mark_goto", "[X]", "Go to the window marked X (none: the next key)"),
+    ("mark_swap", "[X]", "Swap the focused window with the one marked X"),
+    ("mark_clear", "[X]", "Remove mark X, or the focused window's mark"),
+    ("mode", "default|NAME", "Leave the binding mode, or enter mode NAME"),
+    (
+        "desktop_mode",
+        "normal|focus|meeting|present|studio|game [MINUTES]",
+        "Choose the desktop mode, optionally for a time",
+    ),
+    ("scroll_center", "", "Scroll: the focused column to the middle"),
+    (
+        "scroll_consume",
+        "",
+        "Scroll: take the next column's first window into this column",
+    ),
+    (
+        "scroll_expel",
+        "",
+        "Scroll: the window leaves its column for one of its own",
+    ),
+    (
+        "scroll_width",
+        "1/3|1/2|2/3|full|next|prev",
+        "Scroll: width of the focused column",
+    ),
+    (
+        "cfact",
+        "+D|-D|F|reset",
+        "The window's size weight in the stack (0.25 to 4)",
+    ),
     ("toggle_gaps", "", "Gaps on or off"),
     ("bar_top", "", "Bar at the top"),
     ("bar_bottom", "", "Bar at the bottom"),
@@ -563,6 +622,44 @@ pub fn check_action(spec: &str) -> Result<(), String> {
             rest.is_empty() || matches!(rest.parse::<u8>(), Ok(1..=9)),
             "a slot from 1 to 9, or nothing",
         ),
+        "N|+1|-1" => need(
+            rest.trim_start_matches(['+', '-']).parse::<u8>().is_ok(),
+            "a number, +N or -N",
+        ),
+        "R|+D|-D" => need(
+            rest.strip_prefix(['+', '-'])
+                .is_some_and(|d| d.parse::<f32>().is_ok_and(f32::is_finite))
+                || rest.parse::<f32>().is_ok_and(|v| (0.1..=0.9).contains(&v)),
+            "a ratio from 0.1 to 0.9, +D or -D",
+        ),
+        "[X]" => need(
+            rest.is_empty()
+                || (rest.chars().count() == 1 && rest.chars().all(char::is_alphanumeric)),
+            "a letter or digit, or nothing",
+        ),
+        "default|NAME" => need(
+            !rest.is_empty() && !rest.contains(char::is_whitespace),
+            "default or a mode name",
+        ),
+        "normal|focus|meeting|present|studio|game [MINUTES]" => {
+            let mut w = rest.split_whitespace();
+            let name = w.next().unwrap_or("");
+            let mins = w.next();
+            need(
+                ["normal", "focus", "meeting", "present", "studio", "game"].contains(&name)
+                    && mins.is_none_or(|m| m.parse::<u32>().is_ok())
+                    && w.next().is_none(),
+                "normal, focus, meeting, present, studio or game, and optionally minutes",
+            )
+        }
+        "+D|-D|F|reset" => need(
+            matches!(rest, "reset" | "default")
+                || rest
+                    .strip_prefix(['+', '-'])
+                    .is_some_and(|d| d.parse::<f32>().is_ok_and(f32::is_finite))
+                || rest.parse::<f32>().is_ok_and(|v| v.is_finite() && v > 0.0),
+            "+N, -N, a weight above 0 or reset",
+        ),
         a if a.contains('|') && !a.contains(' ') => need(
             a.split('|').any(|x| x == rest),
             &format!("one of {}", a.replace('|', ", ")),
@@ -634,6 +731,62 @@ mod tests {
             eff,
             vec![b("super+p", "launcher"), b("super+t", "layout monocle")]
         );
+    }
+
+    #[test]
+    fn new_actions_are_checked_like_niruwm() {
+        for ok in [
+            "cfact +0.25",
+            "cfact -0.5",
+            "cfact 1.5",
+            "cfact reset",
+            "cfact default",
+        ] {
+            assert!(check_action(ok).is_ok(), "{ok}");
+        }
+        for bad in ["cfact", "cfact 0", "cfact -x", "cfact big"] {
+            assert!(check_action(bad).is_err(), "{bad}");
+        }
+        for l in [
+            "bstack",
+            "bstack-horizontal",
+            "deck",
+            "grid",
+            "gaplessgrid",
+            "scroll",
+        ] {
+            assert!(check_action(&format!("layout {l}")).is_ok(), "{l}");
+        }
+        assert!(check_action("layout spiral").is_err());
+        for ok in [
+            "nmaster 2",
+            "nmaster +1",
+            "master_ratio 0.6",
+            "master_ratio -0.05",
+            "mark_set",
+            "mark_set a",
+            "mode resize",
+            "mode default",
+            "desktop_mode focus 25",
+            "desktop_mode studio",
+            "scroll_width 2/3",
+            "focus_dir left",
+            "tag_back",
+        ] {
+            assert!(check_action(ok).is_ok(), "{ok}");
+        }
+        for bad in [
+            "master_ratio 2",
+            "mark_set ab",
+            "mode",
+            "desktop_mode party",
+            "desktop_mode focus x",
+            "scroll_width 3/4",
+            "focus_dir north",
+            "tag_back 1",
+        ] {
+            assert!(check_action(bad).is_err(), "{bad}");
+        }
     }
 
     #[test]

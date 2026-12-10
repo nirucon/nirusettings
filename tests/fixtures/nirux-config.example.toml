@@ -69,8 +69,10 @@
 # List them with: niructl themes
 theme = "niru-noir"
 # ── Layouts ─────────────────────────────────────────────────────────────────
-# One of: tile, left, monocle, centered, centeredfloat, fibonacci, floating, scroll.
-# Change at runtime with Super+T/Y/M/C/U/F, cycle with Super+Ctrl+period.
+# One of: tile, left, bstack, bstack-horizontal, monocle, deck, centered,
+# centeredfloat, grid, gaplessgrid, fibonacci, floating, scroll.
+# Change at runtime with Super+T/Y/M/C/U/F, Super+Ctrl+B/D/G/E/S (with Shift:
+# bstack-horizontal, gaplessgrid), cycle with Super+Ctrl+period.
 # List them all with: niructl layouts
 # Space between windows, in pixels.
 gap = 8
@@ -246,6 +248,22 @@ step = 5
 # `niructl battery status` tells. `niructl battery full` charges to 100 % once,
 # until the next login.
 charge_limit = 80
+# Frugal mode on battery (NIRUWM 0.40): the bar's title stops scrolling and the
+# compositor stops; all of it returns on AC. The screensaver and lock screen
+# stay still too only with their own battery_saver = true. `niructl frugal`
+# shows the state. On by default on a laptop.
+# frugal = true
+# false keeps the compositor (transparency and shadows) on battery while
+# frugal mode does the rest (NIRUWM 0.44).
+# frugal_compositor = true
+
+# ── Notices ─────────────────────────────────────────────────────────────────
+# When NIRUX changes something by itself (frugal mode, the power profile, the
+# night light's evening and morning) it says so in a notification with a
+# Settings… button. false changes quietly. (A comment: older NIRUWM versions
+# reject new keys.)
+# [notices]
+# auto_changes = true
 
 # ── Monitors ────────────────────────────────────────────────────────────────
 # Automatic by default: every connected screen gets its own ten workspaces,
@@ -265,6 +283,15 @@ workspaces = 10
 # name = "HDMI-1"
 # workspaces = ["web", "code", "chat"]
 # primary = true
+
+# ── Scroll layout ───────────────────────────────────────────────────────────
+# Scroll (Super+Ctrl+S) keeps windows in columns of 1/3, 1/2, 2/3 or the full
+# width (Super+Ctrl+W), one or more windows each (Super+Ctrl+I, Super+Ctrl+X).
+# [scroll]
+# Milliseconds the view takes to glide to the focused column. 0 jumps.
+# animation_ms = 160
+# "never" moves the view only as far as needed; "always" keeps the focused column in the middle.
+# center = "never"
 
 # ── Screensaver and lock ────────────────────────────────────────────────────
 # The idle ladder is one sequence:
@@ -364,10 +391,13 @@ position = "top"
 # "drives" shows removable USB sticks and SD cards (hidden without one):
 # right-click unmounts and powers them off safely, middle-click opens them.
 # "headset" shows the battery of connected Bluetooth devices (hidden without).
+# "tabs" lists the windows of a monocle or deck workspace as tabs (NIRUWM 0.43);
+# click one to focus it. Super+J and Super+K go to the next and previous tab.
+# NIRUWM's own default list has it right after "workspaces".
 # "timer" is a focus/egg timer: scroll sets minutes, right-click starts/pauses,
 # middle-click resets; [timer] in ~/.config/nirubar/config.toml.
 # Weather settings live in ~/.config/nirubar/config.toml; see weather.example.toml.
-modules = ["workspaces", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "tailscale", "network", "wifi", "bluetooth", "mode", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
+modules = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
 # true (default): `nirux update` keeps `modules` on the default list above, so
 # new modules arrive by themselves (your old file is kept in the config history:
 # `niructl config undo`). false: your own `modules` list is never changed.
@@ -381,6 +411,11 @@ disk_warn = 90
 presenting_hide = ["media", "notifications", "agent", "share", "tailscale", "updates", "niruxupdate", "restart", "nirusec", "dictation", "tasks", "weather"]
 # Missing input/provider stays visible even with "muted" visibility.
 microphone_visibility = "always" # "always" or "muted"
+# The desktop mode icon: "always", or "active" to hide it while the mode is normal.
+# mode_visibility = "always"
+# The layout icon: "classic" (one icon and the layout's name) or "per-layout"
+# (each layout's own glyph; needs a Nerd Font 3, else the classic icon).
+# layout_icon = "classic"
 # Left: information. Right: mute. Scroll: gain (never unmutes).
 # Middle: input selector (nirulauncher --microphone).
 # Workspace labels. Numbered labels are the default.

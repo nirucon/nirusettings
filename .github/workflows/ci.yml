@@ -3,6 +3,9 @@ name: ci
 on:
   push:
   pull_request:
+  # Daily: a component that gained a setting turns this red at once.
+  schedule:
+    - cron: "41 4 * * *"
 
 permissions:
   contents: read
@@ -26,12 +29,20 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Tests
         run: cargo test --locked
+      - name: Schemas against the real programs (the versions NIRUX pins)
+        run: |
+          sh tools/fetch-upstream.sh "$RUNNER_TEMP/up-pinned" pinned
+          NIRUSETTINGS_UPSTREAM="$RUNNER_TEMP/up-pinned" NIRUSETTINGS_REQUIRE_UPSTREAM=1 cargo test --locked --test schemas
+      - name: Schemas against the programs' main branches (unreleased drift)
+        run: |
+          sh tools/fetch-upstream.sh "$RUNNER_TEMP/up-main" main
+          NIRUSETTINGS_UPSTREAM="$RUNNER_TEMP/up-main" NIRUSETTINGS_REQUIRE_UPSTREAM=1 cargo test --locked --test schemas
       - name: Release build
         run: cargo build --release --locked
       - name: End-to-end GUI test
         run: NIRUSETTINGS_TEST_LOG="$RUNNER_TEMP/xvfb-trace.log" sh tests/xvfb.sh target/release/nirusettings 99
       - name: Shell scripts
-        run: bash -n install.sh && bash -n uninstall.sh && bash -n tools/bundle.sh && sh -n tests/xvfb.sh
+        run: bash -n install.sh && bash -n uninstall.sh && bash -n tools/bundle.sh && sh -n tests/xvfb.sh && sh -n tools/fetch-upstream.sh && sh -n tools/refresh-fixtures.sh
       - name: Keep the GUI trace of a failed run
         if: failure()
         uses: actions/upload-artifact@v4

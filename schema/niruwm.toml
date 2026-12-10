@@ -243,13 +243,54 @@ help = "How many workspaces each screen has (1 to 32), unless a monitor profile 
 key = "monitors.layouts"
 type = "list"
 item = "enum"
-choices = ["tile", "left", "monocle", "centered", "centeredfloat", "fibonacci", "floating", "scroll"]
+choices = [
+  { value = "tile", help = "master left, stack right (the default)" },
+  { value = "left", help = "master right, stack left" },
+  { value = "bstack", help = "master on top, the stack side by side below (NIRUWM 0.43 or newer)", since = "0.43" },
+  { value = "bstack-horizontal", help = "master on top, the stack in rows below (NIRUWM 0.43 or newer)", since = "0.43" },
+  { value = "monocle", help = "one window fills the screen, the rest behind it (tabs)" },
+  { value = "deck", help = "master left, the stack on top of each other right (tabs) (NIRUWM 0.43 or newer)", since = "0.43" },
+  { value = "centered", help = "master in the middle, stack either side" },
+  { value = "centeredfloat", help = "master centred at 70% height, the rest floating" },
+  { value = "grid", help = "an even grid, filled column by column (NIRUWM 0.43 or newer)", since = "0.43" },
+  { value = "gaplessgrid", help = "a grid without empty cells (NIRUWM 0.43 or newer)", since = "0.43" },
+  { value = "floating", help = "nothing is tiled, windows keep their own size" },
+  { value = "fibonacci", help = "spiral split, each window half of the rest" },
+  { value = "scroll", help = "columns on a strip that scrolls sideways" },
+]
 max_items = 32
 default = []
 section = "Window manager"
 group = "Layout"
 label = "Start layouts"
-help = "The layout each workspace starts with, in workspace order (tile, left, monocle, centered, centeredfloat, fibonacci, floating, scroll). Empty tiles every workspace. NIRUWM saves your changes here."
+help = "The layout each workspace starts with, in workspace order (tile, left, bstack, bstack-horizontal, monocle, deck, centered, centeredfloat, grid, gaplessgrid, floating, fibonacci, scroll). Empty tiles every workspace. NIRUWM saves your changes here."
+
+[[setting]]
+key = "scroll.animation_ms"
+type = "int"
+min = 0
+max = 1000
+unit = "ms"
+default = 160
+since = "0.43"
+section = "Window manager"
+group = "Layout"
+label = "Scroll layout: glide time"
+help = "How long the view takes to glide to the focused column in the scroll layout (0 to 1000 ms; 0 jumps at once)."
+
+[[setting]]
+key = "scroll.center"
+type = "enum"
+choices = [
+  { value = "never", help = "the view moves only as far as needed to show the focused column" },
+  { value = "always", help = "the focused column stays in the middle" },
+]
+default = "never"
+since = "0.43"
+section = "Window manager"
+group = "Layout"
+label = "Scroll layout: centre the column"
+help = "never moves the view only as far as needed; always keeps the focused column in the middle."
 
 [[setting]]
 key = "swallow.enabled"

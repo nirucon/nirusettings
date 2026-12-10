@@ -1,18 +1,15 @@
-Copies of the components' example configurations (2026-11-26), read by
-`tests/schemas.rs`:
+Copies of the components' example configurations, read by `tests/schemas.rs`
+only when it can see neither the real files nor checkouts. CI never relies on
+them: it downloads the components' own files with `tools/fetch-upstream.sh`
+(at the versions the NIRUX manifest pins, and at main) and runs the tests with
+`NIRUSETTINGS_UPSTREAM` and `NIRUSETTINGS_REQUIRE_UPSTREAM=1`.
 
-- `niruwm-config.example.toml`: niruwm `config.example.toml` (NIRUWM 0.37.15)
-- `nirux-config.example.toml`: nirux `config.example.toml`, the file NIRUX installs
-- `nirulock-config.example.toml`: nirulock `config.example.toml` (NIRULOCK 0.34.0)
-- `niruscreensaver-config.example.toml`: NIRUSCREENSAVER 0.19.0
-- `nirux-sounds.example.toml`, `nirux-appearance.example.toml`: nirux 0.12.373
-- `nirux-keyboard.example.toml`, `nirux-displays.example.toml`: nirux 0.13.2
-  (2026-12-08)
-- `nirunotify-config.example.toml`: NIRUNOTIFY 0.12.1 (2026-12-08)
-- `nirulauncher-config.example.toml`: NIRULAUNCHER 0.26.1 (2026-12-08)
+Refreshed 2026-12-10 with `tools/refresh-fixtures.sh` from the pinned set:
+niruwm 0.44.0, nirubar 0.41.3, nirulock 0.41.0, niruscreensaver 0.24.0,
+nirunotify 0.13.0, nirulauncher 0.29.2, nirux main (0.15.10).
 
 When the component repositories are checked out next to this one
-(`../niruwm`, `../nirubar`, ...), the test also reads their current files.
+(`../niruwm`, `../nirubar`, ...), the tests read those files instead.
 
 `reaper-suite-status.json` is what a stand-in `reaper-suite --tune-status
 --json` prints in `tests/xvfb.sh` (a laptop without realtime yet, in the

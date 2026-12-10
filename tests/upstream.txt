@@ -1,0 +1,30 @@
+# The components' own files that tests/schemas.rs compares the schemas with:
+# REPO PATH. tools/fetch-upstream.sh downloads them (by default at the
+# versions the NIRUX manifest pins) so CI tests against the real programs,
+# not against copies.
+niruwm config.example.toml
+niruwm src/config.rs
+niruwm src/bindings.rs
+niruwm src/layout.rs
+niruwm src/bin/niructl.rs
+nirubar src/config.rs
+nirubar src/editor.rs
+nirubar src/popup_timeout.rs
+nirubar src/weather.rs
+nirubar src/timer.rs
+nirubar src/calendar.rs
+nirulock config.example.toml
+nirulock src/config.rs
+niruscreensaver config.example.toml
+niruscreensaver src/config.rs
+nirunotify config.example.toml
+nirunotify src/config.rs
+nirulauncher config.example.toml
+nirulauncher src/config.rs
+nirux config.example.toml
+nirux sounds.example.toml
+nirux login.example.toml
+nirux appearance.example.toml
+nirux keyboard.example.toml
+nirux displays.example.toml
+nirux core/src/keyboard/looks.rs

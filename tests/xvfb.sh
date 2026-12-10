@@ -262,11 +262,11 @@ typ "modules and"
 k Return
 wait_for 'trace|listed|nirubar:bar.modules'
 k space
-wait_for 'trace|saved|nirubar:bar.modules|dictation, privacy'
-grep -q '^modules = \["dictation", "privacy"' "$C/niruwm/config.toml" || fail "modules not written"
+wait_for 'trace|saved|nirubar:bar.modules|tabs, dictation'
+grep -q '^modules = \["tabs", "dictation"' "$C/niruwm/config.toml" || fail "modules not written"
 grep -q '^follow_default_modules = false' "$C/niruwm/config.toml" || fail "follow_default_modules not cleared"
 k Home shift+Down
-wait_for 'trace|saved|nirubar:bar.modules|privacy, dictation'
+wait_for 'trace|saved|nirubar:bar.modules|dictation, tabs'
 k Escape Escape
 echo "module list ok"
 

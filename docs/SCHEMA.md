@@ -222,9 +222,27 @@ made meanwhile (NIRUWM saves layouts into its file) is kept.
 
 ## Tests
 
-`tests/schemas.rs` checks every key of every schema against the
-components' example configurations (copies in `tests/fixtures/`, and the
-component repositories when they are checked out next to this one): the key
-must exist there, a value set there must pass the schema's checks, and the
-default must be what the example sets (a short list of deliberate
-differences is named in the test).
+`tests/schemas.rs` compares the schemas with the real programs, in both
+directions:
+
+- Every schema key exists in the component's example configuration or
+  source, a value set there passes the schema's checks, and the default is
+  what the example sets (a short list of deliberate differences is named in
+  the test).
+- Every key a component's example sets or shows commented out
+  (`# key = value`) is a setting, or is listed in `NOT_SETTINGS` with the
+  reason NIRU Settings leaves it out. A new key in a component therefore turns
+  the test red until the schema has it.
+- Lists the programs define are compared as lists: the bar modules
+  (NIRUBAR's catalogue), the panel timeouts, NIRUWM's layouts and actions,
+  the fields of NIRUWM's lists of tables, and every enum setting whose
+  program parses the value in a `match` (the arms are the choices).
+
+The component files come from `tools/fetch-upstream.sh DIR [pinned|main]`
+(the list is `tests/upstream.txt`): `pinned` downloads each component at the
+version the NIRUX manifest pins, `main` at its main branch. CI runs the test
+against both, with `NIRUSETTINGS_UPSTREAM=DIR` and
+`NIRUSETTINGS_REQUIRE_UPSTREAM=1` (a missing file fails), on every push and
+once a day, so drift shows at once. Locally the tests read checkouts next to
+this one (`../niruwm`, ...) when they exist, else the copies in
+`tests/fixtures/` (refresh them with `tools/refresh-fixtures.sh DIR`).

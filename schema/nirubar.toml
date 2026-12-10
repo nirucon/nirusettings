@@ -84,16 +84,18 @@ ordered = true
 min_items = 1
 choices = [
   { value = "workspaces", help = "Workspace cells; click to switch" },
+  { value = "tabs", help = "Tab row of a monocle or deck workspace; click to focus (NIRUBAR 0.40 or newer)", since = "0.40" },
   { value = "dictation", help = "NIRUDICTATE recording and transcribing mark" },
-  { value = "privacy", help = "A dot while the microphone, a camera or a screen recording is in use" },
+  { value = "privacy", help = "A dot while the microphone, a camera, a screen recording or a remote viewer is in use" },
   { value = "recording", help = "NIRUCLIP recording timer" },
   { value = "scratchpad", help = "NIRUWM scratchpads" },
-  { value = "layout", help = "The current NIRUWM layout" },
+  { value = "layout", help = "The current NIRUWM layout; click for the quick list" },
   { value = "media", help = "The playing track with a progress line" },
   { value = "volume", help = "Output volume and mute" },
   { value = "microphone", help = "Microphone mute and gain" },
   { value = "brightness", help = "Backlight; hidden without one" },
   { value = "display", help = "Where this screen sits among several" },
+  { value = "remote", help = "NIRUREMOTE sessions this machine views; hidden without one (NIRUBAR 0.41 or newer)", since = "0.41" },
   { value = "tailscale", help = "Tailscale peers, when Tailscale is installed" },
   { value = "network", help = "Wired network" },
   { value = "wifi", help = "Wi-Fi connection" },
@@ -122,7 +124,7 @@ choices = [
   { value = "share", help = "NIRUSHARE inbox" },
   { value = "clock", help = "Date and time" },
 ]
-default = ["workspaces", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "tailscale", "network", "wifi", "bluetooth", "mode", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
+default = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
 also_set = { "bar.follow_default_modules" = false }
 section = "Bar"
 group = "Modules"
@@ -147,10 +149,10 @@ unique = true
 choices = [
   { value = "workspaces", help = "Workspace cells; click to switch" },
   { value = "dictation", help = "NIRUDICTATE recording and transcribing mark" },
-  { value = "privacy", help = "A dot while the microphone, a camera or a screen recording is in use" },
+  { value = "privacy", help = "A dot while the microphone, a camera, a screen recording or a remote viewer is in use" },
   { value = "recording", help = "NIRUCLIP recording timer" },
   { value = "scratchpad", help = "NIRUWM scratchpads" },
-  { value = "layout", help = "The current NIRUWM layout" },
+  { value = "layout", help = "The current NIRUWM layout; click for the quick list" },
   { value = "media", help = "The playing track with a progress line" },
   { value = "volume", help = "Output volume and mute" },
   { value = "microphone", help = "Microphone mute and gain" },
@@ -214,6 +216,34 @@ section = "Bar"
 group = "Modules"
 label = "Microphone module"
 help = "always shows the input state; muted shows it only while muted."
+
+[[setting]]
+key = "bar.mode_visibility"
+type = "enum"
+choices = [
+  { value = "always", help = "always show the work mode icon" },
+  { value = "active", help = "only while a mode (work mode countdown, studio) is on" },
+]
+default = "always"
+since = "0.40"
+section = "Bar"
+group = "Modules"
+label = "Mode module"
+help = "always shows the mode icon; active shows it only while a mode is on."
+
+[[setting]]
+key = "bar.layout_icon"
+type = "enum"
+choices = [
+  { value = "classic", help = "one stable layout icon and the layout's name" },
+  { value = "per-layout", help = "each layout's own glyph" },
+]
+default = "classic"
+since = "0.41.2"
+section = "Bar"
+group = "Modules"
+label = "Layout module icon"
+help = "classic shows one icon with the layout's name; per-layout shows each layout's own glyph."
 
 [[setting]]
 key = "bar.media_width"
