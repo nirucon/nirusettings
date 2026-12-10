@@ -1,5 +1,12 @@
 # Changelog
 
+# NIRUSETTINGS 0.6.2 (2026-12-10)
+
+- Window manager, Battery and power: **Frugal mode stops the compositor**
+  (`niruwm:battery.frugal_compositor`, NIRUWM 0.44). Off keeps transparency
+  and shadows on battery while frugal mode still stops the bar's title
+  scroll. On, the default, is the behaviour so far.
+
 # NIRUSETTINGS 0.6.1 (2026-12-08)
 
 0.6.0 was tagged but never published: its release check found the new

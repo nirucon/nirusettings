@@ -833,6 +833,16 @@ label = "Frugal mode on battery"
 help = "On battery the bar's title stops scrolling and the compositor stops; all of it returns on AC. The screensaver and lock screen keep their look unless their own battery saver is on. niructl frugal shows the state."
 
 [[setting]]
+key = "battery.frugal_compositor"
+type = "bool"
+default = true
+since = "0.44"
+section = "Window manager"
+group = "Battery and power"
+label = "Frugal mode stops the compositor"
+help = "On: frugal mode stops the compositor on battery (no transparency or shadows). Off: transparency stays on battery while frugal mode does the rest. Applies at once."
+
+[[setting]]
 key = "monitors.back_and_forth"
 type = "bool"
 default = false

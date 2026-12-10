@@ -373,6 +373,23 @@ fn battery_saver_switches_are_off_by_default() {
     }
 }
 
+/// Owner decision 2026-12-10: frugal mode may keep the compositor
+/// (`[battery] frugal_compositor`, NIRUWM 0.44); stopping it stays the default.
+#[test]
+fn frugal_compositor_is_a_window_manager_switch() {
+    let (schemas, _) = schema::builtin();
+    let s = schemas.iter().find(|s| s.component == "niruwm").unwrap();
+    let st = s
+        .settings
+        .iter()
+        .find(|st| st.key == "battery.frugal_compositor")
+        .expect("niruwm: no battery.frugal_compositor");
+    assert_eq!(st.section, "Window manager");
+    assert_eq!(st.group, "Battery and power");
+    assert_eq!(st.default, Some(toml::Value::Boolean(true)));
+    assert_eq!(st.since.as_deref(), Some("0.44"));
+}
+
 /// Every label fits beside its value in a window 1100 px wide: at the
 /// default 14 px monospace font the label column is about 362 px, 42
 /// characters (owner report 2026-12-08: the lock page's battery saver label
