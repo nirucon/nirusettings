@@ -29,6 +29,9 @@ choices = [
   { value = "demo", help = "a realtime demoscene demo by NIRUDEMO, silent" },
   { value = "c64", help = "NIRUX as a C64 demo: rasters, logo, scroller, sphere, Yggdrasil; silent (NIRUSCREENSAVER 0.19 or newer)", since = "0.19" },
   { value = "c64-sid", help = "c64, with SID music and effects on the beat (NIRUSCREENSAVER 0.19 or newer)", since = "0.19" },
+  { value = "hifi", help = "a 1970s hi-fi rack: VU needles follow the music from NIRUAUVI, the cassette's reels turn; silent (NIRUSCREENSAVER 0.25 or newer)", since = "0.25" },
+  { value = "board", help = "a split-flap departure board: date, clock, now playing, the next meeting, a quote; titles only with the lock's board setting; silent (NIRUSCREENSAVER 0.25 or newer)", since = "0.25" },
+  { value = "noir", help = "a 1940s film noir room in black and white: rain, blinds, a quote typed on the wall; silent (NIRUSCREENSAVER 0.25 or newer)", since = "0.25" },
   { value = "shuffle", help = "one of the shuffle scenes, a new pick every time" },
 ]
 default = "clock"
@@ -48,6 +51,9 @@ choices = [
   "clock", "photos", "dark", "dark-sid", "ascii", "ascii-sid", "demo",
   { value = "c64", since = "0.19" },
   { value = "c64-sid", since = "0.19" },
+  { value = "hifi", since = "0.25" },
+  { value = "board", since = "0.25" },
+  { value = "noir", since = "0.25" },
 ]
 default = ["clock", "photos", "dark"]
 section = "Screensaver"

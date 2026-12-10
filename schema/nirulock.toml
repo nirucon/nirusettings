@@ -30,6 +30,9 @@ choices = [
   { value = "bbs", help = "NIRUX BBS, a dial-up bulletin board in ANSI art with a modem handshake (NIRULOCK 0.33 or newer)", since = "0.33" },
   { value = "hacker", help = "the NIRUX intrusion console, a retro hacker's terminal left running (NIRULOCK 0.34 or newer)", since = "0.34" },
   { value = "jussi", help = "a 1950s radio broadcast with Jussi Björling and O helga natt (NIRULOCK 0.35 or newer)", since = "0.35" },
+  { value = "hifi", help = "a 1970s hi-fi rack: VU needles follow the music from NIRUAUVI, the cassette's reels turn (NIRULOCK 0.42 or newer)", since = "0.42" },
+  { value = "board", help = "a split-flap departure board: clock, away since, now playing, next meeting, a quote; private by default (NIRULOCK 0.42 or newer)", since = "0.42" },
+  { value = "noir", help = "a 1940s film noir room in black and white: rain, blinds, a quote on the wall; silent by default (NIRULOCK 0.42 or newer)", since = "0.42" },
   { value = "cava", help = "a large clock above the spectrum or a quote" },
   { value = "minimal", help = "clock and prompt" },
   { value = "terminal", help = "a terminal login" },
@@ -40,7 +43,7 @@ default = "ascii-cava"
 section = "Lock screen"
 group = "Look"
 label = "Layout"
-help = "ascii-cava (NIRUX ascii, the default), ascii, demo (a C64 demo, NIRULOCK 0.30), attract (NIRUX RAID, 0.31), satie (Erik Satie loading from tape, 0.32), bbs (NIRUX BBS, 0.33), hacker (the NIRUX intrusion console, 0.34), jussi (a 1950s radio broadcast with Jussi Björling, 0.35), cava, minimal, terminal, runic or corner."
+help = "ascii-cava (NIRUX ascii, the default), ascii, demo (a C64 demo, NIRULOCK 0.30), attract (NIRUX RAID, 0.31), satie (Erik Satie loading from tape, 0.32), bbs (NIRUX BBS, 0.33), hacker (the NIRUX intrusion console, 0.34), jussi (a 1950s radio broadcast with Jussi Björling, 0.35), hifi (a 1970s hi-fi rack, 0.42), board (a split-flap departure board, 0.42), noir (a film noir room, 0.42), cava, minimal, terminal, runic or corner."
 
 [[setting]]
 key = "visual"
@@ -170,6 +173,36 @@ section = "Lock screen"
 group = "Fonts"
 label = "Rune font"
 help = "A font with runes for the runic layout. Without one the ornament is left out."
+
+[[setting]]
+key = "board.show_details"
+type = "bool"
+default = false
+since = "0.42"
+section = "Lock screen"
+group = "Board layout"
+label = "Show meeting and track titles"
+help = "Off (the default, private): the board shows only times and generic words (MEETING 14:00, MUSIC PLAYING), never a meeting's title or a track's name. On: the titles too. The screensaver's board scene follows this."
+
+[[setting]]
+key = "board.flap_sound"
+type = "bool"
+default = false
+since = "0.42"
+section = "Lock screen"
+group = "Board layout"
+label = "Flap sound"
+help = "On: the flaps rattle quietly when a row changes (only while the display is on). Off by default."
+
+[[setting]]
+key = "noir.rain_sound"
+type = "bool"
+default = false
+since = "0.42"
+section = "Lock screen"
+group = "Noir layout"
+label = "Rain sound"
+help = "On: a quiet rain loop while locked, in place of the pause music and under its rules (stops on unlock and with the display). Never SID. Off by default: the room is silent."
 
 [[setting]]
 key = "pause_music.enabled"

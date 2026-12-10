@@ -19,6 +19,12 @@ once.
   `mark_set`, `mark_goto`, `mark_swap`, `mark_clear`, `mode`,
   `desktop_mode`, `scroll_center`, `scroll_consume`, `scroll_expel`,
   `scroll_width`.
+- Lock screen: the **hifi**, **board** and **noir** layouts (NIRULOCK
+  0.42), with **Board layout: Show meeting and track titles**
+  (`[board] show_details`, off: private by default), **Flap sound**
+  (`[board] flap_sound`) and **Noir layout: Rain sound** (`[noir]
+  rain_sound`), all off by default. Screensaver: the **hifi**, **board** and
+  **noir** scenes (NIRUSCREENSAVER 0.25), also in the shuffle list.
 - Lock screen and Screensaver: **Spectrum source** (`spectrum_source`
   auto|niruauvi|cava) and **Spectrum motion** (`spectrum_smoothing`
   calm|balanced|direct).
