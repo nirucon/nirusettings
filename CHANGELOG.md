@@ -1,5 +1,34 @@
 # Changelog
 
+# NIRUSETTINGS 0.8.0 (2026-12-10)
+
+- Key bindings: **binding modes**. The page lists every mode (NIRUWM's own
+  resize mode and your own) with the key that enters it, its keys and the
+  keys that leave it. **Add a binding mode** asks for its name, the key that
+  enters it and the key that leaves it, and writes exactly what NIRUWM reads:
+  `[[keys]] action = "mode NAME"` on the normal keys and `[[keys]] mode =
+  "NAME"` with `action = "mode default"`. Return changes a mode (renaming an
+  own one moves its keys along), **Add a key to this mode** adds one, Delete
+  removes a mode with its keys (NIRUWM's own is switched off by releasing
+  Super+Alt+R) and `r` brings NIRUWM's own back. A binding has a **Mode**
+  field; a key in a mode is compared, replaced, released and restored only
+  inside that mode, so `h` in the resize mode is no longer mistaken for a
+  normal `h`.
+- Fixed: NIRUWM's built-in resize keys (arrows, H/J/K/L, Escape, Return)
+  were listed and edited as normal keys, because `niruwm --dump-config`
+  leaves out their mode; changing one wrote a key without `mode` that NIRUWM
+  then grabbed everywhere.
+- Fixed: Home on a page that starts with a note (Key bindings) hung the
+  window.
+- Window manager > Brightness: **Dim below the backlight's floor**
+  (`[brightness] dim_below_floor`, NIRUWM 0.45, on by default).
+- Tests: the drift test checks the `[[keys]]` fields against NIRUWM's
+  `RawBinding` exactly, the mode name rule, `mode default`, one key (no
+  chord) in a mode, Escape and Return as the keys that leave a mode, and the
+  built-in resize mode's keys (tests/upstream.txt also fetches
+  `src/wm/keys.rs`). tests/xvfb.sh creates a mode, adds a key to it,
+  switches the resize mode off and back and removes the mode.
+
 # NIRUSETTINGS 0.7.0 (2026-12-10)
 
 Every user-facing setting of NIRUX 0.15 is in NIRU Settings, and the tests

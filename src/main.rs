@@ -135,10 +135,16 @@ fn main() {
             let (schemas, warnings) = schema::load_all();
             println!("override folder: {}", schema::override_dir().display());
             for s in &schemas {
-                let lists = if s.tables.is_empty() {
+                // The binding modes form is a view of [[keys]], not a list.
+                let n = s
+                    .tables
+                    .iter()
+                    .filter(|t| t.editor.as_deref() != Some("modes"))
+                    .count();
+                let lists = if n == 0 {
                     String::new()
                 } else {
-                    format!(", {} lists", s.tables.len())
+                    format!(", {n} lists")
                 };
                 println!(
                     "{:<18} {:<26} {:>3} settings{lists}",

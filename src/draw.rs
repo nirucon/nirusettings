@@ -419,6 +419,7 @@ fn main(app: &mut SettingsApp, p: &mut P) {
             }
             Row::Key(k) => key_row(app, p, rr, ty, k, selected),
             Row::Released(j) => released_row(app, p, rr, ty, j),
+            Row::Mode(i) => mode_row(app, p, rr, ty, i, selected),
             Row::Table(t) => table_row(app, p, rr, ty, t, selected),
             Row::Item(t, i) => item_row(app, p, rr, ty, t, i, selected),
             Row::Slot(t, n) => slot_row(app, p, rr, ty, t, n, selected),
@@ -491,6 +492,39 @@ fn key_row(app: &SettingsApp, p: &mut P, rr: Rect, ty: i32, k: usize, selected: 
         _ => c.dim,
     };
     p.px(rr.right() - sw - 8, mark_y, &tag, tcol);
+}
+
+fn mode_row(app: &SettingsApp, p: &mut P, rr: Rect, ty: i32, i: usize, selected: bool) {
+    let c = app.c;
+    let Some((name, info)) = app.mode_info(i) else {
+        return;
+    };
+    let Some(m) = app.mode_view.get(i) else {
+        return;
+    };
+    let mark_y = rr.y + (rr.h - 8) / 2;
+    let off = m.entry.is_empty();
+    if off {
+        pixfont::draw(p.cv, rr.x + 10, mark_y, "-", 1, c.warn);
+    }
+    let right = keycap(app, p, rr, ty, rr.x + 22, &name, off);
+    let x = (right + 12).max(rr.x + 22 + 200);
+    let tag = if m.builtin { "NIRUWM" } else { "YOURS" };
+    let sw = p.px_w(tag);
+    let col = if off {
+        c.muted
+    } else if selected {
+        c.fg
+    } else {
+        blend(c.fg, c.muted, 0.2)
+    };
+    p.fit(x, ty, &info, rr.right() - x - sw - 20, col);
+    p.px(
+        rr.right() - sw - 8,
+        mark_y,
+        tag,
+        if m.builtin { c.dim } else { c.accent },
+    );
 }
 
 fn released_row(app: &SettingsApp, p: &mut P, rr: Rect, ty: i32, j: usize) {

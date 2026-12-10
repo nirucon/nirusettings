@@ -159,6 +159,22 @@ pub fn pattern(name: &str, s: &str) -> Result<(), String> {
         "strftime" => strftime(s),
         "keys" => return crate::keys::parse_keys(s).map(|_| ()),
         "action" => return crate::keys::check_action(s),
+        // The mode a binding belongs to: empty or default for the normal keys.
+        "mode" => return crate::keys::check_mode(s),
+        // A binding mode's own name.
+        "modename" => {
+            return if s.trim() == "default" {
+                Err("default is the normal keys, not a mode name".into())
+            } else {
+                crate::keys::check_mode(s).and_then(|_| {
+                    if s.trim().is_empty() {
+                        Err("a mode needs a name".into())
+                    } else {
+                        Ok(())
+                    }
+                })
+            }
+        }
         _ => return Err(format!("unknown check {name:?} in the schema")),
     };
     if ok {

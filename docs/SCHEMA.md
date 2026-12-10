@@ -134,7 +134,7 @@ label = "Workspace"
 | `max_items` | At most this many entries. |
 | `id_field` | A field no two entries may share (a slot number). |
 | `slots` | `[1, 9]`: every value of the id field is shown, set or not (scratchpad slots). |
-| `editor` | `scratchpad` (the program picker fills in a command NIRUWM can recognise, with a window class row), `autostart` and `rules` (the program picker fills in the command and the class), `keys` (the Key bindings view). |
+| `editor` | `scratchpad` (the program picker fills in a command NIRUWM can recognise, with a window class row), `autostart` and `rules` (the program picker fills in the command and the class), `keys` (the Key bindings view), `modes` (the binding mode form of that view). |
 | `apply`, `since` | As for a setting. |
 
 A field takes the setting keys `key`, `type`, `label`, `help`, `default`,
@@ -147,9 +147,17 @@ A field takes the setting keys `key`, `type`, `label`, `help`, `default`,
 | `offset` | Added to a stored number when it is shown or typed: NIRUWM's rule workspaces count from 0 in the file and from 1 everywhere else. `min` and `max` are the file's numbers. |
 | `program` | `command` or `class`: what the program picker fills in. |
 
-Two more patterns check fields of key bindings: `keys` (modifiers and a
-key as NIRUWM reads them, `super+shift+t`) and `action` (an action NIRUWM
-knows, with the argument it needs).
+More patterns check fields of key bindings: `keys` (modifiers and a key as
+NIRUWM reads them, `super+shift+t`), `action` (an action NIRUWM knows, with
+the argument it needs), `mode` (the binding mode a key belongs to: empty or
+`default` for the normal keys, else a mode name) and `modename` (a mode's
+own name: lower-case letters, digits, `-` and `_`, at most 32, not
+`default`).
+
+The editor `modes` is a form over the same `[[keys]]` list, not a list of
+its own (the command line leaves it out): its fields `name`, `entry` and
+`exit` become the binding that enters the mode (`action = "mode NAME"`)
+and a key of the mode that leaves it (`action = "mode default"`).
 
 The window edits a list one entry at a time in a form: nothing is written
 until Save, then the whole list is checked against the schema and by the

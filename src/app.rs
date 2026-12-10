@@ -69,6 +69,10 @@ pub enum Act {
     Preview(usize),
     /// A new key binding.
     AddKey,
+    /// A new binding mode.
+    AddMode,
+    /// A new key in the binding mode the form edits.
+    AddModeKey,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -94,6 +98,8 @@ pub enum Row {
     Class,
     /// A built-in key released by an `unbind` entry (its index in the list).
     Released(usize),
+    /// Binding mode `i` of the Key bindings view.
+    Mode(usize),
     /// Switch `i` of `switches` (a setting that is a `nirux` command).
     Switch(usize),
 }
@@ -274,6 +280,8 @@ pub struct SettingsApp {
     pub key_defaults: Option<Vec<keys::Binding>>,
     /// The bindings in effect, as the Key bindings view lists them.
     pub key_view: Vec<KeyRow>,
+    /// The binding modes, as the Key bindings view lists them.
+    pub mode_view: Vec<keys::Mode>,
     /// A form whose save is on its way: shown again if it is refused.
     refused: Option<(u64, Form)>,
     pub keys: Option<(Vec<Key>, String)>,
@@ -365,6 +373,7 @@ impl SettingsApp {
             layout_keys: keys::Layout::default(),
             key_defaults: None,
             key_view: Vec::new(),
+            mode_view: Vec::new(),
             refused: None,
             keys: None,
             extras: None,
@@ -1046,6 +1055,14 @@ impl SettingsApp {
         }
         let mut i = self.sel as i32;
         let n = self.rows.len() as i32;
+        if d == 0 {
+            // Stay; the caller moves on when this row cannot be selected
+            // (a step of 0 never advanced, so Home on a page that starts
+            // with a note spun for ever).
+            self.scroll_to_sel();
+            self.trace_sel();
+            return;
+        }
         loop {
             i += d;
             if i < 0 || i >= n {
@@ -1077,8 +1094,15 @@ impl SettingsApp {
     }
 
     fn trace_sel(&self) {
-        if let Some(Row::Set(e)) = self.rows.get(self.sel) {
-            trace(&format!("select|{}", cli::id(&self.store, *e)));
+        match self.rows.get(self.sel) {
+            Some(Row::Set(e)) => trace(&format!("select|{}", cli::id(&self.store, *e))),
+            Some(Row::Mode(i)) => {
+                if let Some(m) = self.mode_view.get(*i) {
+                    trace(&format!("select|mode|{}", m.name));
+                }
+            }
+            Some(Row::Act(a, _)) if trace_on() => trace(&format!("select|act|{a:?}")),
+            _ => {}
         }
     }
 
@@ -1903,6 +1927,8 @@ impl SettingsApp {
                 self.preview(e, None);
             }
             Act::AddKey => self.open_key(None),
+            Act::AddMode => self.open_mode(None),
+            Act::AddModeKey => self.mode_add_key(),
         }
     }
 
@@ -1919,6 +1945,7 @@ impl SettingsApp {
             Row::Class => self.field_edit_text(Target::Class),
             Row::Key(i) => self.open_key(Some(*i)),
             Row::Released(j) => self.released_restore(*j),
+            Row::Mode(i) => self.open_mode(Some(*i)),
             _ => {}
         }
     }
@@ -1929,7 +1956,7 @@ impl SettingsApp {
             .and_then(|t| self.store.items(t).get(j).cloned())
             .and_then(|t| keys::Binding::from_table(&t))
         {
-            self.key_restore(&k.keys);
+            self.key_restore(&k.keys, k.mode_name());
         }
     }
 
@@ -1953,6 +1980,11 @@ impl SettingsApp {
             }
             Row::Key(i) => self.key_remove(*i),
             Row::Released(j) => self.released_restore(*j),
+            Row::Mode(i) => {
+                if let Some(m) = self.mode_view.get(*i).map(|m| m.name.clone()) {
+                    self.mode_remove(&m);
+                }
+            }
             _ => {}
         }
     }
@@ -2180,7 +2212,12 @@ impl SettingsApp {
                 (K::Reset, Some(Row::Set(e))) => self.reset(e),
                 (K::Reset, Some(Row::Key(i))) => {
                     if let Some(kr) = self.key_view.get(i).cloned() {
-                        self.key_restore(&kr.keys);
+                        self.key_restore(&kr.keys, &kr.mode);
+                    }
+                }
+                (K::Reset, Some(Row::Mode(i))) => {
+                    if let Some(m) = self.mode_view.get(i).map(|m| m.name.clone()) {
+                        self.mode_restore(&m);
                     }
                 }
                 (K::Reset, Some(Row::Released(j))) => self.released_restore(j),
@@ -2298,6 +2335,7 @@ impl SettingsApp {
                 | Row::Field(_)
                 | Row::Class
                 | Row::Released(_)
+                | Row::Mode(_)
                 | Row::Act(
                     Act::Pick
                     | Act::Preview(_)
@@ -2305,7 +2343,9 @@ impl SettingsApp {
                     | Act::Cancel
                     | Act::Remove
                     | Act::Add(_)
-                    | Act::AddKey,
+                    | Act::AddKey
+                    | Act::AddMode
+                    | Act::AddModeKey,
                     _,
                 )),
             ) => self.page_help(r).unwrap_or_default(),

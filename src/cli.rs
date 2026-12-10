@@ -102,13 +102,20 @@ pub fn table_id(store: &Store, t: usize) -> String {
     format!("{}:{}", store.schemas[te.schema].component, te.table.key)
 }
 
+/// A form of the window over another list (the binding modes over
+/// `[[keys]]`), not a list of its own: the command line leaves it out.
+pub fn form_only(store: &Store, t: usize) -> bool {
+    store.tables[t].table.editor.as_deref() == Some("modes")
+}
+
 /// Find a list of tables by `component:key` or by its key.
 pub fn find_table(store: &Store, name: &str) -> Option<usize> {
     (0..store.tables.len())
+        .filter(|&t| !form_only(store, t))
         .find(|&t| table_id(store, t) == name)
         .or_else(|| {
             let hits: Vec<usize> = (0..store.tables.len())
-                .filter(|&t| store.tables[t].table.key == name)
+                .filter(|&t| !form_only(store, t) && store.tables[t].table.key == name)
                 .collect();
             (hits.len() == 1).then(|| hits[0])
         })
@@ -158,6 +165,9 @@ pub fn list(store: &Store, section: Option<&str>, json: bool) -> String {
     let mut rows = Vec::new();
     for t in 0..store.tables.len() {
         let tb = &store.tables[t].table;
+        if form_only(store, t) {
+            continue;
+        }
         if let Some(s) = section {
             if !tb.section.eq_ignore_ascii_case(s) {
                 continue;

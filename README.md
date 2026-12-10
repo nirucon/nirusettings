@@ -136,6 +136,13 @@ NIRUSID). It takes about 6 MB of memory, shows its first frame in 15 to
   own back. A key already bound asks before it is replaced, and a binding
   that is the same physical key as another on the current keyboard layout
   (Super+/ and Super+7 on a Swedish keyboard) is marked and explained.
+- **Binding modes** (on the Key bindings page): create, change and remove a
+  mode as NIRUWM reads it: its name, the key that enters it (`action =
+  "mode NAME"`) and the key that leaves it (`action = "mode default"`);
+  Escape and Return leave every mode that does not bind them. A key of a
+  mode is an ordinary binding with **Mode** set, listed as `Resize mode: H`.
+  NIRUWM's own resize mode (Super+Alt+R) can get other keys, be switched
+  off with Delete and come back with `r`.
 - **Extras**: what is installed, pinned and available (`nirux extras list`);
   Return installs or updates one in a terminal, Delete removes it.
 - **Search** across every setting and key binding with `/`.
@@ -297,7 +304,9 @@ when the order matters, Esc goes back. In its form: Return or Left/Right
 change a field, Delete unsets an optional one, `p` opens the program picker
 (type to filter), Ctrl+S saves, Esc cancels (and asks when something
 changed). In the keys field a combination pressed with Super, Ctrl or Alt is
-written for you; key bindings: `r` puts NIRUWM's own binding back.
+written for you; key bindings: `r` puts NIRUWM's own binding back. On a
+binding mode: Return opens its form (with **Add a key to this mode**),
+Delete removes it with its keys, `r` puts NIRUWM's own mode back.
 
 Mouse: click a section or a setting; click a switch, the arrows of a number
 or a choice, or a point on a slider; the wheel over a value changes it;

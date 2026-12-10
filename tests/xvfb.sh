@@ -12,7 +12,9 @@
 # the lists of tables (scratchpad slots from the program picker, autostart,
 # window rules with their 0-based workspaces, a save NIRUWM refuses), key
 # bindings (change, add, conflicts, the same physical key on a Swedish
-# layout, remove, restore), the screensaver preview, NIRUBAR's own file
+# layout, remove, restore), binding modes (create one with its entry and
+# exit key, a key in it, switch NIRUWM's resize mode off and back, remove
+# one), the screensaver preview, NIRUBAR's own file
 # the Studio section with reaper-suite's realtime status (a stand-in), the
 # System section with its switches, and --show.
 #
@@ -73,7 +75,7 @@ keys) echo "{\"entries\":[{\"keys\":\"super+Return\",\"label\":\"Super+Return\",
 esac; exit 0'
 stand niruwm 'case "$1" in
 --version) echo "NIRUWM 0.37.15" ;;
---dump-config) printf "[[keys]]\nkeys = \"super+Return\"\naction = \"terminal\"\n\n[[keys]]\nkeys = \"super+t\"\naction = \"layout tile\"\n\n[[keys]]\nkeys = \"super+slash\"\naction = \"launcher_keys\"\n\n[[keys]]\nkeys = \"super+7\"\naction = \"tag 7\"\n" ;;
+--dump-config) printf "[[keys]]\nkeys = \"super+Return\"\naction = \"terminal\"\n\n[[keys]]\nkeys = \"super+t\"\naction = \"layout tile\"\n\n[[keys]]\nkeys = \"super+slash\"\naction = \"launcher_keys\"\n\n[[keys]]\nkeys = \"super+7\"\naction = \"tag 7\"\n\n[[keys]]\nkeys = \"super+alt+r\"\naction = \"mode resize\"\n\n[[keys]]\nkeys = \"h\"\naction = \"resize left\"\n\n[[keys]]\nkeys = \"Escape\"\naction = \"mode default\"\n" ;;
 --check-config) grep -q "^gap = 99" "$XDG_CONFIG_HOME/niruwm/config.toml" && { echo "Invalid geometry or empty command" >&2; exit 1; }
   grep -q "^class = \"refuseme\"" "$XDG_CONFIG_HOME/niruwm/config.toml" && { echo "rules: refuseme is not welcome" >&2; exit 1; }
   grep -q "^workspace = 2$" "$XDG_CONFIG_HOME/niruwm/config.toml" && echo "niruwm: warning: the rule for \"x\" has workspace = 2" >&2
@@ -354,7 +356,7 @@ echo "window rules ok"
 # is also the same physical key as super+7 here, release a built-in one
 # and put it back.
 k 9
-wait_for 'trace|keys|2|niructl keys --json|4'
+wait_for 'trace|keys|2|niructl keys --json|7'
 wait_for 'trace|keyboard|.*|true'
 k a
 wait_for 'trace|form|niruwm:keys'
@@ -391,6 +393,49 @@ wait_for 'trace|keyrestored|super+t'
 sleep 0.6
 grep -q '^keys = "super+t"' "$C/niruwm/config.toml" && fail "super+t not restored"
 echo "key bindings ok"
+
+# Binding modes: a new mode (the key into it and its exit key), a key in it,
+# NIRUWM's own resize mode switched off and back, the new mode removed.
+k 9 Home Down Down Return
+wait_for 'trace|modeform'
+k Return
+typ "windows"
+k Return Down Return
+typ "super+alt+w"
+k Return Down Return ctrl+u
+typ "q"
+k Return ctrl+s
+wait_for 'trace|modesaved|windows|super+alt+w|q'
+wait_for 'trace|saved|niruwm:keys'
+sleep 0.6
+grep -A1 '^keys = "super+alt+w"' "$C/niruwm/config.toml" | grep -q 'action = "mode windows"' || fail "no key into the mode"
+grep -A2 '^keys = "q"' "$C/niruwm/config.toml" | grep -q 'mode = "windows"' || fail "no exit key in the mode"
+k 9 Home Down Down Return
+wait_for 'trace|form|niruwm:keys' 
+k End Up Return
+wait_for 'trace|form|niruwm:keys'
+k Return
+typ "n"
+k Return Down Return
+wait_for 'trace|picker|action'
+typ "o"
+k Return ctrl+s
+wait_for 'trace|keysaved|n|[a-z_]*|windows'
+sleep 0.6
+grep -A3 '^keys = "n"' "$C/niruwm/config.toml" | grep -q 'mode = "windows"' || fail "the key is not in the mode"
+k 9 Home Down Delete
+wait_for 'trace|moderemoved|resize'
+sleep 0.6
+grep -A1 '^keys = "super+alt+r"' "$C/niruwm/config.toml" | grep -q 'action = "unbind"' || fail "resize mode not switched off"
+k 9 Home Down r
+wait_for 'trace|moderestored|resize'
+sleep 0.6
+grep -q '^keys = "super+alt+r"' "$C/niruwm/config.toml" && fail "resize mode not back"
+k 9 Home Down Down Delete
+wait_for 'trace|moderemoved|windows'
+sleep 0.6
+grep -Eq '^(action = "mode windows"|mode = "windows")' "$C/niruwm/config.toml" && fail "the windows mode is still in the file"
+echo "binding modes ok"
 
 # Studio: its settings, the realtime status from reaper-suite, the tuning
 # in a terminal, and 0 for the tenth section.

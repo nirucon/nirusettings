@@ -26,8 +26,11 @@ pub struct Form {
     pub t: usize,
     /// The entry edited: its place in the list (None: a new one).
     pub index: Option<usize>,
-    /// Key bindings: the keys of the binding edited (None: a new one).
+    /// Key bindings: the keys of the binding edited (None: a new one); the
+    /// binding modes form: the name of the mode edited.
     pub old_keys: Option<String>,
+    /// Key bindings: the mode of the binding edited (empty: the normal keys).
+    pub old_mode: String,
     /// The fields, in the numbers a person reads.
     pub draft: toml::Table,
     pub orig: toml::Table,
@@ -76,6 +79,8 @@ pub struct KeyRow {
     pub description: String,
     pub group: String,
     pub source: KeySource,
+    /// The binding mode it belongs to; empty: the normal keys.
+    pub mode: String,
     /// Another binding on the same physical key of this layout.
     pub clash: Option<String>,
     /// That other binding wins: this one does nothing.
@@ -130,6 +135,11 @@ impl SettingsApp {
         (0..self.store.tables.len()).find(|&t| self.table(t).editor.as_deref() == Some("keys"))
     }
 
+    /// The form of a binding mode (over the same `[[keys]]` list).
+    pub fn modes_table(&self) -> Option<usize> {
+        (0..self.store.tables.len()).find(|&t| self.table(t).editor.as_deref() == Some("modes"))
+    }
+
     /// The title of the open page: `[2] WINDOW MANAGER > SCRATCHPADS`.
     pub fn page_title(&self) -> Option<String> {
         let page = self.pages.last()?;
@@ -145,8 +155,16 @@ impl SettingsApp {
             Page::Form(f) => {
                 let what = if tb.editor.as_deref() == Some("keys") {
                     match &f.old_keys {
+                        Some(k) if !f.old_mode.is_empty() => {
+                            format!("{} MODE: {}", f.old_mode, keys::label(k)).to_uppercase()
+                        }
                         Some(k) => keys::label(k).to_uppercase(),
                         None => "NEW BINDING".into(),
+                    }
+                } else if tb.editor.as_deref() == Some("modes") {
+                    match &f.old_keys {
+                        Some(m) => format!("{} MODE", m.to_uppercase()),
+                        None => "NEW BINDING MODE".into(),
                     }
                 } else if let (Some(id), true) = (
                     tb.id_field.as_ref().and_then(|k| f.draft.get(k)),
@@ -182,6 +200,7 @@ impl SettingsApp {
                 }
                 rows.push(Row::Head(match tb.editor.as_deref() {
                     Some("keys") => "Binding".to_string(),
+                    Some("modes") => "Binding mode".to_string(),
                     _ => tb.item.clone(),
                 }));
                 for (k, f) in tb.fields.iter().enumerate() {
@@ -193,11 +212,19 @@ impl SettingsApp {
                 rows.push(Row::Head(String::new()));
                 rows.push(Row::Act(Act::Save, "Save (Ctrl+S)".into()));
                 rows.push(Row::Act(Act::Cancel, "Cancel (Esc)".into()));
+                if editing && tb.editor.as_deref() == Some("modes") {
+                    rows.push(Row::Act(Act::AddModeKey, "Add a key to this mode".into()));
+                }
                 if editing {
-                    let what = if tb.editor.as_deref() == Some("keys") {
-                        "Remove this binding (a built-in one is released)".to_string()
-                    } else {
-                        format!("Remove this {}", tb.item)
+                    let what = match tb.editor.as_deref() {
+                        Some("keys") => {
+                            "Remove this binding (a built-in one is released)".to_string()
+                        }
+                        Some("modes") => {
+                            "Remove this mode and its keys (NIRUWM's own is switched off)"
+                                .to_string()
+                        }
+                        _ => format!("Remove this {}", tb.item),
                     };
                     rows.push(Row::Act(Act::Remove, what));
                 }
@@ -316,6 +343,7 @@ impl SettingsApp {
             t,
             index,
             old_keys: None,
+            old_mode: String::new(),
             orig: if index.is_some() {
                 draft.clone()
             } else {
@@ -857,6 +885,10 @@ impl SettingsApp {
             self.key_save(f);
             return;
         }
+        if tb.editor.as_deref() == Some("modes") {
+            self.mode_save(f);
+            return;
+        }
         if let Err(e) = validate::item(&tb, &f.draft) {
             self.form_error(e);
             return;
@@ -936,7 +968,14 @@ impl SettingsApp {
         if tb.editor.as_deref() == Some("keys") {
             if let Some(k) = f.old_keys.clone() {
                 self.close_page(false);
-                self.key_remove_keys(&k);
+                self.key_remove_keys(&k, &f.old_mode);
+            }
+            return;
+        }
+        if tb.editor.as_deref() == Some("modes") {
+            if let Some(m) = f.old_keys.clone() {
+                self.close_page(false);
+                self.mode_remove(&m);
             }
             return;
         }
@@ -1335,17 +1374,24 @@ impl SettingsApp {
         let Some((sheet, _)) = &self.keys else {
             return Vec::new();
         };
-        sheet
+        let mut out: Vec<Binding> = sheet
             .iter()
             .filter(|k| k.source != "config" && k.source != "app")
-            .filter_map(|k| {
-                Some(Binding {
-                    keys: k.keys.clone(),
-                    action: k.action.clone()?,
-                    description: None,
-                })
-            })
-            .collect()
+            .filter_map(|k| Some(Binding::new(&k.keys, k.action.as_deref()?, None)))
+            .collect();
+        // niructl shows a mode's keys without their action: the built-in
+        // modes' keys come from the known table.
+        let entered: Vec<String> = out
+            .iter()
+            .filter_map(|b| b.enters().map(str::to_string))
+            .collect();
+        out.extend(
+            keys::BUILTIN_MODE_KEYS
+                .iter()
+                .filter(|(m, _, _)| entered.iter().any(|e| e == m))
+                .map(|(m, k, a)| Binding::new(k, a, Some(m))),
+        );
+        out
     }
 
     /// The bindings in effect, computed as NIRUWM does from its built-in
@@ -1369,14 +1415,17 @@ impl SettingsApp {
             if b.unbinds() {
                 continue;
             }
+            let mode = b.mode_name().to_string();
             let known = sheet.iter().find(|k| {
-                keys::same_keys(&k.keys, &b.keys) && k.action.as_deref() == Some(b.action.as_str())
+                mode.is_empty()
+                    && keys::same_keys(&k.keys, &b.keys)
+                    && k.action.as_deref() == Some(b.action.as_str())
             });
-            let builtin = defaults.iter().any(|d| keys::same_keys(&d.keys, &b.keys));
-            let own = user.iter().any(|u| keys::same_keys(&u.keys, &b.keys));
+            let builtin = defaults.iter().any(|d| d.same_slot(&b.keys, &mode));
+            let own = user.iter().any(|u| u.same_slot(&b.keys, &mode));
             let same_as_builtin = defaults
                 .iter()
-                .any(|d| keys::same_keys(&d.keys, &b.keys) && d.action == b.action);
+                .any(|d| d.same_slot(&b.keys, &mode) && d.action == b.action);
             let source = match (own, builtin) {
                 (true, true) if same_as_builtin => KeySource::Builtin,
                 (true, true) => KeySource::Changed,
@@ -1393,10 +1442,14 @@ impl SettingsApp {
                         .filter(|d| !d.is_empty())
                 })
                 .unwrap_or_else(|| keys::describe(&b.action));
-            let group = known
-                .map(|k| k.group.clone())
-                .filter(|g| !g.is_empty())
-                .unwrap_or_else(|| sources::group_of(&b.action).to_string());
+            let group = if mode.is_empty() {
+                known
+                    .map(|k| k.group.clone())
+                    .filter(|g| !g.is_empty())
+                    .unwrap_or_else(|| sources::group_of(&b.action).to_string())
+            } else {
+                "Binding modes".to_string()
+            };
             let (clash, lost) = match clashes.iter().find(|(d, k)| *d == i || *k == i) {
                 Some((d, k)) if *d == i => (
                     Some(format!(
@@ -1414,13 +1467,19 @@ impl SettingsApp {
                 ),
                 None => (None, false),
             };
+            let label = if mode.is_empty() {
+                keys::label(&b.keys)
+            } else {
+                mode_label(&mode, &b.keys)
+            };
             out.push(KeyRow {
                 keys: b.keys.clone(),
-                label: keys::label(&b.keys),
+                label,
                 action: Some(b.action.clone()),
                 description,
                 group,
                 source,
+                mode,
                 clash,
                 lost,
             });
@@ -1437,13 +1496,30 @@ impl SettingsApp {
                     k.group.clone()
                 },
                 source: KeySource::App(k.source.clone()),
+                mode: String::new(),
                 clash: None,
                 lost: false,
             });
         }
         let rank = |g: &str| GROUPS.iter().position(|x| *x == g).unwrap_or(GROUPS.len());
-        out.sort_by_key(|k| (rank(&k.group), k.group.clone()));
+        out.sort_by_key(|k| (rank(&k.group), k.group.clone(), k.mode.clone()));
         self.key_view = out;
+        self.mode_view = keys::modes(&eff, &defaults);
+        // A built-in mode switched off (no key enters it) stays listed, so
+        // r can bring it back.
+        for d in &defaults {
+            if let Some(m) = d.mode.as_deref() {
+                if !self.mode_view.iter().any(|x| x.name == m) {
+                    self.mode_view.push(keys::Mode {
+                        name: m.to_string(),
+                        entry: Vec::new(),
+                        exits: Vec::new(),
+                        keys: 0,
+                        builtin: true,
+                    });
+                }
+            }
+        }
     }
 
     pub(crate) fn key_rows(&mut self, rows: &mut Vec<Row>) {
@@ -1480,6 +1556,11 @@ impl SettingsApp {
             "Return changes one · a adds · Delete removes · r puts NIRUWM's own back".into(),
         ));
         rows.push(Row::Act(Act::AddKey, "Add a key binding (a)".into()));
+        rows.push(Row::Head("Binding modes".into()));
+        for i in 0..self.mode_view.len() {
+            rows.push(Row::Mode(i));
+        }
+        rows.push(Row::Act(Act::AddMode, "Add a binding mode".into()));
         let mut group = String::new();
         for (i, key) in self.key_view.iter().enumerate() {
             if key.group != group {
@@ -1495,7 +1576,7 @@ impl SettingsApp {
             .enumerate()
             .filter_map(|(j, t)| {
                 let b = Binding::from_table(t)?;
-                (b.unbinds() && defaults.iter().any(|d| keys::same_keys(&d.keys, &b.keys)))
+                (b.unbinds() && defaults.iter().any(|d| d.same_slot(&b.keys, b.mode_name())))
                     .then_some(j)
             })
             .collect();
@@ -1514,12 +1595,21 @@ impl SettingsApp {
         let d = self
             .builtin_keys()
             .into_iter()
-            .find(|d| keys::same_keys(&d.keys, &b.keys))?;
-        Some((keys::label(&b.keys), keys::describe(&d.action)))
+            .find(|d| d.same_slot(&b.keys, b.mode_name()))?;
+        let label = match b.mode_name() {
+            "" => keys::label(&b.keys),
+            m => mode_label(m, &b.keys),
+        };
+        Some((label, keys::describe(&d.action)))
     }
 
     /// The form for binding `i` of the view (None: a new binding).
     pub(crate) fn open_key(&mut self, i: Option<usize>) {
+        self.open_key_in(i, None);
+    }
+
+    /// The form for binding `i`, or a new binding in mode `new_mode`.
+    pub(crate) fn open_key_in(&mut self, i: Option<usize>, new_mode: Option<String>) {
         let Some(t) = self.keys_table() else {
             self.status("The schema has no [[keys]] list.", Tone::Err);
             return;
@@ -1548,11 +1638,16 @@ impl SettingsApp {
                 .user_keys()
                 .iter()
                 .filter_map(Binding::from_table)
-                .find(|b| keys::same_keys(&b.keys, &r.keys))
+                .find(|b| b.same_slot(&r.keys, &r.mode))
                 .and_then(|b| b.description);
             if let Some(d) = own {
                 draft.insert("description".into(), Value::String(d));
             }
+            if !r.mode.is_empty() {
+                draft.insert("mode".into(), Value::String(r.mode.clone()));
+            }
+        } else if let Some(m) = new_mode.filter(|m| !m.is_empty()) {
+            draft.insert("mode".into(), Value::String(m));
         }
         if self.pages.is_empty() {
             // The bindings view is the list page of the keys form.
@@ -1564,6 +1659,7 @@ impl SettingsApp {
         self.push_form(Form {
             t,
             index: None,
+            old_mode: row.as_ref().map(|r| r.mode.clone()).unwrap_or_default(),
             old_keys: row.map(|r| r.keys),
             orig: draft.clone(),
             draft,
@@ -1592,8 +1688,12 @@ impl SettingsApp {
             return (None, None);
         }
         let old = f.old_keys.clone();
+        let mode = keys::mode_of(f.draft.get("mode").and_then(|v| v.as_str())).unwrap_or_default();
+        let same_old = old.is_some() && f.old_mode == mode;
         let taken = self.key_view.iter().find(|r| {
-            keys::same_keys(&r.keys, k) && !old.as_deref().is_some_and(|o| keys::same_keys(o, k))
+            r.mode == mode
+                && keys::same_keys(&r.keys, k)
+                && !(same_old && old.as_deref().is_some_and(|o| keys::same_keys(o, k)))
         });
         let replace = taken.map(|r| {
             format!(
@@ -1609,7 +1709,10 @@ impl SettingsApp {
         });
         let physical = self.layout_keys.key_of(k).and_then(|(code, mods, level)| {
             self.key_view.iter().find_map(|r| {
-                if keys::same_keys(&r.keys, k) || old.as_deref().is_some_and(|o| keys::same_keys(o, &r.keys)) {
+                if r.mode != mode
+                    || keys::same_keys(&r.keys, k)
+                    || (same_old && old.as_deref().is_some_and(|o| keys::same_keys(o, &r.keys)))
+                {
                     return None;
                 }
                 let (c2, m2, l2) = self.layout_keys.key_of(&r.keys)?;
@@ -1650,7 +1753,12 @@ impl SettingsApp {
                 .and_then(|v| v.as_str())
                 .map(str::to_string)
                 .filter(|d| !d.trim().is_empty()),
+            mode: keys::mode_of(f.draft.get("mode").and_then(|v| v.as_str())),
         };
+        if new.mode.is_some() && new.keys.split_whitespace().count() > 1 {
+            self.form_error("a key in a mode is one key, not a chord".into());
+            return;
+        }
         let (replace, physical) = self.key_conflicts();
         if let (Some(r), false) = (&replace, f.replace_ok) {
             trace(&format!("keyconflict|{r}"));
@@ -1665,7 +1773,8 @@ impl SettingsApp {
             return;
         }
         let user = self.user_keys();
-        let items = keys::set_binding(&user, &self.builtin_keys(), f.old_keys.as_deref(), &new);
+        let old = f.old_keys.as_deref().map(|k| (k, f.old_mode.as_str()));
+        let items = keys::set_binding(&user, &self.builtin_keys(), old, &new);
         if let Err(e) = validate::table(&tb, &items) {
             self.form_error(e);
             return;
@@ -1673,7 +1782,15 @@ impl SettingsApp {
         self.refused = Some((0, f.clone()));
         self.close_page(false);
         if self.commit_table(t, items, true) {
-            trace(&format!("keysaved|{}|{}", new.keys, new.action));
+            trace(&format!(
+                "keysaved|{}|{}{}",
+                new.keys,
+                new.action,
+                new.mode
+                    .as_deref()
+                    .map(|m| format!("|{m}"))
+                    .unwrap_or_default()
+            ));
             self.rebuild();
             if let Some(p) = physical {
                 trace(&format!("keyshadow|{p}"));
@@ -1713,14 +1830,21 @@ impl SettingsApp {
             );
             return;
         }
-        self.key_remove_keys(&r.keys);
+        self.key_remove_keys(&r.keys, &r.mode);
     }
 
-    fn key_remove_keys(&mut self, k: &str) {
+    fn key_remove_keys(&mut self, k: &str, mode: &str) {
         let Some(t) = self.keys_table() else { return };
-        let items = keys::remove_binding(&self.user_keys(), &self.builtin_keys(), k);
+        let items = keys::remove_binding(&self.user_keys(), &self.builtin_keys(), k, mode);
         if self.commit_table(t, items, true) {
-            trace(&format!("keyremoved|{k}"));
+            trace(&format!(
+                "keyremoved|{k}{}",
+                if mode.is_empty() {
+                    String::new()
+                } else {
+                    format!("|{mode}")
+                }
+            ));
             self.rebuild();
             self.status(
                 format!("{} removed · saving... · u undoes", keys::label(k)),
@@ -1733,13 +1857,13 @@ impl SettingsApp {
     }
 
     /// r on a binding: NIRUWM's own binding on its keys again.
-    pub(crate) fn key_restore(&mut self, k: &str) {
+    pub(crate) fn key_restore(&mut self, k: &str, mode: &str) {
         let Some(t) = self.keys_table() else { return };
         let user = self.user_keys();
         if !user
             .iter()
             .filter_map(Binding::from_table)
-            .any(|b| keys::same_keys(&b.keys, k))
+            .any(|b| b.same_slot(k, mode))
         {
             self.status(
                 format!("{} is NIRUWM's own already.", keys::label(k)),
@@ -1747,11 +1871,8 @@ impl SettingsApp {
             );
             return;
         }
-        let builtin = self
-            .builtin_keys()
-            .iter()
-            .any(|d| keys::same_keys(&d.keys, k));
-        if self.commit_table(t, keys::restore_default(&user, k), true) {
+        let builtin = self.builtin_keys().iter().any(|d| d.same_slot(k, mode));
+        if self.commit_table(t, keys::restore_default(&user, k, mode), true) {
             trace(&format!("keyrestored|{k}"));
             self.rebuild();
             self.status(
@@ -1765,6 +1886,240 @@ impl SettingsApp {
                 },
                 Tone::Info,
             );
+        }
+    }
+
+    // ── Binding modes ──────────────────────────────────────────────────
+
+    /// The mode row's words: (name, what enters and leaves it, its keys).
+    pub fn mode_info(&self, i: usize) -> Option<(String, String)> {
+        let m = self.mode_view.get(i)?;
+        let defaults = self.builtin_keys();
+        let user: Vec<Binding> = self
+            .user_keys()
+            .iter()
+            .filter_map(Binding::from_table)
+            .collect();
+        let eff = keys::effective(&defaults, &user);
+        let enter = if m.entry.is_empty() {
+            "off: no key enters it".to_string()
+        } else {
+            m.entry
+                .iter()
+                .map(|k| keys::label(k))
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        let n = m.keys;
+        Some((
+            format!("{} mode", m.name),
+            format!(
+                "{enter} · {n} {} · leave: {}",
+                if n == 1 { "key" } else { "keys" },
+                m.exit_words(&eff)
+            ),
+        ))
+    }
+
+    /// The form of binding mode `i` (None: a new mode).
+    pub(crate) fn open_mode(&mut self, i: Option<usize>) {
+        let Some(t) = self.modes_table() else {
+            self.status("The schema has no binding modes form.", Tone::Err);
+            return;
+        };
+        let m = i.and_then(|i| self.mode_view.get(i).cloned());
+        self.leave_search("Key bindings");
+        let mut draft = toml::Table::new();
+        match &m {
+            Some(m) => {
+                draft.insert("name".into(), Value::String(m.name.clone()));
+                if let Some(e) = m.entry.first() {
+                    draft.insert("entry".into(), Value::String(e.clone()));
+                }
+                // The first own exit key, else the first one, else Escape.
+                let exit = m.exits.first().cloned().unwrap_or_else(|| "Escape".into());
+                let own = self
+                    .user_keys()
+                    .iter()
+                    .filter_map(Binding::from_table)
+                    .find(|b| b.mode_name() == m.name && b.leaves())
+                    .map(|b| b.keys);
+                draft.insert("exit".into(), Value::String(own.unwrap_or(exit)));
+            }
+            None => {
+                draft.insert("exit".into(), Value::String("Escape".into()));
+            }
+        }
+        if self.pages.is_empty() {
+            if let Some(kt) = self.keys_table() {
+                self.pages.push(Page::Table {
+                    t: kt,
+                    back: (self.sel, self.top),
+                });
+            }
+        }
+        self.push_form(Form {
+            t,
+            index: None,
+            old_keys: m.map(|m| m.name),
+            old_mode: String::new(),
+            orig: draft.clone(),
+            draft,
+            class_from: None,
+            back: (self.sel, self.top),
+            error: None,
+            replace_ok: false,
+        });
+        trace("modeform");
+    }
+
+    fn mode_save(&mut self, f: Form) {
+        let Some(t) = self.modes_table() else { return };
+        let Some(kt) = self.keys_table() else { return };
+        let tb = self.table(t).clone();
+        if let Err(e) = validate::item(&tb, &f.draft) {
+            self.form_error(e);
+            return;
+        }
+        let get = |k: &str| {
+            f.draft
+                .get(k)
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .trim()
+                .to_string()
+        };
+        let spec = keys::ModeSpec {
+            name: get("name"),
+            entry: get("entry"),
+            exit: get("exit"),
+        };
+        // The key into the mode replaces a normal binding: say so first.
+        let entry = keys::normal(&spec.entry);
+        let enters_this = |action: &str| {
+            let a: Vec<&str> = action.split_whitespace().collect();
+            a.len() == 2
+                && a[0] == "mode"
+                && (a[1] == spec.name || f.old_keys.as_deref() == Some(a[1]))
+        };
+        let taken = self.key_view.iter().find(|r| {
+            r.mode.is_empty()
+                && keys::same_keys(&r.keys, &entry)
+                && !r.action.as_deref().is_some_and(enters_this)
+        });
+        if let (Some(r), false) = (taken, f.replace_ok) {
+            let w = format!(
+                "{} is {} now; saving replaces it",
+                keys::label(&entry),
+                r.description
+            );
+            trace(&format!("keyconflict|{w}"));
+            if let Some(ff) = self.form_mut() {
+                ff.replace_ok = true;
+                ff.error = Some(format!("{w}. Ctrl+S again saves."));
+            }
+            self.status(
+                format!("{w}. Ctrl+S again saves, Esc keeps it."),
+                Tone::Warn,
+            );
+            return;
+        }
+        let items = match keys::set_mode(
+            &self.user_keys(),
+            &self.builtin_keys(),
+            f.old_keys.as_deref(),
+            &spec,
+        ) {
+            Ok(items) => items,
+            Err(e) => {
+                self.form_error(e);
+                return;
+            }
+        };
+        let ktb = self.table(kt).clone();
+        if let Err(e) = validate::table(&ktb, &items) {
+            self.form_error(e);
+            return;
+        }
+        self.refused = Some((0, f.clone()));
+        self.close_page(false);
+        if self.store.items(kt) == items {
+            self.refused = None;
+            self.status("Not changed.", Tone::Info);
+        } else if self.commit_table(kt, items, true) {
+            trace(&format!(
+                "modesaved|{}|{}|{}",
+                spec.name,
+                entry,
+                keys::normal(&spec.exit)
+            ));
+            self.rebuild();
+            self.status(
+                format!(
+                    "{} mode: {} enters it, {} leaves it · saving...",
+                    spec.name,
+                    keys::label(&entry),
+                    keys::label(&keys::normal(&spec.exit))
+                ),
+                Tone::Info,
+            );
+        } else {
+            self.refused = None;
+        }
+        if self.pages.len() == 1 && SECTIONS[self.section] == "Key bindings" {
+            self.close_page(false);
+        }
+    }
+
+    /// The form's mode: a new key in it.
+    pub(crate) fn mode_add_key(&mut self) {
+        let Some(m) = self.form().and_then(|f| f.old_keys.clone()) else {
+            return;
+        };
+        self.close_page(false);
+        self.open_key_in(None, Some(m));
+    }
+
+    /// Delete on a mode: an own one goes with its keys, a built-in one is
+    /// switched off (its key no longer enters it).
+    pub(crate) fn mode_remove(&mut self, name: &str) {
+        let Some(t) = self.keys_table() else { return };
+        let items = keys::remove_mode(&self.user_keys(), &self.builtin_keys(), name);
+        if self.commit_table(t, items, true) {
+            trace(&format!("moderemoved|{name}"));
+            self.rebuild();
+            self.status(
+                format!("{name} mode removed · saving... · u undoes"),
+                Tone::Info,
+            );
+        } else {
+            self.status(format!("{name} mode: nothing to remove."), Tone::Info);
+        }
+        if self.pages.len() == 1 && SECTIONS[self.section] == "Key bindings" {
+            self.close_page(false);
+        }
+    }
+
+    /// r on a mode: NIRUWM's own mode as it is built in.
+    pub(crate) fn mode_restore(&mut self, name: &str) {
+        let Some(t) = self.keys_table() else { return };
+        if !self.builtin_keys().iter().any(|d| d.mode_name() == name) {
+            self.status(
+                format!("{name} is your own mode; Delete removes it."),
+                Tone::Info,
+            );
+            return;
+        }
+        let items = keys::restore_mode(&self.user_keys(), &self.builtin_keys(), name);
+        if self.commit_table(t, items, true) {
+            trace(&format!("moderestored|{name}"));
+            self.rebuild();
+            self.status(
+                format!("{name} mode: NIRUWM's own again · saving..."),
+                Tone::Info,
+            );
+        } else {
+            self.status(format!("{name} mode is NIRUWM's own already."), Tone::Info);
         }
     }
 
@@ -1920,6 +2275,18 @@ impl SettingsApp {
                 };
                 (st.help, info)
             }
+            Row::Mode(i) => {
+                let (name, info) = self.mode_info(*i)?;
+                let m = self.mode_view.get(*i)?;
+                (
+                    format!("{name}: {info}"),
+                    if m.builtin {
+                        "NIRUWM's own · Return changes its keys · Delete switches it off · r puts it back".into()
+                    } else {
+                        "yours · Return changes it · Delete removes it with its keys".into()
+                    },
+                )
+            }
             Row::Released(j) => {
                 let (label, was) = self.released_info(*j)?;
                 (
@@ -1965,13 +2332,22 @@ impl SettingsApp {
                         "Checked by the schema and by NIRUWM before it is written.".into()
                     }),
             ),
-            Row::Act(Act::Add(_) | Act::AddKey, l) => (
+            Row::Act(Act::Add(_) | Act::AddKey | Act::AddMode | Act::AddModeKey, l) => (
                 l.clone(),
                 "A form opens; nothing is written until Save.".into(),
             ),
             _ => return None,
         })
     }
+}
+
+/// `Resize mode: H`, as niructl's cheat sheet names a mode's key.
+fn mode_label(mode: &str, keys: &str) -> String {
+    let mut name = mode.to_string();
+    if let Some(first) = name.get_mut(0..1) {
+        first.make_ascii_uppercase();
+    }
+    format!("{name} mode: {}", keys::label(keys))
 }
 
 fn paths_which(p: &str) -> bool {

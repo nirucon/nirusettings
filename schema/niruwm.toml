@@ -574,6 +574,16 @@ label = "Brightness step"
 help = "Percent per brightness key press (1 to 50)."
 
 [[setting]]
+key = "brightness.dim_below_floor"
+type = "bool"
+default = true
+since = "0.45"
+section = "Window manager"
+group = "Brightness"
+label = "Dim below the backlight's floor"
+help = "On: below the lowest hardware step the screen is dimmed in software too, so 0 % is really dark but never black. Works together with the night light. Off: the hardware floor is the lowest."
+
+[[setting]]
 key = "brightness.device"
 type = "string"
 default = ""
@@ -1087,3 +1097,46 @@ key = "description"
 type = "string"
 label = "Description"
 help = "Words for the cheat sheet. Empty: NIRUWM's own description of the action."
+
+[[table.field]]
+key = "mode"
+type = "string"
+pattern = "mode"
+label = "Mode"
+help = "The binding mode the key belongs to (one key, no chord). Empty: the normal keys. A mode is entered with the action mode NAME and left with mode default, Escape or Return."
+
+# Not a list of its own: the Key bindings view's form for a binding mode.
+# It writes the [[keys]] entries above (the key into the mode, action
+# mode NAME, and a key in the mode with action mode default).
+[[table]]
+key = "keys"
+label = "Binding modes"
+help = "A binding mode swaps the keys: while it is on, only its own keys work, and Escape or Return leaves it."
+section = "Key bindings"
+item = "mode"
+editor = "modes"
+
+[[table.field]]
+key = "name"
+type = "string"
+pattern = "modename"
+required = true
+label = "Name"
+help = "Lower-case letters, digits, - and _ (resize, windows). NIRUWM's own modes keep their name."
+
+[[table.field]]
+key = "entry"
+type = "string"
+pattern = "keys"
+required = true
+label = "Key that enters it"
+help = "A normal key binding with the action mode NAME: super+alt+w."
+
+[[table.field]]
+key = "exit"
+type = "string"
+pattern = "keys"
+required = true
+default = "Escape"
+label = "Key that leaves it"
+help = "A key of the mode with the action mode default. Escape and Return leave every mode that does not bind them to something else."

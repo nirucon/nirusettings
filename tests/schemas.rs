@@ -271,11 +271,6 @@ const NOT_SETTINGS: &[(&str, &str, &str)] = &[
     ),
     (
         "niruwm/config.toml",
-        "keys.mode",
-        "bindings of a NIRUWM mode; the Keys page edits the normal keys and keeps them",
-    ),
-    (
-        "niruwm/config.toml",
         "wallpaper.files",
         "the shuffled order NIRUWM keeps itself",
     ),
@@ -435,7 +430,12 @@ fn every_example_key_is_a_setting() {
             for st in &s.settings {
                 known.extend(st.names());
             }
-            for t in &s.tables {
+            // The binding modes form names no keys of its own.
+            for t in s
+                .tables
+                .iter()
+                .filter(|t| t.editor.as_deref() != Some("modes"))
+            {
                 known.push(t.key.clone());
                 known.extend(
                     t.fields
@@ -775,9 +775,27 @@ fn table_fields_match_niruwm() {
     let bindings = read(&root().join("../niruwm/src/bindings.rs")).unwrap_or_default();
     let start = bindings.find("pub struct RawBinding").unwrap();
     let end = start + bindings[start..].find("\n}").unwrap();
-    for f in ["keys", "action", "description"] {
-        assert!(bindings[start..end].contains(&format!("pub {f}:")), "{f}");
-    }
+    // [[keys]]: exactly NIRUWM's fields (keys, action, description, mode).
+    let mut theirs: Vec<String> = bindings[start..end]
+        .lines()
+        .filter_map(|l| {
+            let t = l.trim().strip_prefix("pub ")?;
+            (!t.starts_with("struct")).then(|| t.split(':').next().unwrap_or("").trim().to_string())
+        })
+        .collect();
+    let keys_table = wm
+        .tables
+        .iter()
+        .find(|t| t.editor.as_deref() == Some("keys"))
+        .unwrap();
+    let mut ours: Vec<String> = keys_table
+        .fields
+        .iter()
+        .map(|f| f.setting.key.clone())
+        .collect();
+    ours.sort();
+    theirs.sort();
+    assert_eq!(ours, theirs, "[[keys]] fields");
     // Every action NIRUWM parses is one the window offers.
     let start = bindings.find("pub fn parse_action").unwrap();
     let end = start + bindings[start..].find("other => return Err").unwrap();
@@ -880,4 +898,119 @@ fn labels_fit_a_window_1100_px_wide() {
         "labels over {MAX} characters:\n{}",
         long.join("\n")
     );
+}
+
+/// Binding modes as NIRUWM parses and runs them (`bindings.rs`, `config.rs`,
+/// `wm/keys.rs`): the mode name rule, `mode default`, one key (no chord)
+/// in a mode, Escape and Return as the keys that leave a mode, and the
+/// built-in modes' keys (`--dump-config` prints them without their mode).
+#[test]
+fn binding_modes_match_niruwm() {
+    use nirusettings::keys::{self, BUILTIN_MODE_KEYS};
+    let Some(bindings) = read(&root().join("../niruwm/src/bindings.rs")) else {
+        return;
+    };
+    let body = |src: &str, from: &str| -> String {
+        let start = src
+            .find(from)
+            .unwrap_or_else(|| panic!("NIRUWM has no {from}"));
+        let end = start + src[start..].find("\n}").unwrap();
+        src[start..end].to_string()
+    };
+    // The name rule.
+    let rule = body(&bindings, "pub fn valid_mode_name");
+    for part in [
+        "!name.is_empty()",
+        "name.len() <= 32",
+        "c.is_ascii_lowercase()",
+        "c.is_ascii_digit()",
+        "c == '-'",
+        "c == '_'",
+    ] {
+        assert!(rule.contains(part), "valid_mode_name changed: {part}");
+    }
+    for (name, ok) in [
+        ("resize", true),
+        ("my-mode_2", true),
+        ("Resize", false),
+        ("a b", false),
+        ("", false),
+        (&"x".repeat(32), true),
+        (&"x".repeat(33), false),
+    ] {
+        assert_eq!(keys::valid_mode_name(name), ok, "{name:?}");
+    }
+    // `mode NAME` and `mode default`.
+    let start = bindings
+        .find("\n        \"mode\" => {")
+        .expect("parse_action mode");
+    let arm = &bindings[start..start + bindings[start..].find("\n        }").unwrap()];
+    assert!(
+        arm.contains("name != \"default\" && !valid_mode_name(name)"),
+        "{arm}"
+    );
+    assert!(keys::check_action("mode windows").is_ok());
+    assert!(keys::check_action("mode default").is_ok());
+    // RawBinding::mode_name: no field and `default` are the normal keys.
+    let mode_name = body(&bindings, "    pub fn mode_name");
+    assert!(
+        mode_name.contains("None | Some(\"default\") => \"\""),
+        "{mode_name}"
+    );
+    assert_eq!(keys::mode_of(Some("default")), None);
+    assert_eq!(keys::mode_of(None), None);
+    // The built-in modes: the key into each and its keys.
+    let defaults = body(&bindings, "    pub fn defaults");
+    let mut theirs: Vec<(String, String, String)> = Vec::new();
+    let mut entries: Vec<(String, String)> = Vec::new();
+    for l in defaults.lines() {
+        let t = l.trim();
+        if let Some(rest) = t.strip_prefix("add(\"") {
+            let parts: Vec<&str> = rest.split('"').collect();
+            if parts.len() >= 3 && parts[2].starts_with("mode ") {
+                entries.push((parts[0].to_string(), parts[2].to_string()));
+            }
+        }
+        if let Some(rest) = t.strip_prefix("mode(\"") {
+            let parts: Vec<&str> = rest.split('"').collect();
+            theirs.push(("resize".into(), parts[0].to_string(), parts[2].to_string()));
+        }
+        // ("Left", "h", "left"): the arrow and the letter resize that way.
+        if t.starts_with("(\"") && t.ends_with("),") && t.matches('"').count() == 6 {
+            let p: Vec<&str> = t.split('"').collect();
+            for k in [p[1], p[3]] {
+                theirs.push(("resize".into(), k.to_string(), format!("resize {}", p[5])));
+            }
+        }
+    }
+    assert!(
+        defaults.contains("mode: Some(\"resize\".into())"),
+        "the built-in mode is no longer resize alone"
+    );
+    assert!(defaults.contains("mode(arrow, &format!(\"resize {dir}\"));"));
+    assert!(defaults.contains("mode(letter, &format!(\"resize {dir}\"));"));
+    assert_eq!(
+        entries,
+        vec![("super+alt+r".to_string(), "mode resize".to_string())]
+    );
+    let mut ours: Vec<(String, String, String)> = BUILTIN_MODE_KEYS
+        .iter()
+        .map(|(m, k, a)| (m.to_string(), k.to_string(), a.to_string()))
+        .collect();
+    ours.sort();
+    theirs.sort();
+    assert_eq!(ours, theirs, "the built-in modes' keys");
+    // One key in a mode, never a chord (Config::validate).
+    if let Some(config) = read(&root().join("../niruwm/src/config.rs")) {
+        assert!(config.contains("a key in a mode is one key, not a chord"));
+        assert!(config.contains("must be lower-case letters, digits, - and _"));
+    }
+    // Escape and Return leave a mode that does not bind them.
+    if let Some(wm) = read(&root().join("../niruwm/src/wm/keys.rs")) {
+        assert!(
+            wm.contains("self.mode_exit_codes = [0xff1b_u32, 0xff0d]"),
+            "the keys that leave a mode changed"
+        );
+        assert!(wm.contains("Escape or Return leave a mode that does not bind them."));
+    }
 }

@@ -7,6 +7,7 @@ niruwm src/config.rs
 niruwm src/bindings.rs
 niruwm src/layout.rs
 niruwm src/bin/niructl.rs
+niruwm src/wm/keys.rs
 nirubar src/config.rs
 nirubar src/editor.rs
 nirubar src/popup_timeout.rs

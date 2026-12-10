@@ -237,12 +237,14 @@ pub fn default_keys() -> Option<Vec<crate::keys::Binding>> {
     let _ = std::fs::remove_dir_all(&empty);
     let o = o.filter(|o| o.ok)?;
     let v: toml::Value = o.stdout.parse().ok()?;
-    let list: Vec<crate::keys::Binding> = v
+    let mut list: Vec<crate::keys::Binding> = v
         .get("keys")?
         .as_array()?
         .iter()
         .filter_map(|t| t.as_table().and_then(crate::keys::Binding::from_table))
         .collect();
+    // The dump leaves out which mode a key is in.
+    crate::keys::assign_builtin_modes(&mut list);
     (!list.is_empty()).then_some(list)
 }
 

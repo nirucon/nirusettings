@@ -8,6 +8,14 @@
 //! rules here mirror niruwm `Config::effective_keys`, `bindings::parse_keys`
 //! and `bindings::shadowed`; `niruwm --check-config` has the last word on
 //! every write.
+//!
+//! Binding modes (NIRUWM 0.41): an entry with `mode = "NAME"` is a key of
+//! that mode only, entered with the action `mode NAME` and left with
+//! `mode default`. A key belongs to one mode, so `h` in the resize mode and
+//! `h` in the normal keys are two bindings. Escape and Return leave any
+//! mode that does not bind them itself. A key in a mode is one key, never
+//! a chord. Mode names are lower-case letters, digits, `-` and `_`, at most
+//! 32 characters; `default` is the normal keys.
 use std::collections::HashMap;
 
 /// One binding.
@@ -16,9 +24,49 @@ pub struct Binding {
     pub keys: String,
     pub action: String,
     pub description: Option<String>,
+    /// The binding mode it belongs to; None: the normal keys.
+    pub mode: Option<String>,
+}
+
+/// A mode as NIRUWM reads it: no field, an empty one and `default` are the
+/// normal keys.
+pub fn mode_of(m: Option<&str>) -> Option<String> {
+    match m.map(str::trim) {
+        None | Some("") | Some("default") => None,
+        Some(m) => Some(m.to_string()),
+    }
+}
+
+/// The mode of a `[[keys]]` entry, empty for the normal keys.
+pub fn table_mode(t: &toml::Table) -> String {
+    mode_of(t.get("mode").and_then(|m| m.as_str())).unwrap_or_default()
+}
+
+fn table_keys(t: &toml::Table) -> String {
+    t.get("keys")
+        .and_then(|k| k.as_str())
+        .unwrap_or("")
+        .to_string()
+}
+
+fn table_action(t: &toml::Table) -> String {
+    t.get("action")
+        .and_then(|k| k.as_str())
+        .unwrap_or("")
+        .trim()
+        .to_string()
 }
 
 impl Binding {
+    pub fn new(keys: &str, action: &str, mode: Option<&str>) -> Binding {
+        Binding {
+            keys: keys.to_string(),
+            action: action.to_string(),
+            description: None,
+            mode: mode_of(mode),
+        }
+    }
+
     pub fn from_table(t: &toml::Table) -> Option<Binding> {
         Some(Binding {
             keys: t.get("keys")?.as_str()?.to_string(),
@@ -27,6 +75,7 @@ impl Binding {
                 .get("description")
                 .and_then(|d| d.as_str())
                 .map(str::to_string),
+            mode: mode_of(t.get("mode").and_then(|m| m.as_str())),
         })
     }
 
@@ -37,11 +86,89 @@ impl Binding {
         if let Some(d) = self.description.as_ref().filter(|d| !d.trim().is_empty()) {
             t.insert("description".into(), toml::Value::String(d.clone()));
         }
+        if let Some(m) = &self.mode {
+            t.insert("mode".into(), toml::Value::String(m.clone()));
+        }
         t
     }
 
     pub fn unbinds(&self) -> bool {
         self.action.trim() == "unbind"
+    }
+
+    /// The mode name, empty for the normal keys.
+    pub fn mode_name(&self) -> &str {
+        self.mode.as_deref().unwrap_or("")
+    }
+
+    /// The same key in the same mode.
+    pub fn same_slot(&self, keys: &str, mode: &str) -> bool {
+        self.mode_name() == mode && same_keys(&self.keys, keys)
+    }
+
+    /// The mode this binding enters (`mode resize`), not `default`.
+    pub fn enters(&self) -> Option<&str> {
+        let rest = self.action.trim().strip_prefix("mode")?;
+        if !rest.starts_with(char::is_whitespace) {
+            return None;
+        }
+        Some(rest.trim()).filter(|m| *m != "default")
+    }
+
+    /// The binding leaves its mode (`mode default`).
+    pub fn leaves(&self) -> bool {
+        self.mode.is_some() && self.action.split_whitespace().eq(["mode", "default"])
+    }
+}
+
+/// A binding mode name NIRUWM accepts (niruwm `bindings::valid_mode_name`):
+/// lower-case letters, digits, `-` and `_`, 1 to 32 characters.
+pub fn valid_mode_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 32
+        && name
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_')
+}
+
+/// The `mode` field of a binding: empty or `default` (the normal keys), or
+/// a mode name.
+pub fn check_mode(m: &str) -> Result<(), String> {
+    let m = m.trim();
+    if m.is_empty() || m == "default" || valid_mode_name(m) {
+        Ok(())
+    } else {
+        Err("a mode name is lower-case letters, digits, - and _ (at most 32)".into())
+    }
+}
+
+/// The keys of NIRUWM's built-in modes: (mode, keys, action), from niruwm
+/// `Action::defaults` (the resize mode, NIRUWM 0.41). `niruwm --dump-config`
+/// leaves the mode out, so these tell a mode key from a normal one;
+/// tests/schemas.rs checks them against NIRUWM's source.
+pub const BUILTIN_MODE_KEYS: &[(&str, &str, &str)] = &[
+    ("resize", "Left", "resize left"),
+    ("resize", "h", "resize left"),
+    ("resize", "Down", "resize down"),
+    ("resize", "j", "resize down"),
+    ("resize", "Up", "resize up"),
+    ("resize", "k", "resize up"),
+    ("resize", "Right", "resize right"),
+    ("resize", "l", "resize right"),
+    ("resize", "Escape", "mode default"),
+    ("resize", "Return", "mode default"),
+];
+
+/// Give the built-in bindings NIRUWM printed without their mode the mode
+/// they are in (a binding that already names one keeps it).
+pub fn assign_builtin_modes(list: &mut [Binding]) {
+    for b in list.iter_mut().filter(|b| b.mode.is_none()) {
+        if let Some((m, _, _)) = BUILTIN_MODE_KEYS
+            .iter()
+            .find(|(_, k, a)| *k == b.keys && *a == b.action.trim())
+        {
+            b.mode = Some(m.to_string());
+        }
     }
 }
 
@@ -237,12 +364,12 @@ pub fn keysym_name(sym: u32) -> Option<String> {
 }
 
 /// NIRUWM's table: the built-in bindings, each user entry replacing the
-/// built-in one on the same keys. `unbind` entries stay in the list (the
-/// caller skips them); they release a key.
+/// built-in one on the same keys in the same mode. `unbind` entries stay in
+/// the list (the caller skips them); they release a key.
 pub fn effective(defaults: &[Binding], user: &[Binding]) -> Vec<Binding> {
     let mut table: Vec<Binding> = defaults.to_vec();
     for u in user {
-        table.retain(|b| !same_keys(&b.keys, &u.keys));
+        table.retain(|b| !b.same_slot(&u.keys, u.mode_name()));
         table.push(u.clone());
     }
     table
@@ -295,6 +422,7 @@ impl Layout {
 /// one whose keysym the key types unshifted (on a tie the earlier one).
 /// Returns (dropped, kept) indexes into `table`.
 pub fn shadowed(table: &[Binding], layout: &Layout) -> Vec<(usize, usize)> {
+    // Only keys grabbed at the same time clash: the same mode.
     let mut keep: Vec<(usize, (u8, u32, usize))> = Vec::new();
     let mut dropped = Vec::new();
     for (i, b) in table.iter().enumerate() {
@@ -304,7 +432,10 @@ pub fn shadowed(table: &[Binding], layout: &Layout) -> Vec<(usize, usize)> {
         let Some(k) = layout.key_of(&b.keys) else {
             continue;
         };
-        match keep.iter().position(|(_, o)| o.0 == k.0 && o.1 == k.1) {
+        match keep
+            .iter()
+            .position(|(j, o)| o.0 == k.0 && o.1 == k.1 && table[*j].mode_name() == b.mode_name())
+        {
             None => keep.push((i, k)),
             Some(pos) => {
                 let (other, ok) = keep[pos];
@@ -321,86 +452,287 @@ pub fn shadowed(table: &[Binding], layout: &Layout) -> Vec<(usize, usize)> {
 }
 
 /// The `[[keys]]` entries after binding `new`, in place of the binding on
-/// `old` keys when one is edited. Another entry on the new keys is
-/// replaced; a built-in binding left on the old keys is released.
+/// `old` (keys, mode) when one is edited. Another entry on the new keys in
+/// the same mode is replaced; a built-in binding left on the old keys is
+/// released.
 pub fn set_binding(
     user: &[toml::Table],
     defaults: &[Binding],
-    old: Option<&str>,
+    old: Option<(&str, &str)>,
     new: &Binding,
 ) -> Vec<toml::Table> {
-    let keys_of = |t: &toml::Table| {
-        t.get("keys")
-            .and_then(|k| k.as_str())
-            .unwrap_or("")
-            .to_string()
+    let slot = |t: &toml::Table, keys: &str, mode: &str| {
+        table_mode(t) == mode && same_keys(&table_keys(t), keys)
     };
-    let edited = old.and_then(|o| user.iter().position(|t| same_keys(&keys_of(t), o)));
+    let edited = old.and_then(|(k, m)| user.iter().position(|t| slot(t, k, m)));
     let mut out: Vec<toml::Table> = Vec::new();
     for (i, t) in user.iter().enumerate() {
         if Some(i) == edited {
             // Keep keys the schema does not know; replace the rest.
             let mut n = t.clone();
             n.remove("description");
+            n.remove("mode");
             for (k, v) in new.to_table() {
                 n.insert(k, v);
             }
             out.push(n);
-        } else if !same_keys(&keys_of(t), &new.keys) {
+        } else if !slot(t, &new.keys, new.mode_name()) {
             out.push(t.clone());
         }
     }
     if edited.is_none() {
         out.push(new.to_table());
     }
-    if let Some(o) = old {
-        let moved = !same_keys(o, &new.keys);
-        let builtin = defaults.iter().any(|d| same_keys(&d.keys, o));
-        let held = out.iter().any(|t| same_keys(&keys_of(t), o));
+    if let Some((o, m)) = old {
+        let moved = !(same_keys(o, &new.keys) && m == new.mode_name());
+        let builtin = defaults.iter().any(|d| d.same_slot(o, m));
+        let held = out.iter().any(|t| slot(t, o, m));
         if moved && builtin && !held {
-            out.push(
-                Binding {
-                    keys: o.to_string(),
-                    action: "unbind".into(),
-                    description: None,
-                }
-                .to_table(),
-            );
+            out.push(Binding::new(o, "unbind", Some(m)).to_table());
         }
     }
     out
 }
 
-/// The entries after removing the binding on `keys`: a built-in one is
-/// released with `unbind`, an own one is deleted.
-pub fn remove_binding(user: &[toml::Table], defaults: &[Binding], keys: &str) -> Vec<toml::Table> {
-    let keys_of = |t: &toml::Table| {
-        t.get("keys")
-            .and_then(|k| k.as_str())
-            .unwrap_or("")
-            .to_string()
-    };
-    let builtin = defaults.iter().any(|d| same_keys(&d.keys, keys));
+/// The entries after removing the binding on `keys` in `mode`: a built-in
+/// one is released with `unbind`, an own one is deleted.
+pub fn remove_binding(
+    user: &[toml::Table],
+    defaults: &[Binding],
+    keys: &str,
+    mode: &str,
+) -> Vec<toml::Table> {
+    let builtin = defaults.iter().any(|d| d.same_slot(keys, mode));
     if !builtin {
         return user
             .iter()
-            .filter(|t| !same_keys(&keys_of(t), keys))
+            .filter(|t| !(table_mode(t) == mode && same_keys(&table_keys(t), keys)))
             .cloned()
             .collect();
     }
-    let unbind = Binding {
-        keys: keys.to_string(),
-        action: "unbind".into(),
-        description: None,
-    };
-    set_binding(user, defaults, Some(keys), &unbind)
+    let unbind = Binding::new(keys, "unbind", Some(mode));
+    set_binding(user, defaults, Some((keys, mode)), &unbind)
 }
 
-/// The entries without any on `keys`: the built-in binding (if any) is
-/// back.
-pub fn restore_default(user: &[toml::Table], keys: &str) -> Vec<toml::Table> {
+/// The entries without any on `keys` in `mode`: the built-in binding (if
+/// any) is back.
+pub fn restore_default(user: &[toml::Table], keys: &str, mode: &str) -> Vec<toml::Table> {
     user.iter()
-        .filter(|t| !same_keys(t.get("keys").and_then(|k| k.as_str()).unwrap_or(""), keys))
+        .filter(|t| !(table_mode(t) == mode && same_keys(&table_keys(t), keys)))
+        .cloned()
+        .collect()
+}
+
+/// One binding mode as the Key bindings view shows it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Mode {
+    pub name: String,
+    /// The normal keys that enter it (`mode NAME`).
+    pub entry: Vec<String>,
+    /// Its keys that leave it (`mode default`); Escape and Return leave it
+    /// too unless it binds them to something else.
+    pub exits: Vec<String>,
+    /// Its other keys.
+    pub keys: usize,
+    /// One of NIRUWM's built-in modes.
+    pub builtin: bool,
+}
+
+impl Mode {
+    /// What leaves the mode, in words: `Escape, Return` or `q, Escape`.
+    pub fn exit_words(&self, eff: &[Binding]) -> String {
+        let mut out: Vec<String> = self.exits.iter().map(|k| label(k)).collect();
+        for k in ["Escape", "Return"] {
+            let bound = eff
+                .iter()
+                .any(|b| !b.unbinds() && b.same_slot(k, &self.name));
+            if !bound && !out.iter().any(|o| o == k) {
+                out.push(k.to_string());
+            }
+        }
+        out.join(", ")
+    }
+}
+
+/// The binding modes of a table in effect ([`effective`]), in order of
+/// first appearance: every mode a binding belongs to or an action enters.
+pub fn modes(eff: &[Binding], defaults: &[Binding]) -> Vec<Mode> {
+    let mut out: Vec<Mode> = Vec::new();
+    let get = |name: &str, out: &mut Vec<Mode>| -> usize {
+        match out.iter().position(|m| m.name == name) {
+            Some(i) => i,
+            None => {
+                out.push(Mode {
+                    name: name.to_string(),
+                    entry: Vec::new(),
+                    exits: Vec::new(),
+                    keys: 0,
+                    builtin: defaults.iter().any(|d| d.mode_name() == name),
+                });
+                out.len() - 1
+            }
+        }
+    };
+    for b in eff.iter().filter(|b| !b.unbinds()) {
+        if let Some(m) = b.mode.as_deref() {
+            let i = get(m, &mut out);
+            if b.leaves() {
+                out[i].exits.push(b.keys.clone());
+            } else {
+                out[i].keys += 1;
+            }
+        } else if let Some(m) = b.enters() {
+            if valid_mode_name(m) {
+                let i = get(m, &mut out);
+                out[i].entry.push(b.keys.clone());
+            }
+        }
+    }
+    out
+}
+
+/// A mode as the mode form writes it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ModeSpec {
+    pub name: String,
+    /// The normal key that enters it.
+    pub entry: String,
+    /// A key that leaves it (Escape and Return leave it anyway).
+    pub exit: String,
+}
+
+/// The `[[keys]]` entries after creating a mode (`old` None) or changing
+/// mode `old`: its name (an own mode only), the one normal key that enters
+/// it and the key that leaves it. Every key of a renamed mode moves along.
+pub fn set_mode(
+    user: &[toml::Table],
+    defaults: &[Binding],
+    old: Option<&str>,
+    spec: &ModeSpec,
+) -> Result<Vec<toml::Table>, String> {
+    let name = spec.name.trim();
+    if name == "default" {
+        return Err("default is the normal keys, not a mode name".into());
+    }
+    if !valid_mode_name(name) {
+        return Err("a mode name is lower-case letters, digits, - and _ (at most 32)".into());
+    }
+    let entry = normal(&spec.entry);
+    parse_keys(&entry).map_err(|e| format!("the key that enters it: {e}"))?;
+    let exit = normal(&spec.exit);
+    parse_keys(&exit).map_err(|e| format!("the key that leaves it: {e}"))?;
+    let user_b: Vec<Binding> = user.iter().filter_map(Binding::from_table).collect();
+    let eff = effective(defaults, &user_b);
+    let exists = modes(&eff, defaults).iter().any(|m| m.name == name);
+    let old = old.map(str::trim);
+    if old != Some(name) && exists {
+        return Err(format!("there is a {name} mode already"));
+    }
+    if let Some(o) = old.filter(|o| *o != name) {
+        if defaults.iter().any(|d| d.mode_name() == o) {
+            return Err(format!("{o} is NIRUWM's own mode; its name stays"));
+        }
+    }
+    let enters = |t: &toml::Table, m: &str| {
+        table_mode(t).is_empty() && table_action(t).split_whitespace().eq(["mode", m])
+    };
+    let mut out: Vec<toml::Table> = Vec::new();
+    for t in user {
+        let mut t = t.clone();
+        // A renamed mode takes its keys along.
+        if let Some(o) = old {
+            if table_mode(&t) == o && o != name {
+                t.insert("mode".into(), toml::Value::String(name.to_string()));
+            }
+            if enters(&t, o) {
+                continue;
+            }
+        }
+        if enters(&t, name) {
+            continue;
+        }
+        // The entry key is a normal key: whatever was there gives way.
+        if table_mode(&t).is_empty() && same_keys(&table_keys(&t), &entry) {
+            continue;
+        }
+        // The old exits of the mode go; so does whatever was on the new exit.
+        if table_mode(&t) == name
+            && (table_action(&t).split_whitespace().eq(["mode", "default"])
+                || same_keys(&table_keys(&t), &exit))
+        {
+            continue;
+        }
+        out.push(t);
+    }
+    let held = |out: &[toml::Table], k: &str, m: &str| {
+        out.iter()
+            .any(|t| table_mode(t) == m && same_keys(&table_keys(t), k))
+    };
+    // NIRUWM's own key into the mode: kept when it is the entry, else
+    // released.
+    let builtin_entries: Vec<&Binding> = defaults
+        .iter()
+        .filter(|d| d.mode.is_none() && d.enters() == Some(name))
+        .collect();
+    for d in &builtin_entries {
+        if !same_keys(&d.keys, &entry) && !held(&out, &d.keys, "") {
+            out.push(Binding::new(&d.keys, "unbind", None).to_table());
+        }
+    }
+    if !builtin_entries.iter().any(|d| same_keys(&d.keys, &entry)) {
+        out.push(Binding::new(&entry, &format!("mode {name}"), None).to_table());
+    }
+    let builtin_exit = defaults
+        .iter()
+        .any(|d| d.same_slot(&exit, name) && d.leaves());
+    if !builtin_exit {
+        out.push(Binding::new(&exit, "mode default", Some(name)).to_table());
+    }
+    Ok(out)
+}
+
+/// The entries after removing mode `name`: its own keys and every own key
+/// into it go; NIRUWM's own key into a built-in mode is released (r on the
+/// mode brings it back).
+pub fn remove_mode(user: &[toml::Table], defaults: &[Binding], name: &str) -> Vec<toml::Table> {
+    let mut out: Vec<toml::Table> = user
+        .iter()
+        .filter(|t| {
+            table_mode(t) != name
+                && !(table_mode(t).is_empty()
+                    && table_action(t).split_whitespace().eq(["mode", name]))
+        })
+        .cloned()
+        .collect();
+    for d in defaults
+        .iter()
+        .filter(|d| d.mode.is_none() && d.enters() == Some(name))
+    {
+        let held = out
+            .iter()
+            .any(|t| table_mode(t).is_empty() && same_keys(&table_keys(t), &d.keys));
+        if !held {
+            out.push(Binding::new(&d.keys, "unbind", None).to_table());
+        }
+    }
+    out
+}
+
+/// The entries with NIRUWM's own mode `name` as it is built in: every own
+/// key in it, and every own key on its built-in entry keys, goes.
+pub fn restore_mode(user: &[toml::Table], defaults: &[Binding], name: &str) -> Vec<toml::Table> {
+    let entries: Vec<&Binding> = defaults
+        .iter()
+        .filter(|d| d.mode.is_none() && d.enters() == Some(name))
+        .collect();
+    user.iter()
+        .filter(|t| {
+            let m = table_mode(t);
+            m != name
+                && !(m.is_empty()
+                    && (entries.iter().any(|d| same_keys(&d.keys, &table_keys(t)))
+                        || table_action(t).split_whitespace().eq(["mode", name])))
+        })
         .cloned()
         .collect()
 }
@@ -710,11 +1042,156 @@ mod tests {
     use super::*;
 
     fn b(k: &str, a: &str) -> Binding {
-        Binding {
-            keys: k.into(),
-            action: a.into(),
-            description: None,
+        Binding::new(k, a, None)
+    }
+
+    fn m(k: &str, a: &str, mode: &str) -> Binding {
+        Binding::new(k, a, Some(mode))
+    }
+
+    /// NIRUWM's built-in table as `--dump-config` prints it (no modes).
+    fn dumped() -> Vec<Binding> {
+        let mut d = vec![b("super+alt+r", "mode resize"), b("super+t", "layout tile")];
+        d.extend(BUILTIN_MODE_KEYS.iter().map(|(_, k, a)| b(k, a)));
+        assign_builtin_modes(&mut d);
+        d
+    }
+
+    #[test]
+    fn modes_are_read_like_niruwm() {
+        let d = dumped();
+        assert_eq!(d[2], m("Left", "resize left", "resize"));
+        assert_eq!(d[11], m("Return", "mode default", "resize"));
+        assert_eq!(mode_of(Some("default")), None);
+        assert_eq!(mode_of(Some(" ")), None);
+        assert!(valid_mode_name("my-mode_2"));
+        for bad in ["", "Resize", "a b", "å", &"x".repeat(33)] {
+            assert!(!valid_mode_name(bad), "{bad}");
         }
+        assert!(check_mode("default").is_ok() && check_mode("").is_ok());
+        assert!(check_mode("Windows").is_err());
+        // `h` in the resize mode is not `h`: a normal h replaces nothing.
+        let eff = effective(&d, &[b("h", "close")]);
+        assert!(eff.contains(&m("h", "resize left", "resize")));
+        assert!(eff.contains(&b("h", "close")));
+        let ms = modes(&eff, &d);
+        assert_eq!(ms.len(), 1);
+        assert_eq!(ms[0].name, "resize");
+        assert_eq!(ms[0].entry, vec!["super+alt+r".to_string()]);
+        assert_eq!(
+            ms[0].exits,
+            vec!["Escape".to_string(), "Return".to_string()]
+        );
+        assert_eq!(ms[0].keys, 8);
+        assert!(ms[0].builtin);
+        assert_eq!(ms[0].exit_words(&eff), "Escape, Return");
+        // A mode key written to the file keeps its mode.
+        let t = m("n", "tag_next", "windows").to_table();
+        assert_eq!(t["mode"].as_str(), Some("windows"));
+        assert_eq!(
+            Binding::from_table(&t).unwrap().mode.as_deref(),
+            Some("windows")
+        );
+        assert!(b("x", "unbind").to_table().get("mode").is_none());
+    }
+
+    #[test]
+    fn a_mode_is_created_changed_and_removed() {
+        let d = dumped();
+        let spec = |n: &str, e: &str, x: &str| ModeSpec {
+            name: n.into(),
+            entry: e.into(),
+            exit: x.into(),
+        };
+        // Created: the key into it and its exit key, both as NIRUWM reads them.
+        let out = set_mode(&[], &d, None, &spec("windows", "Super+Alt+w", "q")).unwrap();
+        assert_eq!(
+            out,
+            vec![
+                b("super+alt+w", "mode windows").to_table(),
+                m("q", "mode default", "windows").to_table()
+            ]
+        );
+        assert!(set_mode(&out, &d, None, &spec("windows", "super+x", "q")).is_err());
+        assert!(set_mode(&[], &d, None, &spec("default", "super+x", "q")).is_err());
+        assert!(set_mode(&[], &d, None, &spec("Big", "super+x", "q")).is_err());
+        assert!(set_mode(&[], &d, None, &spec("x", "hyper+x", "q")).is_err());
+        assert!(set_mode(&[], &d, None, &spec("resize", "super+x", "q")).is_err());
+        // A key in it, then a rename: the keys move along.
+        let mut with_key = out.clone();
+        with_key.push(m("n", "tag_next", "windows").to_table());
+        let renamed = set_mode(
+            &with_key,
+            &d,
+            Some("windows"),
+            &spec("win", "super+alt+w", "Escape"),
+        )
+        .unwrap();
+        assert_eq!(
+            renamed,
+            vec![
+                m("n", "tag_next", "win").to_table(),
+                b("super+alt+w", "mode win").to_table(),
+                m("Escape", "mode default", "win").to_table()
+            ]
+        );
+        let user: Vec<Binding> = renamed.iter().filter_map(Binding::from_table).collect();
+        let ms = modes(&effective(&d, &user), &d);
+        let w = ms.iter().find(|x| x.name == "win").unwrap();
+        assert_eq!((w.keys, w.exits.len(), w.builtin), (1, 1, false));
+        assert_eq!(w.exit_words(&effective(&d, &user)), "Escape, Return");
+        // The built-in resize mode: its name stays; another entry key
+        // releases NIRUWM's own, an extra exit key is added.
+        assert!(set_mode(&[], &d, Some("resize"), &spec("rs", "super+alt+r", "q")).is_err());
+        let rs = set_mode(&[], &d, Some("resize"), &spec("resize", "super+r", "q")).unwrap();
+        assert_eq!(
+            rs,
+            vec![
+                b("super+alt+r", "unbind").to_table(),
+                b("super+r", "mode resize").to_table(),
+                m("q", "mode default", "resize").to_table()
+            ]
+        );
+        // Back to its own keys: nothing in the file.
+        assert!(set_mode(
+            &rs,
+            &d,
+            Some("resize"),
+            &spec("resize", "super+alt+r", "Escape")
+        )
+        .unwrap()
+        .is_empty());
+        // Removed: an own mode goes with its keys; a built-in one is
+        // released and comes back with restore_mode.
+        assert!(remove_mode(&with_key, &d, "windows").is_empty());
+        let gone = remove_mode(&rs, &d, "resize");
+        assert_eq!(gone, vec![b("super+alt+r", "unbind").to_table()]);
+        assert!(restore_mode(&gone, &d, "resize").is_empty());
+        // A key of a mode is edited, removed and restored in its mode only.
+        let h = set_binding(
+            &[],
+            &d,
+            Some(("h", "resize")),
+            &m("a", "resize left", "resize"),
+        );
+        assert_eq!(
+            h,
+            vec![
+                m("a", "resize left", "resize").to_table(),
+                m("h", "unbind", "resize").to_table()
+            ]
+        );
+        assert_eq!(
+            remove_binding(&[b("h", "close").to_table()], &d, "h", "resize"),
+            vec![
+                b("h", "close").to_table(),
+                m("h", "unbind", "resize").to_table()
+            ]
+        );
+        assert_eq!(
+            restore_default(&h, "h", "resize"),
+            vec![m("a", "resize left", "resize").to_table()]
+        );
     }
 
     #[test]
@@ -808,7 +1285,7 @@ mod tests {
     fn editing_writes_the_fewest_entries() {
         let d = vec![b("super+p", "launcher"), b("super+t", "layout tile")];
         // Moving a built-in action releases the old key.
-        let out = set_binding(&[], &d, Some("super+p"), &b("super+x", "launcher"));
+        let out = set_binding(&[], &d, Some(("super+p", "")), &b("super+x", "launcher"));
         assert_eq!(
             out,
             vec![
@@ -822,7 +1299,7 @@ mod tests {
         let out = set_binding(
             &[own.clone()],
             &d,
-            Some("super+z"),
+            Some(("super+z", "")),
             &b("super+y", "start nirufm"),
         );
         assert_eq!(out.len(), 1);
@@ -833,11 +1310,11 @@ mod tests {
         assert_eq!(out, vec![b("Super+Z", "close").to_table()]);
         // Removing: a built-in key is released, an own entry goes.
         assert_eq!(
-            remove_binding(&[], &d, "super+t"),
+            remove_binding(&[], &d, "super+t", ""),
             vec![b("super+t", "unbind").to_table()]
         );
-        assert!(remove_binding(&[own.clone()], &d, "super+z").is_empty());
-        assert!(restore_default(&[b("super+t", "unbind").to_table()], "super+t").is_empty());
+        assert!(remove_binding(&[own.clone()], &d, "super+z", "").is_empty());
+        assert!(restore_default(&[b("super+t", "unbind").to_table()], "super+t", "").is_empty());
     }
 
     #[test]
