@@ -1,5 +1,36 @@
 # Changelog
 
+# NIRUSETTINGS 0.7.0 (2026-12-10)
+
+Every user-facing setting of NIRUX 0.15 is in NIRU Settings, and the tests
+now compare the schemas with the real programs, so a new key turns CI red at
+once.
+
+- Bar: the **tabs** (NIRUBAR 0.40) and **remote** (0.41) modules, in the
+  NIRUX default list as NIRUX ships it; **Mode module** (`mode_visibility`
+  always|active), **Layout module icon** (`layout_icon` classic|per-layout,
+  0.41.2); the **Remote panel** timeout in NIRUBAR's own file.
+- Window manager: every NIRUWM 0.43 layout in **Start layouts** (bstack,
+  bstack-horizontal, deck, grid, gaplessgrid) and in the `layout` action;
+  **Scroll layout: glide time** and **centre the column** (`[scroll]`).
+- Key bindings: the actions NIRUWM 0.41 to 0.44 added, each checked the
+  way NIRUWM parses it: `cfact`, `nmaster`, `master_ratio`, `resize`,
+  `focus_dir`, `swap_dir`, `focus_window`, `close_window`, `tag_back`,
+  `mark_set`, `mark_goto`, `mark_swap`, `mark_clear`, `mode`,
+  `desktop_mode`, `scroll_center`, `scroll_consume`, `scroll_expel`,
+  `scroll_width`.
+- Lock screen and Screensaver: **Spectrum source** (`spectrum_source`
+  auto|niruauvi|cava) and **Spectrum motion** (`spectrum_smoothing`
+  calm|balanced|direct).
+- Tests: `tools/fetch-upstream.sh` downloads the components' example
+  configurations and config sources (at the versions the NIRUX manifest pins,
+  and at main); CI runs the schema tests against both, on every push and
+  daily. New checks: every key an example sets or shows commented out is a
+  setting (or listed with a reason), NIRUWM's layouts and NIRUBAR's must
+  match the schema, and every enum the programs parse in a `match` has
+  exactly those choices. The fixtures are only the offline fallback
+  (`tools/refresh-fixtures.sh`).
+
 # NIRUSETTINGS 0.6.2 (2026-12-10)
 
 - Window manager, Battery and power: **Frugal mode stops the compositor**
