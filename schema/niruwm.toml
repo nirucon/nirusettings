@@ -67,7 +67,7 @@ optional = true
 section = "Appearance"
 group = "Font"
 label = "Font file"
-help = "A monospace .ttf or .otf file. Empty uses JetBrains Mono Nerd Font or DejaVu Sans Mono."
+help = "A monospace .ttf or .otf file. Empty uses Nirufont Mono, else JetBrains Mono Nerd Font or DejaVu Sans Mono."
 
 [[setting]]
 key = "wallpaper.enabled"

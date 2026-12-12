@@ -1,5 +1,21 @@
 # Changelog
 
+# NIRUSETTINGS 0.9.0 (2026-12-12)
+
+- **Nirufont.** The text font comes from NIRUKIT 0.11.0 (was 0.7.0): Nirufont
+  Mono, then JetBrainsMono Nerd Font, JetBrains Mono and DejaVu Sans Mono, so
+  the old fonts remain the fallback; the appearance `font.path` still wins.
+  The pixel-font headings are unchanged.
+- **Section icons**: every section in the list has its Nirufont icon
+  (settings-appearance, settings-wm, settings-bar, settings-lock,
+  settings-screensaver, settings-sound, settings-studio, settings-system,
+  settings-keys, settings-extras; Solid for the selected one). Without
+  Nirufont the list looks as before.
+- The font settings say what an empty value means now (Nirufont Mono, then
+  the old fonts); the bar's icon switch is labelled "Icons" (Nirufont or
+  Nerd Font glyphs). There is no font chooser; the keys are unchanged.
+- The README screenshots are taken again with Nirufont.
+
 # NIRUSETTINGS 0.8.0 (2026-12-10)
 
 - Key bindings: **binding modes**. The page lists every mode (NIRUWM's own

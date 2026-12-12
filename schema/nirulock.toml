@@ -163,7 +163,7 @@ optional = true
 section = "Lock screen"
 group = "Fonts"
 label = "Font file"
-help = "A .ttf or .otf file. Empty uses the NIRUX appearance font or DejaVu Sans Mono."
+help = "A .ttf or .otf file. Empty uses the NIRUX appearance font, else Nirufont Mono (DejaVu Sans Mono without Nirufont)."
 
 [[setting]]
 key = "rune_font_path"

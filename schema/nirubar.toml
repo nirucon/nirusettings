@@ -315,7 +315,7 @@ type = "enum"
 optional = true
 choices = [
   { value = 1, label = "numbers", help = "1 2 3 ... 10" },
-  { value = 2, label = "icons", help = "web code chat terminal mail folder (needs a Nerd Font)" },
+  { value = 2, label = "icons", help = "web code chat terminal mail folder (Nirufont or a Nerd Font)" },
   { value = 3, label = "text", help = "web ai ai ai term chat mail folder pchat term" },
 ]
 section = "Bar"
@@ -433,8 +433,8 @@ type = "bool"
 default = true
 section = "Bar"
 group = "Look"
-label = "Nerd Font icons"
-help = "Glyphs for battery, network and the other modules; plain text per glyph the font lacks."
+label = "Icons"
+help = "Nirufont icons (or Nerd Font glyphs) for battery, network and the other modules; plain text per glyph the font lacks."
 
 [[setting]]
 key = "bar.popups"

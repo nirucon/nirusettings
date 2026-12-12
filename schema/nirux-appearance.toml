@@ -161,7 +161,7 @@ optional = true
 section = "Appearance"
 group = "Font"
 label = "Font file for every program"
-help = "A monospace .ttf or .otf file for the NIRU programs, the lock screen and screensaver included, unless their own font_path is set."
+help = "A monospace .ttf or .otf file for the NIRU programs, the lock screen and screensaver included, unless their own font_path is set. Empty uses Nirufont Mono (JetBrains Mono or DejaVu Sans Mono without Nirufont)."
 
 [[setting]]
 key = "spacing.gap"

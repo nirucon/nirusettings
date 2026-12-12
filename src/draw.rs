@@ -266,7 +266,25 @@ fn sidebar(app: &SettingsApp, p: &mut P) {
         };
         let ty = row.y + (row.h - 8) / 2;
         pixfont::draw(p.cv, row.x + 8, ty, &crate::app::section_number(i), 1, num);
-        p.px(row.x + 24, ty, &name.to_uppercase(), fg);
+        // The section's Nirufont icon (Solid when selected) when the font
+        // has it; without Nirufont the name sits where it always did.
+        let mut nx = row.x + 24;
+        if let Some(icon) = crate::app::section_icon(i).filter(|c| p.text.has(*c)) {
+            let icon = if selected {
+                nirukit::icons::solid(icon)
+            } else {
+                icon
+            };
+            let s = icon.to_string();
+            let dy = (8 - p.small.height) / 2;
+            // One column for every icon (they are one or two cells wide), so
+            // the names stay aligned.
+            let col = p.ws(&nirukit::icons::SETTINGS_WM.to_string());
+            let w = p.ws(&s);
+            p.ts(nx + (col - w).max(0) / 2, ty + dy, &s, if selected { fg } else { num });
+            nx += col.max(w) + 6;
+        }
+        p.px(nx, ty, &name.to_uppercase(), fg);
         if i < schema::SETTING_SECTIONS {
             let n = app.section_modified(i);
             if n > 0 {

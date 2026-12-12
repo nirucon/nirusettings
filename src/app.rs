@@ -3189,6 +3189,26 @@ pub fn section_of_digit(c: char) -> usize {
     }
 }
 
+/// The Nirufont icon of section `i` (`SECTIONS` order), drawn before its
+/// name when the font has it.
+pub fn section_icon(i: usize) -> Option<char> {
+    use nirukit::icons as nf;
+    [
+        nf::SETTINGS_APPEARANCE,
+        nf::SETTINGS_WM,
+        nf::SETTINGS_BAR,
+        nf::SETTINGS_LOCK,
+        nf::SETTINGS_SCREENSAVER,
+        nf::SETTINGS_SOUND,
+        nf::SETTINGS_STUDIO,
+        nf::SETTINGS_SYSTEM,
+        nf::SETTINGS_KEYS,
+        nf::SETTINGS_EXTRAS,
+    ]
+    .get(i)
+    .copied()
+}
+
 /// The number shown for section `i` (and the key that opens it).
 pub fn section_number(i: usize) -> String {
     if i == 9 {
@@ -3225,6 +3245,28 @@ pub fn section_index(what: &str) -> Option<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_section_has_its_own_nirufont_icon() {
+        use nirukit::icons as nf;
+        let names = [
+            "settings-appearance",
+            "settings-wm",
+            "settings-bar",
+            "settings-lock",
+            "settings-screensaver",
+            "settings-sound",
+            "settings-studio",
+            "settings-system",
+            "settings-keys",
+            "settings-extras",
+        ];
+        assert_eq!(SECTIONS.len(), names.len());
+        for (i, name) in names.iter().enumerate() {
+            assert_eq!(section_icon(i), nf::by_name(name), "{}", SECTIONS[i]);
+        }
+        assert_eq!(section_icon(SECTIONS.len()), None);
+    }
 
     #[test]
     fn sections_open_by_name_number_and_digit() {
