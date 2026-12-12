@@ -217,11 +217,11 @@ help = "A font with runes for the runic layout. Without one the ornament is left
 key = "quote_runes"
 type = "bool"
 default = true
-since = "0.27"
+since = "0.26"
 section = "Screensaver"
 group = "Clock scene"
 label = "Hávamál stanza in runes"
-help = "The runic layout carves a Hávamál stanza in Nirufont Elderfuthark Carved over its Latin text, a new one every five minutes; plain text without that font. Off: only the ornamental rune row (NIRUSCREENSAVER 0.27 or newer)."
+help = "The runic layout carves a Hávamál stanza in Nirufont Elderfuthark Carved over its Latin text, a new one every five minutes; plain text without that font. Off: only the ornamental rune row (NIRUSCREENSAVER 0.26 or newer)."
 
 [[setting]]
 key = "show_away_after_seconds"

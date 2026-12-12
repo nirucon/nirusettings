@@ -1,5 +1,10 @@
 # Changelog
 
+# NIRUSETTINGS 0.9.1 (2026-12-12)
+
+- The "Hávamál stanza in runes" setting of the screensaver is offered from
+  NIRUSCREENSAVER 0.26.0, the release that brought it (0.9.0 said 0.27).
+
 # NIRUSETTINGS 0.9.0 (2026-12-12)
 
 - **Nirufont.** The text font comes from NIRUKIT 0.11.0 (was 0.7.0): Nirufont
