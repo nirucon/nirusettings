@@ -281,7 +281,12 @@ fn sidebar(app: &SettingsApp, p: &mut P) {
             // the names stay aligned.
             let col = p.ws(&nirukit::icons::SETTINGS_WM.to_string());
             let w = p.ws(&s);
-            p.ts(nx + (col - w).max(0) / 2, ty + dy, &s, if selected { fg } else { num });
+            p.ts(
+                nx + (col - w).max(0) / 2,
+                ty + dy,
+                &s,
+                if selected { fg } else { num },
+            );
             nx += col.max(w) + 6;
         }
         p.px(nx, ty, &name.to_uppercase(), fg);
