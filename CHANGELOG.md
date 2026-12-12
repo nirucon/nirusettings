@@ -15,6 +15,8 @@
   the old fonts); the bar's icon switch is labelled "Icons" (Nirufont or
   Nerd Font glyphs). There is no font chooser; the keys are unchanged.
 - The README screenshots are taken again with Nirufont.
+- Lock screen and Screensaver: **Hávamál stanza in runes** (`quote_runes`,
+  NIRULOCK 0.43 and NIRUSCREENSAVER 0.27, on by default).
 
 # NIRUSETTINGS 0.8.0 (2026-12-10)
 

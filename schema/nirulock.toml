@@ -175,6 +175,16 @@ label = "Rune font"
 help = "A font with runes for the runic layout. Without one the ornament is left out."
 
 [[setting]]
+key = "quote_runes"
+type = "bool"
+default = true
+since = "0.43"
+section = "Lock screen"
+group = "Fonts"
+label = "Hávamál stanza in runes"
+help = "The runic layout carves a Hávamál stanza in Nirufont Elderfuthark Carved over its Latin text, a new one every five minutes; plain text without that font. Off: only the ornamental rune row (NIRULOCK 0.43 or newer)."
+
+[[setting]]
 key = "board.show_details"
 type = "bool"
 default = false
