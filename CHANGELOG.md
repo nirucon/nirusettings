@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.1 (2026-12-13)
+
+### Added
+
+- **NIRUX haxxrain**: the lock screen layout `haxxrain` (NIRULOCK 0.44) and
+  the screensaver scene `haxxrain` (NIRUSCREENSAVER 0.27, also in the
+  shuffle list), refused while an older program is installed.
+
 ## 0.10.0 (2026-12-13)
 
 ### Added
