@@ -70,7 +70,11 @@ stand() { # NAME BODY
     printf '#!/bin/sh\necho "$0 $*" >> "%s/calls.log"\n%s\n' "$SB" "$2" > "$SB/bin/$1"
     chmod +x "$SB/bin/$1"
 }
-stand niructl 'case "$1" in
+stand niructl 'case "$1 $2 $3" in
+"mode baseline show") if [ -f "'"$SB"'/baseline-saved" ]; then echo "{\"saved\":true,\"path\":\"x\",\"brightness\":{\"eDP-1\":60},\"night_light\":{\"on\":false,\"kelvin\":null,\"schedule\":null},\"volume\":45,\"mic_level\":70,\"mic_muted\":false,\"power_profile\":\"balanced\",\"dnd\":\"off\"}"; else echo "{\"saved\":false,\"path\":\"x\"}"; fi; exit 0 ;;
+"mode baseline save") : > "'"$SB"'/baseline-saved"; echo "Saved this computer'"'"'s default"; exit 0 ;;
+esac
+case "$1" in
 keys) echo "{\"entries\":[{\"keys\":\"super+Return\",\"label\":\"Super+Return\",\"description\":\"Open the terminal\",\"group\":\"Programs\",\"source\":\"default\"},{\"keys\":\"super+t\",\"label\":\"Super+T\",\"description\":\"Tile layout\",\"group\":\"Layouts\",\"source\":\"default\"}]}" ;;
 esac; exit 0'
 stand niruwm 'case "$1" in
@@ -163,6 +167,25 @@ grep -q '^\[\[rules\]\]' "$C/niruwm/config.toml" && fail "rule not removed"
 grep -q '^latitude = 57.9' "$C/nirubar/config.toml" || fail "weather.latitude not in nirubar/config.toml"
 grep -q "^# NIRUBAR's own settings" "$C/nirubar/config.toml" || fail "no header in nirubar/config.toml"
 "$BIN" --set nirubar:popup_timeout.volume 99999 2>/dev/null && fail "popup timeout 99999 accepted"
+# Work modes (NIRUWM 0.47) and the bar's quiet, contextual and history keys.
+"$BIN" --set niruwm:modes.focus.minutes 50 >/dev/null 2>"$SB/out" || { cat "$SB/out"; fail "--set modes.focus.minutes"; }
+grep -A2 '^\[modes.focus\]' "$C/niruwm/config.toml" | grep -q '^minutes = 50$' || fail "[modes.focus] minutes not written"
+"$BIN" --set niruwm:modes.evening.night_light 3000 >/dev/null || fail "--set night_light kelvin"
+grep -q '^night_light = 3000$' "$C/niruwm/config.toml" || fail "night_light not a number"
+"$BIN" --set niruwm:modes.evening.night_light 3001 2>/dev/null && fail "night_light 3001 accepted"
+"$BIN" --set niruwm:modes.strict.dnd sideways 2>/dev/null && fail "dnd sideways accepted"
+"$BIN" --add niruwm:modes.custom name=writing label=Writing icon=mode-focus dnd=on minutes=45 >/dev/null || fail "--add modes.custom"
+grep -A6 '^\[\[modes.custom\]\]' "$C/niruwm/config.toml" | grep -q '^name = "writing"$' || fail "custom mode not written"
+"$BIN" --add niruwm:modes.custom name=focus >/dev/null 2>&1 && fail "a custom mode named focus accepted"
+"$BIN" --add niruwm:modes.custom name=x icon=no-such-icon >/dev/null 2>&1 && fail "a custom mode with a bad icon accepted"
+"$BIN" --remove niruwm:modes.custom writing >/dev/null || fail "--remove modes.custom"
+"$BIN" --reset niruwm:modes.evening.night_light >/dev/null || fail "--reset night_light"
+"$BIN" --set nirubar:bar.contextual.media false >/dev/null || fail "--set bar.contextual.media"
+grep -A2 '^\[bar.contextual\]' "$C/niruwm/config.toml" | grep -q '^media = false$' || fail "[bar.contextual] media not written"
+"$BIN" --set nirubar:bar.history.keep_hours 25 2>/dev/null && fail "keep_hours 25 accepted"
+"$BIN" --set nirubar:bar.history.keep_hours 6 >/dev/null || fail "--set keep_hours"
+"$BIN" --set nirubar:bar.quiet_hide 'weather, media' >/dev/null || fail "--set quiet_hide"
+"$BIN" --set nirubar:bar.quiet_hide 'weather, nosuchmodule' 2>/dev/null && fail "an unknown module in quiet_hide accepted"
 echo "command line ok"
 
 # ── The window ────────────────────────────────────────────────────────
@@ -188,6 +211,19 @@ cpu=$(awk -v d=$((b - a)) -v hz="$hz" -v ns=$((t1 - t0)) 'BEGIN { printf "%.2f",
 echo "idle: cpu ${cpu} % of one core, rss ${rss} kB (anon ${anon} kB)"
 [ "$rss" -lt 40000 ] || fail "memory $rss kB"
 awk -v c="$cpu" 'BEGIN { exit !(c < 0.5) }' || fail "idle cpu $cpu %"
+
+# Work modes: this computer's default, and saving it after a question.
+k 2
+wait_for 'trace|baseline|none|-'
+k slash; typ "meeting: default timer"; k Escape Escape; k Right
+wait_for 'trace|select|niruwm:modes.meeting.minutes'
+k Up; k Return
+wait_for 'trace|confirm|niructl mode baseline save'
+[ "$(calls 'niructl mode baseline save')" = 0 ] || fail "the baseline was saved before the answer"
+k Return
+wait_for 'trace|baseline|saved|6|save-ok'
+[ "$(calls 'niructl mode baseline save')" = 1 ] || fail "niructl mode baseline save not run"
+k 1
 
 # Window manager: the first setting is the gap (12 from the command line).
 k 2
@@ -570,6 +606,7 @@ if [ -n "${NIRUSETTINGS_SHOTS:-}" ]; then
     sed -i 's/^theme = .*/theme = "niru-noir"/' "$C/niruwm/config.toml"; sleep 0.6
     k 7; k End Up Up Up Up Up Up Up Up Up Up Up; shot "$NIRUSETTINGS_SHOTS/studio.png"
     k 8; k End Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up; shot "$NIRUSETTINGS_SHOTS/system.png"
+    k 2; k slash; typ "meeting: default timer"; k Escape Escape; k Right; k Up; shot "$NIRUSETTINGS_SHOTS/modes.png"
     echo "screenshots in $NIRUSETTINGS_SHOTS"
 fi
 

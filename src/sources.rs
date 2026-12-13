@@ -665,9 +665,151 @@ pub fn terminal_command(terminal: &[String], script: &str) -> Option<Vec<String>
     Some(out)
 }
 
+/// This computer's default for the work modes (NIRUWM 0.47's baseline,
+/// `niructl mode baseline show --json`).
+#[derive(Clone, Debug, PartialEq)]
+pub enum Baseline {
+    /// The installed NIRUWM has no baselines (older than 0.47).
+    Unsupported,
+    /// None saved yet: it is taken the first time a mode is chosen.
+    NotSaved,
+    /// What it holds, as (label, value) lines.
+    Saved(Vec<(String, String)>),
+    Failed(String),
+}
+
+/// Ask niructl for the baseline (off the window's thread).
+pub fn baseline() -> Baseline {
+    let argv: Vec<String> = ["niructl", "mode", "baseline", "show", "--json"]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+    let Some(o) = run(&argv, &[], Duration::from_secs(5)) else {
+        return Baseline::Failed("niructl did not answer".into());
+    };
+    if !o.ok {
+        let why = o.stderr.lines().next().unwrap_or("").trim().to_string();
+        // An older niructl knows no `mode baseline`.
+        if why.is_empty()
+            || why.contains("unknown")
+            || why.contains("Usage")
+            || why.contains("usage")
+        {
+            return Baseline::Unsupported;
+        }
+        return Baseline::Failed(why.trim_start_matches("niructl: ").to_string());
+    }
+    parse_baseline(&o.stdout).unwrap_or(Baseline::Unsupported)
+}
+
+/// `niructl mode baseline save`: the current state becomes the default.
+pub fn baseline_save() -> Result<(), String> {
+    let argv: Vec<String> = ["niructl", "mode", "baseline", "save"]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+    match run(&argv, &[], Duration::from_secs(20)) {
+        Some(o) if o.ok => Ok(()),
+        Some(o) => Err(o
+            .stderr
+            .lines()
+            .next()
+            .unwrap_or("niructl mode baseline save failed")
+            .trim()
+            .trim_start_matches("niructl: ")
+            .to_string()),
+        None => Err("niructl did not answer".into()),
+    }
+}
+
+/// Read `niructl mode baseline show --json`. Only what this computer has is
+/// listed: a key that is absent or null gives no line.
+pub fn parse_baseline(text: &str) -> Option<Baseline> {
+    let v: serde_json::Value = serde_json::from_str(text.trim()).ok()?;
+    let o = v.as_object()?;
+    if o.get("saved").and_then(|s| s.as_bool()) == Some(false) {
+        return Some(Baseline::NotSaved);
+    }
+    let mut lines = Vec::new();
+    if let Some(b) = o.get("brightness").and_then(|b| b.as_object()) {
+        let parts: Vec<String> = b
+            .iter()
+            .filter_map(|(name, p)| p.as_u64().map(|p| format!("{name} {p} %")))
+            .collect();
+        if !parts.is_empty() {
+            lines.push(("Brightness".to_string(), parts.join(", ")));
+        }
+    }
+    if let Some(n) = o.get("night_light").and_then(|n| n.as_object()) {
+        let on = n.get("on").and_then(|x| x.as_bool()).unwrap_or(false);
+        let kelvin = n.get("kelvin").and_then(|k| k.as_u64());
+        let text = match (on, kelvin) {
+            (true, Some(k)) => format!("on, {k} K"),
+            (true, None) => "on".into(),
+            (false, _) => "off".into(),
+        };
+        lines.push(("Night light".to_string(), text));
+    }
+    let percent = |key: &str| {
+        o.get(key)
+            .and_then(|x| x.as_u64())
+            .map(|p| format!("{p} %"))
+    };
+    if let Some(p) = percent("volume") {
+        lines.push(("Volume".into(), p));
+    }
+    let mut mic = Vec::new();
+    if let Some(p) = percent("mic_level") {
+        mic.push(p);
+    }
+    if let Some(m) = o.get("mic_muted").and_then(|x| x.as_bool()) {
+        mic.push(if m { "muted".into() } else { "on".into() });
+    }
+    if !mic.is_empty() {
+        lines.push(("Microphone".into(), mic.join(", ")));
+    }
+    if let Some(p) = o.get("power_profile").and_then(|x| x.as_str()) {
+        lines.push(("Power profile".into(), p.to_string()));
+    }
+    if let Some(d) = o.get("dnd").and_then(|x| x.as_str()) {
+        lines.push(("Do not disturb".into(), d.to_string()));
+    }
+    Some(Baseline::Saved(lines))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_baseline_reads_what_the_computer_has() {
+        assert_eq!(
+            parse_baseline(r#"{"saved":false,"path":"/x"}"#),
+            Some(Baseline::NotSaved)
+        );
+        let b = parse_baseline(
+            r#"{"saved":true,"path":"/x","brightness":{"eDP-1":60,"DP-1":80},"night_light":{"on":true,"kelvin":3400,"schedule":null},"volume":45,"mic_level":70,"mic_muted":false,"power_profile":"balanced","dnd":"off"}"#,
+        )
+        .unwrap();
+        let Baseline::Saved(lines) = b else {
+            panic!("not saved");
+        };
+        let get = |k: &str| lines.iter().find(|(l, _)| l == k).map(|(_, v)| v.as_str());
+        assert_eq!(get("Brightness"), Some("DP-1 80 %, eDP-1 60 %"));
+        assert_eq!(get("Night light"), Some("on, 3400 K"));
+        assert_eq!(get("Volume"), Some("45 %"));
+        assert_eq!(get("Microphone"), Some("70 %, on"));
+        assert_eq!(get("Power profile"), Some("balanced"));
+        assert_eq!(get("Do not disturb"), Some("off"));
+        // A desktop without a backlight, microphone or power profiles.
+        let Some(Baseline::Saved(lines)) = parse_baseline(
+            r#"{"saved":true,"brightness":{},"night_light":null,"volume":30,"mic_level":null,"mic_muted":null,"power_profile":null,"dnd":null}"#,
+        ) else {
+            panic!("not saved");
+        };
+        assert_eq!(lines, vec![("Volume".to_string(), "30 %".to_string())]);
+        assert_eq!(parse_baseline("usage"), None);
+    }
 
     #[test]
     fn versions_compare() {

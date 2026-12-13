@@ -14,7 +14,7 @@ use nirusettings::cli;
 use nirusettings::desktop;
 use nirusettings::keys;
 use nirusettings::schema::{self, Kind, SECTIONS};
-use nirusettings::sources::{self, Extra, Key, Nirux, Realtime, SwitchState};
+use nirusettings::sources::{self, Baseline, Extra, Key, Nirux, Realtime, SwitchState};
 use nirusettings::store::{self, Change, Current, Source, Store};
 use nirusettings::validate;
 use std::collections::HashMap;
@@ -24,6 +24,10 @@ use toml::Value;
 /// How long changes wait before they are written (so a held + key is one
 /// write, not twenty).
 const SETTLE: Duration = Duration::from_millis(350);
+/// Where the work modes' settings are (schema/niruwm.toml, NIRUWM 0.47):
+/// the group that starts with this computer's default and its Save button.
+const WORK_MODES_SECTION: &str = "Window manager";
+const WORK_MODES_GROUP: &str = "Work modes";
 const BLINK: Duration = Duration::from_millis(530);
 
 pub mod keymap;
@@ -58,6 +62,9 @@ pub enum Act {
     StudioRefresh,
     /// Studio: install (or update) reaper-suite as a NIRUX extra.
     ReaperSuiteInstall,
+    /// Work modes: save the current state as this computer's default
+    /// (`niructl mode baseline save`, after a question).
+    BaselineSave,
     /// A new entry in list `t`.
     Add(usize),
     /// The form: keep it, leave it, remove its entry, choose a program.
@@ -172,6 +179,8 @@ impl ListEd {
 
 pub enum ConfirmAct {
     Terminal(String, After),
+    /// `niructl mode baseline save` (no terminal: it asks nothing).
+    BaselineSave,
     /// Leave a changed form without saving it.
     Discard,
 }
@@ -289,6 +298,8 @@ pub struct SettingsApp {
     pub nirux: Option<Nirux>,
     /// reaper-suite's realtime status, for the Studio section.
     pub realtime: Option<Realtime>,
+    /// This computer's default for the work modes (Window manager).
+    pub baseline: Option<Baseline>,
     /// The switches (`schema/switches.toml`) and, once asked, their state.
     pub switches: Vec<schema::Switch>,
     pub switch_state: Option<Vec<SwitchState>>,
@@ -312,6 +323,7 @@ pub struct SettingsApp {
     loaded_nirux: bool,
     loaded_realtime: bool,
     loaded_switches: bool,
+    loaded_baseline: bool,
 }
 
 fn as_string_list(v: Option<&Value>) -> Vec<String> {
@@ -379,6 +391,7 @@ impl SettingsApp {
             extras: None,
             nirux: None,
             realtime: None,
+            baseline: None,
             switches: schema::switches(),
             switch_state: None,
             versions: HashMap::new(),
@@ -426,6 +439,7 @@ impl SettingsApp {
             loaded_nirux: false,
             loaded_realtime: false,
             loaded_switches: false,
+            loaded_baseline: false,
         };
         if section.is_some() {
             app.focus = Focus::Main;
@@ -627,6 +641,14 @@ impl SettingsApp {
                         self.update_rows(&mut rows);
                         self.ask_switches();
                     }
+                    // The Work modes group starts with this computer's
+                    // default and the button that saves it.
+                    let work_modes = if name == WORK_MODES_SECTION {
+                        self.ask_baseline();
+                        self.baseline_rows()
+                    } else {
+                        Vec::new()
+                    };
                     let entries = self.section_entries(self.section);
                     // Lists of tables sit at the end of their group.
                     let tables: Vec<usize> = (0..self.store.tables.len())
@@ -658,6 +680,9 @@ impl SettingsApp {
                             group = st.group.clone();
                             schema_name = sname;
                             rows.push(Row::Head(group.clone()));
+                            if new_group && group == WORK_MODES_GROUP {
+                                rows.extend(work_modes.iter().cloned());
+                            }
                             if new_group {
                                 // A switch leads its group (Backup: on or
                                 // off, then how).
@@ -726,6 +751,55 @@ impl SettingsApp {
             .unwrap_or(0);
         self.top = self.top.min(self.rows.len().saturating_sub(1));
         self.scroll_to_sel();
+    }
+
+    /// Ask niructl for the work modes' baseline, once per opening.
+    fn ask_baseline(&mut self) {
+        if !self.loaded_baseline {
+            self.loaded_baseline = true;
+            self.busy += 1;
+            let _ = self.worker.tx.send(Req::Baseline);
+        }
+    }
+
+    /// The rows above the work mode settings: what this computer's default
+    /// holds and the button that saves the current state as the default.
+    fn baseline_rows(&self) -> Vec<Row> {
+        let mut rows = Vec::new();
+        let save = Row::Act(
+            Act::BaselineSave,
+            "Save current as this computer's default".into(),
+        );
+        match &self.baseline {
+            None => rows.push(Row::Note(
+                "Asking niructl for this computer's default...".into(),
+            )),
+            Some(Baseline::Unsupported) => rows.push(Row::Note(
+                "Work modes need NIRUWM 0.47 or newer: run nirux update.".into(),
+            )),
+            Some(Baseline::Failed(e)) => {
+                rows.push(Row::Note(format!(
+                    "Could not read this computer's default: {e}"
+                )));
+                rows.push(save);
+            }
+            Some(Baseline::NotSaved) => {
+                rows.push(Row::Note(
+                    "No default saved yet: it is taken the first time a mode is chosen.".into(),
+                ));
+                rows.push(save);
+            }
+            Some(Baseline::Saved(lines)) => {
+                rows.push(Row::Note(
+                    "Every mode starts from this computer's default; Default returns to it:".into(),
+                ));
+                for (label, value) in lines {
+                    rows.push(Row::Info(label.clone(), value.clone()));
+                }
+                rows.push(save);
+            }
+        }
+        rows
     }
 
     /// The switches of a section's group, in file order.
@@ -1165,6 +1239,10 @@ impl SettingsApp {
         // The switches are asked again each time the section opens.
         if SECTIONS[s] == "System" && self.switch_state.is_some() {
             self.loaded_switches = false;
+        }
+        // And the work modes' baseline (it changes when a mode first runs).
+        if SECTIONS[s] == WORK_MODES_SECTION && self.baseline.is_some() {
+            self.loaded_baseline = false;
         }
         self.query.clear();
         self.top = 0;
@@ -1914,6 +1992,13 @@ impl SettingsApp {
             Act::ReaperSuiteInstall => {
                 self.ask_terminal("nirux extras install reaper-suite", After::Realtime)
             }
+            Act::BaselineSave => {
+                self.confirm = Some(Confirm {
+                    text: "Save the brightness, night light, volume, microphone, power profile and do not disturb as they are now as this computer's default? Return: yes · Esc: no".into(),
+                    act: ConfirmAct::BaselineSave,
+                });
+                trace("confirm|niructl mode baseline save");
+            }
             Act::Add(t) => {
                 let t = *t;
                 self.open_item(t, None, None);
@@ -2391,6 +2476,10 @@ impl SettingsApp {
                 label.clone(),
                 "Return runs it in your terminal: it asks for your password, and before it changes the kernel command line.".into(),
             ),
+            Some(Row::Act(Act::BaselineSave, label)) => (
+                label.clone(),
+                "niructl mode baseline save: every mode starts from this state, and Default returns to it. Return asks first.".into(),
+            ),
             Some(Row::Act(_, label)) => (label.clone(), "Return runs it in your terminal.".into()),
             _ => (String::new(), String::new()),
         }
@@ -2656,6 +2745,33 @@ impl SettingsApp {
                     self.switch_state = Some(s);
                     self.rebuild();
                 }
+                Resp::Baseline(b, saved) => {
+                    self.busy = self.busy.saturating_sub(1);
+                    trace(&format!(
+                        "baseline|{}|{}",
+                        match &b {
+                            Baseline::Unsupported => "unsupported".to_string(),
+                            Baseline::NotSaved => "none".to_string(),
+                            Baseline::Saved(l) => format!("saved|{}", l.len()),
+                            Baseline::Failed(e) => format!("failed|{e}"),
+                        },
+                        match &saved {
+                            None => "-",
+                            Some(Ok(())) => "save-ok",
+                            Some(Err(_)) => "save-failed",
+                        }
+                    ));
+                    match saved {
+                        Some(Ok(())) => self.status("Saved as this computer's default.", Tone::Ok),
+                        Some(Err(e)) => self.status(
+                            format!("Could not save this computer's default: {e}"),
+                            Tone::Err,
+                        ),
+                        None => {}
+                    }
+                    self.baseline = Some(b);
+                    self.rebuild();
+                }
                 Resp::Extras(x, from) => {
                     self.busy = self.busy.saturating_sub(1);
                     trace(&format!("extras|{}|{from}", x.len()));
@@ -2809,6 +2925,11 @@ impl App for SettingsApp {
             if matches!(k.sym, 0xff0d | 0xff8d) || k.ch == Some('y') {
                 match c.act {
                     ConfirmAct::Terminal(s, after) => self.terminal(&s, after),
+                    ConfirmAct::BaselineSave => {
+                        self.busy += 1;
+                        let _ = self.worker.tx.send(Req::BaselineSave);
+                        self.status("Saving this computer's default...", Tone::Info);
+                    }
                     ConfirmAct::Discard => {
                         self.close_page(false);
                         self.status("Not saved.", Tone::Info);

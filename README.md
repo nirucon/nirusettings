@@ -21,7 +21,8 @@ More screenshots: [the scratchpad slots](docs/screenshots/scratchpads.png),
 [the theme picker](docs/screenshots/themes.png),
 [search](docs/screenshots/search.png), [extras](docs/screenshots/extras.png),
 [studio and realtime](docs/screenshots/studio.png),
-[the System section](docs/screenshots/system.png).
+[the System section](docs/screenshots/system.png),
+[the work modes](docs/screenshots/modes.png).
 They are taken by the GUI test in a private X server with NIRUX's example
 configuration, so no real host data is shown.
 
@@ -48,7 +49,7 @@ NIRUSID). It takes about 6 MB of memory, shows its first frame in 15 to
 
 ## Features
 
-- **375 settings, four lists and seven switches in eight sections**, all
+- **475 settings, five lists and seven switches in eight sections**, all
   from the components' own parsers:
   - **Appearance**: the NIRUX theme (a picker with colour swatches, your own
     themes included), font size and file, the wallpaper (on, mode, folder,
@@ -66,10 +67,23 @@ NIRUSID). It takes about 6 MB of memory, shows its first frame in 15 to
     and their start layouts, swallowing, the default scratchpad,
     picture in picture, programs (terminal, browser, launcher), night light
     and brightness step, and three lists: the **scratchpad slots** 1 to 9,
-    the **programs at login** (autostart) and the **window rules**.
+    the **programs at login** (autostart) and the **window rules**. Then
+    the **work modes** (NIRUWM 0.47): this computer's default (what every
+    mode starts from and Default returns to, from
+    `niructl mode baseline show`) with a button that saves the current
+    state as the default (`niructl mode baseline save`, after a question),
+    the default timer of each mode, every built-in mode's own changes
+    (`[modes.meeting]` and the others: do not disturb, power profile,
+    brightness, night light, volume, microphone, bar, studio, keep awake;
+    unset keeps the built-in choice) and a list of **your own modes**
+    (`[[modes.custom]]`, with a name, label, Nirufont icon and the same
+    keys). See [the work modes](docs/screenshots/modes.png).
   - **Bar**: on or off, edge, height, transparency, the modules and their
     order (a list editor: Space switches one, Shift+Up/Down moves it), what
-    hides while presenting, workspace labels, window title, clock formats,
+    hides while presenting and in a quiet mode such as Focus, which modules
+    show only while they are relevant (headset, drives, recording,
+    dictation, media), the history behind the panel graphs, workspace
+    labels, window title, clock formats,
     icons, panels, tray, and NIRUBAR's own file: weather place, timer,
     calendar and how long each panel stays open.
   - **Lock screen** (NIRULOCK): layout (demo included), spectrum or quotes,
@@ -94,7 +108,7 @@ NIRUSID). It takes about 6 MB of memory, shows its first frame in 15 to
     whether NIRUX says on screen when it changes something by itself,
     display profiles (switch automatically, the profile at login),
     notifications (NIRUNOTIFY: corner, screen, size, times, the While you
-    were away card), the launcher and NIRUPANEL (NIRULAUNCHER: size, rank
+    were away card, the apps that still pop up in do not disturb meeting), the launcher and NIRUPANEL (NIRULAUNCHER: size, rank
     by use, window jump labels, quick note file, file search, the panel's
     modules and what its search finds), backup (how often, copies, what,
     where, more or fewer paths), configuration snapshots, the fleet, what

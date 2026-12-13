@@ -5,7 +5,7 @@ use crate::gui::shell::Waker;
 use nirusettings::desktop::{self, App};
 use nirusettings::keys::Binding;
 use nirusettings::schema::Switch;
-use nirusettings::sources::{self, Extra, Key, Nirux, Realtime, SwitchState};
+use nirusettings::sources::{self, Baseline, Extra, Key, Nirux, Realtime, SwitchState};
 use nirusettings::writer::{Done, Job, Writer};
 use std::sync::mpsc::{channel, Receiver, Sender};
 
@@ -30,6 +30,11 @@ pub enum Req {
     Versions(Vec<String>),
     /// Ask every switch for its state.
     Switches(Vec<Switch>),
+    /// This computer's default for the work modes (`niructl mode baseline
+    /// show --json`).
+    Baseline,
+    /// `niructl mode baseline save`, then show it again.
+    BaselineSave,
     Terminal {
         argv: Vec<String>,
         after: After,
@@ -54,6 +59,8 @@ pub enum Resp {
     Realtime(Realtime),
     Versions(Vec<(String, Option<String>)>),
     Switches(Vec<SwitchState>),
+    /// The baseline, and the result of a save when there was one.
+    Baseline(Baseline, Option<Result<(), String>>),
     TerminalDone {
         after: After,
         error: Option<String>,
@@ -103,6 +110,11 @@ pub fn start(waker: Waker) -> Worker {
                 Req::Nirux => Resp::Nirux(sources::nirux()),
                 Req::Realtime => Resp::Realtime(sources::realtime()),
                 Req::Switches(list) => Resp::Switches(sources::switch_states(&list)),
+                Req::Baseline => Resp::Baseline(sources::baseline(), None),
+                Req::BaselineSave => {
+                    let saved = sources::baseline_save();
+                    Resp::Baseline(sources::baseline(), Some(saved))
+                }
                 Req::Versions(bins) => Resp::Versions(
                     bins.into_iter()
                         .map(|b| {

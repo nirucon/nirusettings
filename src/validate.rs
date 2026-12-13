@@ -116,6 +116,13 @@ fn range(st: &Setting, n: f64) -> Result<(), String> {
 }
 
 /// The named string checks.
+/// NIRUWM's built-in work modes and the other names of the default one; a
+/// custom mode cannot take them.
+pub const BUILTIN_WORK_MODES: &[&str] = &[
+    "default", "normal", "clear", "meeting", "focus", "strict", "studio", "evening", "present",
+    "game",
+];
+
 pub fn pattern(name: &str, s: &str) -> Result<(), String> {
     let ok = match name {
         "nonempty" => !s.trim().is_empty(),
@@ -175,6 +182,22 @@ pub fn pattern(name: &str, s: &str) -> Result<(), String> {
                 })
             }
         }
+        // A custom work mode's name (NIRUWM `valid_mode_name`): 1 to 24 of
+        // a-z, 0-9 and -, not starting with -, not a built-in mode.
+        "workmode" => {
+            let t = s.trim();
+            if BUILTIN_WORK_MODES.contains(&t) {
+                return Err(format!(
+                    "{t} is a built-in mode; change it in its own group instead"
+                ));
+            }
+            (1..=24).contains(&t.len())
+                && !t.starts_with('-')
+                && t.bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        }
+        // A Nirufont icon name (mode-focus, eye-off), as NIRUWM checks it.
+        "nirufont" => nirukit::icons::by_name(s.trim()).is_some(),
         _ => return Err(format!("unknown check {name:?} in the schema")),
     };
     if ok {
@@ -188,6 +211,8 @@ pub fn pattern(name: &str, s: &str) -> Result<(), String> {
             "theme" => "letters, digits, - and _ only".into(),
             "word" => "one word, no spaces".into(),
             "kbcolor" => "theme, keep, or a colour like ff0000".into(),
+            "workmode" => "1 to 24 of a-z, 0-9 and -, like deep-work".into(),
+            "nirufont" => "a Nirufont icon name, like mode-focus or eye-off".into(),
             _ => "must be a date or time format like %Y-%m-%d".into(),
         })
     }
@@ -512,6 +537,22 @@ mod tests {
 
     #[test]
     fn patterns() {
+        assert!(pattern("workmode", "deep-work").is_ok());
+        assert!(pattern("workmode", "w2").is_ok());
+        for bad in [
+            "",
+            "-x",
+            "Deep",
+            "deep_work",
+            "focus",
+            "normal",
+            "a234567890123456789012345",
+        ] {
+            assert!(pattern("workmode", bad).is_err(), "{bad}");
+        }
+        assert!(pattern("nirufont", "mode-focus").is_ok());
+        assert!(pattern("nirufont", "eye-off").is_ok());
+        assert!(pattern("nirufont", "no-such-icon").is_err());
         assert!(pattern("hhmm", "07:00").is_ok());
         assert!(pattern("hhmm", "24:00").is_err());
         assert!(pattern("hex", "#88C0d0").is_ok());

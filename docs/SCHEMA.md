@@ -152,7 +152,9 @@ NIRUWM reads them, `super+shift+t`), `action` (an action NIRUWM knows, with
 the argument it needs), `mode` (the binding mode a key belongs to: empty or
 `default` for the normal keys, else a mode name) and `modename` (a mode's
 own name: lower-case letters, digits, `-` and `_`, at most 32, not
-`default`).
+`default`). Work modes (NIRUWM 0.47's `[[modes.custom]]`) use `workmode`
+(1 to 24 of a-z, 0-9 and `-`, not a built-in mode such as `focus` or
+`default`) and `nirufont` (a Nirufont icon name such as `mode-focus`).
 
 The editor `modes` is a form over the same `[[keys]]` list, not a list of
 its own (the command line leaves it out): its fields `name`, `entry` and

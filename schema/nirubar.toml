@@ -193,6 +193,136 @@ label = "Hidden while presenting"
 help = "Modules that disappear while you present (niructl present on), so a shared screen shows nothing private."
 
 [[setting]]
+key = "bar.quiet_hide"
+type = "list"
+item = "enum"
+unique = true
+choices = [
+  { value = "workspaces", help = "Workspace cells; click to switch" },
+  { value = "tabs", help = "Tab row of a monocle or deck workspace; click to focus (NIRUBAR 0.40 or newer)", since = "0.40" },
+  { value = "dictation", help = "NIRUDICTATE recording and transcribing mark" },
+  { value = "privacy", help = "A dot while the microphone, a camera, a screen recording or a remote viewer is in use" },
+  { value = "recording", help = "NIRUCLIP recording timer" },
+  { value = "scratchpad", help = "NIRUWM scratchpads" },
+  { value = "layout", help = "The current NIRUWM layout; click for the quick list" },
+  { value = "media", help = "The playing track with a progress line" },
+  { value = "volume", help = "Output volume and mute" },
+  { value = "microphone", help = "Microphone mute and gain" },
+  { value = "brightness", help = "Backlight; hidden without one" },
+  { value = "display", help = "Where this screen sits among several" },
+  { value = "remote", help = "NIRUREMOTE sessions this machine views; hidden without one (NIRUBAR 0.41 or newer)", since = "0.41" },
+  { value = "tailscale", help = "Tailscale peers, when Tailscale is installed" },
+  { value = "network", help = "Wired network" },
+  { value = "wifi", help = "Wi-Fi connection" },
+  { value = "bluetooth", help = "Bluetooth power and connected device; the panel connects and pairs devices" },
+  { value = "powerprofile", help = "Active power profile" },
+  { value = "mode", help = "Work mode countdown and studio mode" },
+  { value = "battery", help = "Battery charge and state" },
+  { value = "updates", help = "Available package updates" },
+  { value = "niruxupdate", help = "A newer NIRUX release" },
+  { value = "restart", help = "Programs to restart after a NIRUX update; hidden when none" },
+  { value = "agent", help = "OpenCode prompt entry" },
+  { value = "tasks", help = "NIRU and OpenCode task status" },
+  { value = "nirusec", help = "NIRUSEC firewall state" },
+  { value = "dnd", help = "Do Not Disturb" },
+  { value = "notifications", help = "Notification history" },
+  { value = "disk", help = "A warning when the disk is nearly full" },
+  { value = "drives", help = "USB sticks and SD cards: open and eject; hidden without one" },
+  { value = "timer", help = "Focus and egg timer; the panel has presets and typed minutes" },
+  { value = "headset", help = "Battery of connected Bluetooth devices" },
+  { value = "pulse", help = "CPU, memory and temperature; the panel opens NIRUSYS or a system monitor" },
+  { value = "uptime", help = "Time since start" },
+  { value = "rootname", help = "The root window's name from a status script (xsetroot -name)" },
+  { value = "sun", help = "Sunrise and sunset" },
+  { value = "weather", help = "Weather with a rain timeline" },
+  { value = "quicksettings", help = "Quick Settings" },
+  { value = "share", help = "NIRUSHARE inbox" },
+  { value = "clock", help = "Date and time" },
+  { value = "tray", help = "The system tray" },
+  { value = "title", help = "The focused window's title" },
+]
+default = ["media", "weather", "sun", "updates", "niruxupdate", "restart", "nirusec", "notifications", "tasks", "agent", "share", "pulse", "uptime", "tray"]
+since = "0.44"
+section = "Bar"
+group = "Work modes"
+label = "Hidden in quiet modes"
+help = "Modules that disappear while a quiet mode such as Focus is on. Strict focus shows only the clock, whatever this says."
+
+[[setting]]
+key = "bar.contextual.headset"
+type = "bool"
+default = true
+since = "0.44"
+section = "Bar"
+group = "Contextual modules"
+label = "Headset only when relevant"
+help = "Shown while a Bluetooth device reports its battery. Off: always shown, with an idle icon."
+
+[[setting]]
+key = "bar.contextual.drives"
+type = "bool"
+default = true
+since = "0.44"
+section = "Bar"
+group = "Contextual modules"
+label = "Drives only when relevant"
+help = "Shown while a USB stick or SD card is plugged in. Off: always shown, with an idle icon."
+
+[[setting]]
+key = "bar.contextual.recording"
+type = "bool"
+default = true
+since = "0.44"
+section = "Bar"
+group = "Contextual modules"
+label = "Recording only when relevant"
+help = "Shown while NIRUCLIP records or needs attention. Off: always shown, with an idle icon."
+
+[[setting]]
+key = "bar.contextual.dictation"
+type = "bool"
+default = true
+since = "0.44"
+section = "Bar"
+group = "Contextual modules"
+label = "Dictation only when relevant"
+help = "Shown while NIRUDICTATE listens or transcribes. Off: always shown, with an idle icon."
+
+[[setting]]
+key = "bar.contextual.media"
+type = "bool"
+default = true
+since = "0.44"
+section = "Bar"
+group = "Contextual modules"
+label = "Media only when relevant"
+help = "Shown while something plays, and 20 seconds after a pause. Off: always shown, with an idle icon."
+
+[[setting]]
+key = "bar.history.enabled"
+type = "bool"
+default = true
+since = "0.44"
+section = "Bar"
+group = "History graphs"
+label = "Keep history for the panel graphs"
+help = "One sample a minute of CPU, temperature, memory, network and battery, kept in memory and in ~/.local/state/nirubar/history. The panels offer 1 h, 6 h and 24 h."
+
+[[setting]]
+key = "bar.history.keep_hours"
+type = "int"
+min = 1
+max = 24
+step = 1
+unit = "h"
+default = 24
+since = "0.44"
+section = "Bar"
+group = "History graphs"
+label = "Hours of history"
+help = "How many hours the graphs keep (1 to 24)."
+
+[[setting]]
 key = "bar.disk_warn"
 type = "int"
 min = 1

@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Work modes** in the Window manager section (NIRUWM 0.47): the *Work
+  modes* group shows this computer's default (`niructl mode baseline show
+  --json`: brightness, night light, volume, microphone, power profile, do
+  not disturb, only what the computer has) with *Save current as this
+  computer's default* (`niructl mode baseline save`, after a question),
+  then each mode's default timer. Every built-in mode (Meeting, Focus,
+  Strict focus, Studio, Evening, Present, Game) has a group with its own
+  changes (`[modes.NAME]`: do not disturb, power profile, brightness or a
+  brightness change, night light, volume or a volume change, microphone
+  and its level, bar, studio mode, keep awake); unset keeps the built-in
+  choice. *Your own modes* edits `[[modes.custom]]` (name, label, Nirufont
+  icon, description and the same keys). An older NIRUWM is told to update.
+- **Bar**: *Hidden in quiet modes* (`[bar] quiet_hide`), *Contextual
+  modules* (`[bar.contextual]` headset, drives, recording, dictation,
+  media) and *History graphs* (`[bar.history]` enabled, keep_hours), for
+  NIRUBAR 0.44.
+- **Notifications**: *Apps that pop up in a meeting* (NIRUNOTIFY 0.15
+  `dnd_allow`), applied when NIRUNOTIFY starts again.
+- Schema checks `workmode` and `nirufont` (docs/SCHEMA.md).
+
 # NIRUSETTINGS 0.9.1 (2026-12-12)
 
 - The "Hávamál stanza in runes" setting of the screensaver is offered from

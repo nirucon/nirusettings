@@ -17,6 +17,9 @@ run = ["niructl", "reload"]
 says = "applied live (niructl reload)"
 live = true
 
+[modes.start]
+says = "takes effect when NIRUNOTIFY starts again (the next login)"
+
 [[setting]]
 key = "position"
 type = "enum"
@@ -120,6 +123,18 @@ section = "System"
 group = "Notifications"
 label = "Urgent ones show during do not disturb"
 help = "On: an urgent notification shows even with do not disturb on."
+
+[[setting]]
+key = "dnd_allow"
+type = "list"
+split = "comma"
+default = ["Calendar", "nirureminder", "NIRU Reminder", "Reminders"]
+since = "0.15"
+apply = "start"
+section = "System"
+group = "Notifications"
+label = "Apps that pop up in a meeting"
+help = "During do not disturb meeting only calls, reminders, urgent notifications and these apps pop up (app names, case does not matter)."
 
 [[setting]]
 key = "away_summary"

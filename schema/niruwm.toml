@@ -926,6 +926,1269 @@ help = "A short notice when frugal mode, night light, the power profile or an au
 # Edited one entry at a time in a form; the whole list is checked by the
 # schema and by `niruwm --check-config` before it is written.
 
+# ── Work modes (NIRUWM 0.47) ───────────────────────────────────────────────
+# [modes.NAME] changes a built-in mode, key by key; a key left out keeps the
+# mode's own choice. Every mode starts from this computer's default (the
+# baseline, ~/.config/niruwm/mode-baseline.toml). Older NIRUWM refuses the
+# [modes] table, hence `since`.
+[[setting]]
+key = "modes.meeting.minutes"
+type = "int"
+min = 0
+max = 1440
+step = 5
+unit = "min"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Work modes"
+label = "Meeting: default timer"
+help = "The timer Meeting starts with (0: none). Unset: none; the launcher and the bar offer 25, 50 and 90 too."
+
+[[setting]]
+key = "modes.focus.minutes"
+type = "int"
+min = 0
+max = 1440
+step = 5
+unit = "min"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Work modes"
+label = "Focus: default timer"
+help = "The timer Focus starts with (0: none). Unset: 25 min offered first; the launcher and the bar offer 25, 50 and 90 too."
+
+[[setting]]
+key = "modes.strict.minutes"
+type = "int"
+min = 0
+max = 1440
+step = 5
+unit = "min"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Work modes"
+label = "Strict focus: default timer"
+help = "The timer Strict focus starts with (0: none). Unset: 25 min offered first; the launcher and the bar offer 25, 50 and 90 too."
+
+[[setting]]
+key = "modes.studio.minutes"
+type = "int"
+min = 0
+max = 1440
+step = 5
+unit = "min"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Work modes"
+label = "Studio: default timer"
+help = "The timer Studio starts with (0: none). Unset: none; the launcher and the bar offer 25, 50 and 90 too."
+
+[[setting]]
+key = "modes.evening.minutes"
+type = "int"
+min = 0
+max = 1440
+step = 5
+unit = "min"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Work modes"
+label = "Evening: default timer"
+help = "The timer Evening starts with (0: none). Unset: none; the launcher and the bar offer 25, 50 and 90 too."
+
+[[setting]]
+key = "modes.present.minutes"
+type = "int"
+min = 0
+max = 1440
+step = 5
+unit = "min"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Work modes"
+label = "Present: default timer"
+help = "The timer Present starts with (0: none). Unset: none; the launcher and the bar offer 25, 50 and 90 too."
+
+[[setting]]
+key = "modes.game.minutes"
+type = "int"
+min = 0
+max = 1440
+step = 5
+unit = "min"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Work modes"
+label = "Game: default timer"
+help = "The timer Game starts with (0: none). Unset: none; the launcher and the bar offer 25, 50 and 90 too."
+
+[[setting]]
+key = "modes.meeting.dnd"
+type = "enum"
+choices = ["off", "on", "meeting", "hold"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Meeting mode"
+label = "Meeting: do not disturb"
+help = "off, on, meeting (only calls and reminders pop up) or hold (everything held, a summary afterwards). Unset: as built in (do not disturb meeting, microphone on, balanced power, screen kept awake)."
+
+[[setting]]
+key = "modes.meeting.power_profile"
+type = "enum"
+choices = ["power-saver", "balanced", "performance"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Meeting mode"
+label = "Meeting: power profile"
+help = "The power profile while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.meeting.brightness"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Meeting mode"
+label = "Meeting: brightness"
+help = "Every screen at this percent. Unset brightness change instead, or nothing. Unset: as built in."
+
+[[setting]]
+key = "modes.meeting.brightness_delta"
+type = "int"
+min = -100
+max = 100
+step = 5
+unit = "points"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Meeting mode"
+label = "Meeting: brightness change"
+help = "Every screen this many points from its default (-15 is a little dimmer). Not together with brightness. Unset: as built in."
+
+[[setting]]
+key = "modes.meeting.night_light"
+type = "enum"
+choices = ["off", "on", 2000, 2400, 2700, 3000, 3400, 4000, 4500, 5000]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Meeting mode"
+label = "Meeting: night light"
+help = "off, on, or a colour temperature in Kelvin. Unset: as built in."
+
+[[setting]]
+key = "modes.meeting.volume"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Meeting mode"
+label = "Meeting: volume"
+help = "The output volume while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.meeting.volume_delta"
+type = "int"
+min = -100
+max = 100
+step = 5
+unit = "points"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Meeting mode"
+label = "Meeting: volume change"
+help = "This many points from the default volume. Not together with volume. Unset: as built in."
+
+[[setting]]
+key = "modes.meeting.mic"
+type = "enum"
+choices = ["unmute", "mute"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Meeting mode"
+label = "Meeting: microphone"
+help = "Unmute or mute the microphone. Unset: as built in."
+
+[[setting]]
+key = "modes.meeting.mic_level"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Meeting mode"
+label = "Meeting: mic level"
+help = "The microphone gain while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.meeting.bar"
+type = "enum"
+choices = ["full", "quiet", "strict"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Meeting mode"
+label = "Meeting: bar"
+help = "full: the whole bar. quiet: the modules in the bar's Hidden in a quiet mode list go. strict: only the clock. Unset: as built in."
+
+[[setting]]
+key = "modes.meeting.studio"
+type = "bool"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Meeting mode"
+label = "Meeting: with studio mode"
+help = "Turn studio mode on with this mode (no screen saver, compositor off, PipeWire tuning). Unset: as built in."
+
+[[setting]]
+key = "modes.meeting.idle_inhibit"
+type = "bool"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Meeting mode"
+label = "Meeting: screen awake"
+help = "No screen saver, lock or display off while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.focus.dnd"
+type = "enum"
+choices = ["off", "on", "meeting", "hold"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Focus mode"
+label = "Focus: do not disturb"
+help = "off, on, meeting (only calls and reminders pop up) or hold (everything held, a summary afterwards). Unset: as built in (do not disturb on, 15 points dimmer, the quiet bar)."
+
+[[setting]]
+key = "modes.focus.power_profile"
+type = "enum"
+choices = ["power-saver", "balanced", "performance"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Focus mode"
+label = "Focus: power profile"
+help = "The power profile while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.focus.brightness"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Focus mode"
+label = "Focus: brightness"
+help = "Every screen at this percent. Unset brightness change instead, or nothing. Unset: as built in."
+
+[[setting]]
+key = "modes.focus.brightness_delta"
+type = "int"
+min = -100
+max = 100
+step = 5
+unit = "points"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Focus mode"
+label = "Focus: brightness change"
+help = "Every screen this many points from its default (-15 is a little dimmer). Not together with brightness. Unset: as built in."
+
+[[setting]]
+key = "modes.focus.night_light"
+type = "enum"
+choices = ["off", "on", 2000, 2400, 2700, 3000, 3400, 4000, 4500, 5000]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Focus mode"
+label = "Focus: night light"
+help = "off, on, or a colour temperature in Kelvin. Unset: as built in."
+
+[[setting]]
+key = "modes.focus.volume"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Focus mode"
+label = "Focus: volume"
+help = "The output volume while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.focus.volume_delta"
+type = "int"
+min = -100
+max = 100
+step = 5
+unit = "points"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Focus mode"
+label = "Focus: volume change"
+help = "This many points from the default volume. Not together with volume. Unset: as built in."
+
+[[setting]]
+key = "modes.focus.mic"
+type = "enum"
+choices = ["unmute", "mute"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Focus mode"
+label = "Focus: microphone"
+help = "Unmute or mute the microphone. Unset: as built in."
+
+[[setting]]
+key = "modes.focus.mic_level"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Focus mode"
+label = "Focus: mic level"
+help = "The microphone gain while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.focus.bar"
+type = "enum"
+choices = ["full", "quiet", "strict"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Focus mode"
+label = "Focus: bar"
+help = "full: the whole bar. quiet: the modules in the bar's Hidden in a quiet mode list go. strict: only the clock. Unset: as built in."
+
+[[setting]]
+key = "modes.focus.studio"
+type = "bool"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Focus mode"
+label = "Focus: with studio mode"
+help = "Turn studio mode on with this mode (no screen saver, compositor off, PipeWire tuning). Unset: as built in."
+
+[[setting]]
+key = "modes.focus.idle_inhibit"
+type = "bool"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Focus mode"
+label = "Focus: screen awake"
+help = "No screen saver, lock or display off while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.strict.dnd"
+type = "enum"
+choices = ["off", "on", "meeting", "hold"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Strict focus mode"
+label = "Strict focus: do not disturb"
+help = "off, on, meeting (only calls and reminders pop up) or hold (everything held, a summary afterwards). Unset: as built in (everything held (do not disturb hold), only the clock in the bar)."
+
+[[setting]]
+key = "modes.strict.power_profile"
+type = "enum"
+choices = ["power-saver", "balanced", "performance"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Strict focus mode"
+label = "Strict focus: power profile"
+help = "The power profile while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.strict.brightness"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Strict focus mode"
+label = "Strict focus: brightness"
+help = "Every screen at this percent. Unset brightness change instead, or nothing. Unset: as built in."
+
+[[setting]]
+key = "modes.strict.brightness_delta"
+type = "int"
+min = -100
+max = 100
+step = 5
+unit = "points"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Strict focus mode"
+label = "Strict focus: brightness change"
+help = "Every screen this many points from its default (-15 is a little dimmer). Not together with brightness. Unset: as built in."
+
+[[setting]]
+key = "modes.strict.night_light"
+type = "enum"
+choices = ["off", "on", 2000, 2400, 2700, 3000, 3400, 4000, 4500, 5000]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Strict focus mode"
+label = "Strict focus: night light"
+help = "off, on, or a colour temperature in Kelvin. Unset: as built in."
+
+[[setting]]
+key = "modes.strict.volume"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Strict focus mode"
+label = "Strict focus: volume"
+help = "The output volume while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.strict.volume_delta"
+type = "int"
+min = -100
+max = 100
+step = 5
+unit = "points"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Strict focus mode"
+label = "Strict focus: volume change"
+help = "This many points from the default volume. Not together with volume. Unset: as built in."
+
+[[setting]]
+key = "modes.strict.mic"
+type = "enum"
+choices = ["unmute", "mute"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Strict focus mode"
+label = "Strict focus: microphone"
+help = "Unmute or mute the microphone. Unset: as built in."
+
+[[setting]]
+key = "modes.strict.mic_level"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Strict focus mode"
+label = "Strict focus: mic level"
+help = "The microphone gain while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.strict.bar"
+type = "enum"
+choices = ["full", "quiet", "strict"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Strict focus mode"
+label = "Strict focus: bar"
+help = "full: the whole bar. quiet: the modules in the bar's Hidden in a quiet mode list go. strict: only the clock. Unset: as built in."
+
+[[setting]]
+key = "modes.strict.studio"
+type = "bool"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Strict focus mode"
+label = "Strict focus: with studio mode"
+help = "Turn studio mode on with this mode (no screen saver, compositor off, PipeWire tuning). Unset: as built in."
+
+[[setting]]
+key = "modes.strict.idle_inhibit"
+type = "bool"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Strict focus mode"
+label = "Strict focus: screen awake"
+help = "No screen saver, lock or display off while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.studio.dnd"
+type = "enum"
+choices = ["off", "on", "meeting", "hold"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Studio mode"
+label = "Studio: do not disturb"
+help = "off, on, meeting (only calls and reminders pop up) or hold (everything held, a summary afterwards). Unset: as built in (studio mode, do not disturb on, performance power)."
+
+[[setting]]
+key = "modes.studio.power_profile"
+type = "enum"
+choices = ["power-saver", "balanced", "performance"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Studio mode"
+label = "Studio: power profile"
+help = "The power profile while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.studio.brightness"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Studio mode"
+label = "Studio: brightness"
+help = "Every screen at this percent. Unset brightness change instead, or nothing. Unset: as built in."
+
+[[setting]]
+key = "modes.studio.brightness_delta"
+type = "int"
+min = -100
+max = 100
+step = 5
+unit = "points"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Studio mode"
+label = "Studio: brightness change"
+help = "Every screen this many points from its default (-15 is a little dimmer). Not together with brightness. Unset: as built in."
+
+[[setting]]
+key = "modes.studio.night_light"
+type = "enum"
+choices = ["off", "on", 2000, 2400, 2700, 3000, 3400, 4000, 4500, 5000]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Studio mode"
+label = "Studio: night light"
+help = "off, on, or a colour temperature in Kelvin. Unset: as built in."
+
+[[setting]]
+key = "modes.studio.volume"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Studio mode"
+label = "Studio: volume"
+help = "The output volume while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.studio.volume_delta"
+type = "int"
+min = -100
+max = 100
+step = 5
+unit = "points"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Studio mode"
+label = "Studio: volume change"
+help = "This many points from the default volume. Not together with volume. Unset: as built in."
+
+[[setting]]
+key = "modes.studio.mic"
+type = "enum"
+choices = ["unmute", "mute"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Studio mode"
+label = "Studio: microphone"
+help = "Unmute or mute the microphone. Unset: as built in."
+
+[[setting]]
+key = "modes.studio.mic_level"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Studio mode"
+label = "Studio: mic level"
+help = "The microphone gain while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.studio.bar"
+type = "enum"
+choices = ["full", "quiet", "strict"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Studio mode"
+label = "Studio: bar"
+help = "full: the whole bar. quiet: the modules in the bar's Hidden in a quiet mode list go. strict: only the clock. Unset: as built in."
+
+[[setting]]
+key = "modes.studio.studio"
+type = "bool"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Studio mode"
+label = "Studio: with studio mode"
+help = "Turn studio mode on with this mode (no screen saver, compositor off, PipeWire tuning). Unset: as built in."
+
+[[setting]]
+key = "modes.studio.idle_inhibit"
+type = "bool"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Studio mode"
+label = "Studio: screen awake"
+help = "No screen saver, lock or display off while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.evening.dnd"
+type = "enum"
+choices = ["off", "on", "meeting", "hold"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Evening mode"
+label = "Evening: do not disturb"
+help = "off, on, meeting (only calls and reminders pop up) or hold (everything held, a summary afterwards). Unset: as built in (night light 2700 K, brightness 40 %, 10 points quieter)."
+
+[[setting]]
+key = "modes.evening.power_profile"
+type = "enum"
+choices = ["power-saver", "balanced", "performance"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Evening mode"
+label = "Evening: power profile"
+help = "The power profile while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.evening.brightness"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Evening mode"
+label = "Evening: brightness"
+help = "Every screen at this percent. Unset brightness change instead, or nothing. Unset: as built in."
+
+[[setting]]
+key = "modes.evening.brightness_delta"
+type = "int"
+min = -100
+max = 100
+step = 5
+unit = "points"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Evening mode"
+label = "Evening: brightness change"
+help = "Every screen this many points from its default (-15 is a little dimmer). Not together with brightness. Unset: as built in."
+
+[[setting]]
+key = "modes.evening.night_light"
+type = "enum"
+choices = ["off", "on", 2000, 2400, 2700, 3000, 3400, 4000, 4500, 5000]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Evening mode"
+label = "Evening: night light"
+help = "off, on, or a colour temperature in Kelvin. Unset: as built in."
+
+[[setting]]
+key = "modes.evening.volume"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Evening mode"
+label = "Evening: volume"
+help = "The output volume while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.evening.volume_delta"
+type = "int"
+min = -100
+max = 100
+step = 5
+unit = "points"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Evening mode"
+label = "Evening: volume change"
+help = "This many points from the default volume. Not together with volume. Unset: as built in."
+
+[[setting]]
+key = "modes.evening.mic"
+type = "enum"
+choices = ["unmute", "mute"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Evening mode"
+label = "Evening: microphone"
+help = "Unmute or mute the microphone. Unset: as built in."
+
+[[setting]]
+key = "modes.evening.mic_level"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Evening mode"
+label = "Evening: mic level"
+help = "The microphone gain while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.evening.bar"
+type = "enum"
+choices = ["full", "quiet", "strict"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Evening mode"
+label = "Evening: bar"
+help = "full: the whole bar. quiet: the modules in the bar's Hidden in a quiet mode list go. strict: only the clock. Unset: as built in."
+
+[[setting]]
+key = "modes.evening.studio"
+type = "bool"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Evening mode"
+label = "Evening: with studio mode"
+help = "Turn studio mode on with this mode (no screen saver, compositor off, PipeWire tuning). Unset: as built in."
+
+[[setting]]
+key = "modes.evening.idle_inhibit"
+type = "bool"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Evening mode"
+label = "Evening: screen awake"
+help = "No screen saver, lock or display off while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.present.dnd"
+type = "enum"
+choices = ["off", "on", "meeting", "hold"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Present mode"
+label = "Present: do not disturb"
+help = "off, on, meeting (only calls and reminders pop up) or hold (everything held, a summary afterwards). Unset: as built in (do not disturb on, private bar modules hidden, screen kept awake)."
+
+[[setting]]
+key = "modes.present.power_profile"
+type = "enum"
+choices = ["power-saver", "balanced", "performance"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Present mode"
+label = "Present: power profile"
+help = "The power profile while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.present.brightness"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Present mode"
+label = "Present: brightness"
+help = "Every screen at this percent. Unset brightness change instead, or nothing. Unset: as built in."
+
+[[setting]]
+key = "modes.present.brightness_delta"
+type = "int"
+min = -100
+max = 100
+step = 5
+unit = "points"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Present mode"
+label = "Present: brightness change"
+help = "Every screen this many points from its default (-15 is a little dimmer). Not together with brightness. Unset: as built in."
+
+[[setting]]
+key = "modes.present.night_light"
+type = "enum"
+choices = ["off", "on", 2000, 2400, 2700, 3000, 3400, 4000, 4500, 5000]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Present mode"
+label = "Present: night light"
+help = "off, on, or a colour temperature in Kelvin. Unset: as built in."
+
+[[setting]]
+key = "modes.present.volume"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Present mode"
+label = "Present: volume"
+help = "The output volume while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.present.volume_delta"
+type = "int"
+min = -100
+max = 100
+step = 5
+unit = "points"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Present mode"
+label = "Present: volume change"
+help = "This many points from the default volume. Not together with volume. Unset: as built in."
+
+[[setting]]
+key = "modes.present.mic"
+type = "enum"
+choices = ["unmute", "mute"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Present mode"
+label = "Present: microphone"
+help = "Unmute or mute the microphone. Unset: as built in."
+
+[[setting]]
+key = "modes.present.mic_level"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Present mode"
+label = "Present: mic level"
+help = "The microphone gain while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.present.bar"
+type = "enum"
+choices = ["full", "quiet", "strict"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Present mode"
+label = "Present: bar"
+help = "full: the whole bar. quiet: the modules in the bar's Hidden in a quiet mode list go. strict: only the clock. Unset: as built in."
+
+[[setting]]
+key = "modes.present.studio"
+type = "bool"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Present mode"
+label = "Present: with studio mode"
+help = "Turn studio mode on with this mode (no screen saver, compositor off, PipeWire tuning). Unset: as built in."
+
+[[setting]]
+key = "modes.present.idle_inhibit"
+type = "bool"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Present mode"
+label = "Present: screen awake"
+help = "No screen saver, lock or display off while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.game.dnd"
+type = "enum"
+choices = ["off", "on", "meeting", "hold"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Game mode"
+label = "Game: do not disturb"
+help = "off, on, meeting (only calls and reminders pop up) or hold (everything held, a summary afterwards). Unset: as built in (performance power, do not disturb on, screen kept awake)."
+
+[[setting]]
+key = "modes.game.power_profile"
+type = "enum"
+choices = ["power-saver", "balanced", "performance"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Game mode"
+label = "Game: power profile"
+help = "The power profile while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.game.brightness"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Game mode"
+label = "Game: brightness"
+help = "Every screen at this percent. Unset brightness change instead, or nothing. Unset: as built in."
+
+[[setting]]
+key = "modes.game.brightness_delta"
+type = "int"
+min = -100
+max = 100
+step = 5
+unit = "points"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Game mode"
+label = "Game: brightness change"
+help = "Every screen this many points from its default (-15 is a little dimmer). Not together with brightness. Unset: as built in."
+
+[[setting]]
+key = "modes.game.night_light"
+type = "enum"
+choices = ["off", "on", 2000, 2400, 2700, 3000, 3400, 4000, 4500, 5000]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Game mode"
+label = "Game: night light"
+help = "off, on, or a colour temperature in Kelvin. Unset: as built in."
+
+[[setting]]
+key = "modes.game.volume"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Game mode"
+label = "Game: volume"
+help = "The output volume while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.game.volume_delta"
+type = "int"
+min = -100
+max = 100
+step = 5
+unit = "points"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Game mode"
+label = "Game: volume change"
+help = "This many points from the default volume. Not together with volume. Unset: as built in."
+
+[[setting]]
+key = "modes.game.mic"
+type = "enum"
+choices = ["unmute", "mute"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Game mode"
+label = "Game: microphone"
+help = "Unmute or mute the microphone. Unset: as built in."
+
+[[setting]]
+key = "modes.game.mic_level"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Game mode"
+label = "Game: mic level"
+help = "The microphone gain while the mode is on. Unset: as built in."
+
+[[setting]]
+key = "modes.game.bar"
+type = "enum"
+choices = ["full", "quiet", "strict"]
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Game mode"
+label = "Game: bar"
+help = "full: the whole bar. quiet: the modules in the bar's Hidden in a quiet mode list go. strict: only the clock. Unset: as built in."
+
+[[setting]]
+key = "modes.game.studio"
+type = "bool"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Game mode"
+label = "Game: with studio mode"
+help = "Turn studio mode on with this mode (no screen saver, compositor off, PipeWire tuning). Unset: as built in."
+
+[[setting]]
+key = "modes.game.idle_inhibit"
+type = "bool"
+optional = true
+since = "0.47"
+section = "Window manager"
+group = "Game mode"
+label = "Game: screen awake"
+help = "No screen saver, lock or display off while the mode is on. Unset: as built in."
+
+# [[modes.custom]]: your own modes, listed after the built-in ones.
+[[table]]
+key = "modes.custom"
+label = "Your own modes"
+help = "Modes of your own: a name for niructl mode set NAME, a label, a Nirufont icon and what the mode changes. Every key but the name is optional."
+section = "Window manager"
+group = "Your own modes"
+item = "mode"
+id_field = "name"
+since = "0.47"
+
+[[table.field]]
+key = "name"
+type = "string"
+pattern = "workmode"
+required = true
+label = "Name"
+help = "1 to 24 of a-z, 0-9 and - (writing, deep-work). Not a built-in mode's name."
+
+[[table.field]]
+key = "label"
+type = "string"
+label = "Label"
+help = "What the menus show (1 to 40 characters). Unset: the name."
+
+[[table.field]]
+key = "icon"
+type = "string"
+pattern = "nirufont"
+label = "Icon"
+help = "A Nirufont icon name: mode-focus, eye-off, night-light, headphones ..."
+
+[[table.field]]
+key = "description"
+type = "string"
+label = "Description"
+help = "One line under the label in the launcher's Modes view."
+
+[[table.field]]
+key = "dnd"
+type = "enum"
+choices = ["off", "on", "meeting", "hold"]
+label = "Do not disturb"
+help = "off, on, meeting (only calls and reminders pop up) or hold (everything held, a summary afterwards)."
+
+[[table.field]]
+key = "power_profile"
+type = "enum"
+choices = ["power-saver", "balanced", "performance"]
+label = "Power profile"
+help = "The power profile while the mode is on."
+
+[[table.field]]
+key = "brightness"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+label = "Brightness"
+help = "Every screen at this percent. Unset brightness change instead, or nothing."
+
+[[table.field]]
+key = "brightness_delta"
+type = "int"
+min = -100
+max = 100
+step = 5
+unit = "points"
+label = "Brightness change"
+help = "Every screen this many points from its default (-15 is a little dimmer). Not together with brightness."
+
+[[table.field]]
+key = "night_light"
+type = "enum"
+choices = ["off", "on", 2000, 2400, 2700, 3000, 3400, 4000, 4500, 5000]
+label = "Night light"
+help = "off, on, or a colour temperature in Kelvin."
+
+[[table.field]]
+key = "volume"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+label = "Volume"
+help = "The output volume while the mode is on."
+
+[[table.field]]
+key = "volume_delta"
+type = "int"
+min = -100
+max = 100
+step = 5
+unit = "points"
+label = "Volume change"
+help = "This many points from the default volume. Not together with volume."
+
+[[table.field]]
+key = "mic"
+type = "enum"
+choices = ["unmute", "mute"]
+label = "Microphone"
+help = "Unmute or mute the microphone."
+
+[[table.field]]
+key = "mic_level"
+type = "int"
+min = 0
+max = 100
+step = 5
+unit = "%"
+label = "Microphone level"
+help = "The microphone gain while the mode is on."
+
+[[table.field]]
+key = "bar"
+type = "enum"
+choices = ["full", "quiet", "strict"]
+label = "Bar"
+help = "full: the whole bar. quiet: the modules in the bar's Hidden in a quiet mode list go. strict: only the clock."
+
+[[table.field]]
+key = "studio"
+type = "bool"
+label = "Studio mode with it"
+help = "Turn studio mode on with this mode (no screen saver, compositor off, PipeWire tuning)."
+
+[[table.field]]
+key = "idle_inhibit"
+type = "bool"
+label = "Keep the screen awake"
+help = "No screen saver, lock or display off while the mode is on."
+
+[[table.field]]
+key = "minutes"
+type = "int"
+min = 0
+max = 1440
+step = 5
+unit = "min"
+label = "Default timer"
+help = "The timer the mode starts with (0: none)."
+
 [[table]]
 key = "scratchpad.slot"
 label = "Numbered scratchpads"
