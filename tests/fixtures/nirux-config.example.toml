@@ -57,8 +57,9 @@
 #   [bar] transparent         true/false                   default true
 #   [bar] opacity             1-100 percent                default 94
 #   [idle] screensaver_timeout    minutes idle -> screensaver   default 15
-#   [idle] lock_after_screensaver minutes screensaver -> lock   default 15
-#   [idle] dpms_off_after_lock    minutes lock -> display off   default 15
+#   [idle] lock_after_screensaver minutes screensaver -> lock   default 5
+#   [idle] dpms_off_after_lock    minutes lock -> display off   default 5
+#   [idle] *_battery              the same three on battery     default 15, 2, 2
 #
 # They are documented in full in their own sections further down.
 
@@ -311,9 +312,25 @@ workspaces = 10
 #   lock_after_screensaver  minutes the screensaver stays up before locking.
 #                           0 locks at the same time as the screensaver.
 #   dpms_off_after_lock     minutes after locking before the display is
-#                           switched off. 0 keeps the display on.
+#                           switched off. 0 keeps the display on. Input at
+#                           the lock screen starts the wait again, and a lock
+#                           by hand (Super+L) gets the same delay.
+#   screensaver_timeout_battery, lock_after_screensaver_battery,
+#   dpms_off_after_lock_battery
+#                           the same three while a laptop runs on battery
+#                           (no mains or USB power online). A machine without
+#                           a battery always uses the values above. A battery
+#                           key that is not set is the shorter of its default
+#                           and the value above, so a shorter or zero value
+#                           there is never made longer on battery. Plugging
+#                           in or out takes effect at once, also while the
+#                           screensaver or the lock shows: a step whose new
+#                           time has passed comes at once; nothing already
+#                           shown is taken back.
 #
-# Defaults: 15, 15, 15.
+# Defaults: 15, 5, 5 on AC; 15, 2, 2 on battery.
+# Studio mode, presenting and the desktop modes that keep the screen awake
+# hold the whole ladder (screensaver, lock and display-off).
 # A value above 1440 (one day) is rejected. At runtime, an out-of-range
 # screensaver_timeout falls back to 15 so the screen is never left unlocked.
 #
@@ -335,8 +352,11 @@ workspaces = 10
 
 [idle]
 screensaver_timeout = 15
-lock_after_screensaver = 15
-dpms_off_after_lock = 15
+lock_after_screensaver = 5
+dpms_off_after_lock = 5
+screensaver_timeout_battery = 15
+lock_after_screensaver_battery = 2
+dpms_off_after_lock_battery = 2
 honor_app_inhibit = true
 proximity_device = ""
 proximity_lock_after = 30
@@ -409,9 +429,17 @@ disk_warn = 90
 # notifications, updates or other private status. They come back when
 # presenting ends. Set [] to keep them all.
 presenting_hide = ["media", "notifications", "agent", "share", "tailscale", "updates", "niruxupdate", "restart", "nirusec", "dictation", "tasks", "weather"]
+# Desktop modes decide how much bar you see (each mode's `bar` in
+# `niructl mode list --json`). A "quiet" mode (focus) hides these modules;
+# "tray", "title" and "tabs" may be listed too. A "strict" mode (Strict focus)
+# shows only the clock, whatever this says: click the clock ("End strict
+# focus") or press Super+Ctrl+Escape to end it. [] keeps every module in a
+# quiet mode. Needs NIRUWM 0.47 and NIRUBAR 0.44 (NIRUX 0.15.24): an older
+# NIRUWM refuses the shared file with it, so it starts commented.
+# quiet_hide = ["media", "weather", "sun", "updates", "niruxupdate", "restart", "nirusec", "notifications", "tasks", "agent", "share", "pulse", "uptime", "tray"]
 # Missing input/provider stays visible even with "muted" visibility.
 microphone_visibility = "always" # "always" or "muted"
-# The desktop mode icon: "always", or "active" to hide it while the mode is normal.
+# The desktop mode icon: "always", or "active" to hide it while the mode is default.
 # mode_visibility = "always"
 # The layout icon: "classic" (one icon and the layout's name) or "per-layout"
 # (each layout's own glyph; needs a Nerd Font 3, else the classic icon).
@@ -485,6 +513,50 @@ update_check_minutes = 30
 # Let the bar own a system tray. Applications that show a tray icon appear in
 # the bar without any other program. Set false if another tray is running.
 tray = true
+
+# Modules that show only while they are relevant and leave a moment after
+# (media 20 seconds after a pause); the other modules keep their places. Set
+# one to false to show it all the time, with an idle icon. Like quiet_hide
+# these tables need NIRUWM 0.47 (NIRUX 0.15.24); without them every module
+# here is contextual and the history is on.
+# [bar.contextual]
+# headset = true     # while a Bluetooth device reports its battery
+# drives = true      # while a USB stick or SD card is plugged in
+# recording = true   # while NIRUCLIP records (or needs attention)
+# dictation = true   # while NIRUDICTATE listens or transcribes
+# media = true       # while something plays
+#
+# The graphs in the pulse, uptime, network and battery panels (1 h, 6 h and
+# 24 h): one sample a minute, kept in ~/.local/state/nirubar/history.
+# [bar.history]
+# enabled = true
+# keep_hours = 24    # at most 24
+
+# ── Desktop modes ───────────────────────────────────────────────────────────
+# The bar's mode menu, the launcher's Modes view and `niructl mode set NAME
+# [--minutes N]` switch between: default (this computer's own settings;
+# `normal` and `clear` mean the same), meeting, focus, strict (Strict focus),
+# studio, evening, present, game and modes of your own. Every switch starts
+# from this computer's baseline, ~/.config/niruwm/mode-baseline.toml (taken
+# the first time a mode is chosen; `niructl mode baseline save` takes it
+# again), so modes never stack. Super+Ctrl+Escape always goes back to default.
+# Change a built-in mode key by key with [modes.NAME] and add your own with
+# [[modes.custom]]; the keys are listed in the manual (Sound, notifications
+# and studio mode: Desktop modes). Needs NIRUWM 0.47 (NIRUX 0.15.24).
+#
+# [modes.focus]
+# brightness_delta = -25
+# minutes = 50
+#
+# [[modes.custom]]
+# name = "reading"
+# label = "Reading"
+# icon = "night-light"
+# description = "Warm and quiet for reading"
+# brightness = 55
+# night_light = 3400
+# dnd = "on"
+# bar = "quiet"
 
 # ── Scratchpads ─────────────────────────────────────────────────────────────
 # A scratchpad is a floating window you show and hide with one key, above

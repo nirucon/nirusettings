@@ -57,8 +57,9 @@
 #   [bar] transparent         true/false                   default true
 #   [bar] opacity             1-100 percent                default 94
 #   [idle] screensaver_timeout    minutes idle -> screensaver   default 15
-#   [idle] lock_after_screensaver minutes screensaver -> lock   default 15
-#   [idle] dpms_off_after_lock    minutes lock -> display off   default 15
+#   [idle] lock_after_screensaver minutes screensaver -> lock   default 5
+#   [idle] dpms_off_after_lock    minutes lock -> display off   default 5
+#   [idle] *_battery              the same three on battery     default 15, 2, 2
 #   [idle] honor_app_inhibit      programs may pause the ladder default true
 #
 # They are documented in full in their own sections further down.
@@ -100,6 +101,9 @@ browser = ["brave"]
 launcher = ["nirulauncher", "--apps"]
 
 # ── Font ────────────────────────────────────────────────────────────────────
+# The bar's text font is Nirufont Mono with its icons (JetBrains Mono, then
+# DejaVu Sans Mono, without Nirufont). A font_path you set wins; Nirufont's
+# icons then still come from Nirufont Icons.
 font_size = 15.0
 # font_path = "/path/to/your/monospace.ttf"
 
@@ -355,7 +359,21 @@ workspaces = 10
 #                           0 locks at screensaver_timeout: the lock screen
 #                           comes up in place of the screensaver.
 #   dpms_off_after_lock     minutes after locking before the display is
-#                           switched off. 0 keeps the display on.
+#                           switched off. 0 keeps the display on. Input at
+#                           the lock screen starts the wait again, and a lock
+#                           by hand (Super+L) gets the same delay.
+#   screensaver_timeout_battery, lock_after_screensaver_battery,
+#   dpms_off_after_lock_battery
+#                           the same three while a laptop runs on battery
+#                           (no mains or USB power online). A machine without
+#                           a battery always uses the values above. A battery
+#                           key that is not set is the shorter of its default
+#                           and the value above, so a shorter or zero value
+#                           there is never made longer on battery. Plugging
+#                           in or out takes effect at once, also while the
+#                           screensaver or the lock shows: a step whose new
+#                           time has passed comes at once; nothing already
+#                           shown is taken back.
 #   lock_on_lid_close       true locks when the lid is closed while other
 #                           screens keep the laptop awake (docked; logind
 #                           ignores the lid then, so it does not sleep).
@@ -390,7 +408,9 @@ workspaces = 10
 #                           `niructl proximity devices|set|status|test|off`.
 #   proximity_lock_after    seconds out of reach before locking, 10 to 600.
 #
-# Defaults: 15, 15, 15; proximity off, 30 seconds.
+# Defaults: 15, 5, 5 on AC; 15, 2, 2 on battery; proximity off, 30 seconds.
+# Studio mode, presenting and the desktop modes that keep the screen awake
+# hold the whole ladder (screensaver, lock and display-off).
 # A value above 1440 (one day) is rejected. At runtime, an out-of-range
 # screensaver_timeout falls back to 15 so the screen is never left unlocked.
 #
@@ -402,8 +422,11 @@ workspaces = 10
 
 [idle]
 screensaver_timeout = 15
-lock_after_screensaver = 15
-dpms_off_after_lock = 15
+lock_after_screensaver = 5
+dpms_off_after_lock = 5
+screensaver_timeout_battery = 15
+lock_after_screensaver_battery = 2
+dpms_off_after_lock_battery = 2
 lock_on_lid_close = true
 honor_app_inhibit = true
 proximity_device = ""
@@ -473,9 +496,10 @@ layout_icon = "classic" # "classic" (one icon + the name) or "per-layout" (each 
 # Numbered (default):
 tags = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
 #
-# Icon labels: comment out the numbered line and uncomment this one. Use a
-# Nerd Font; the bar falls back to text per glyph. Super+1…0 still selects
-# workspace 1…10.
+# Icon labels: comment out the numbered line and uncomment this one. The bar
+# draws each of these Font Awesome glyphs as its Nirufont icon and keeps the
+# old glyph without Nirufont; a Nirufont icon code point (U+100000 and up)
+# works too. Super+1…0 still selects workspace 1…10.
 # tags = ["\uf015", "\uf121", "\uf086", "\uf0c0", "\uf001", "\uf03d", "\uf0f3", "\uf0ac", "\uf013", "\uf02d"]
 #
 # Text labels: comment out the numbered line and uncomment this one. Empty
@@ -487,7 +511,7 @@ cell_width = 30
 # Super+1..0 shortcuts are identical in every preset.
 #
 #   1  numbers   1 2 3 4 5 6 7 8 9 10          (default)
-#   2  icons     web code chat terminal mail folder ...   (needs a Nerd Font)
+#   2  icons     web code chat terminal mail folder ...   (Nirufont icons)
 #   3  text      web ai ai ai term chat mail folder pchat term
 #
 # Default: 1. Unset or an unknown number keeps `tags` below, which is the
@@ -519,7 +543,8 @@ date_format = "%Y-%m-%d"
 time_format = "%H:%M"
 # Separator between status modules.
 separator = "|"
-# Use Nerd Font glyphs for battery and network. Falls back per glyph.
+# Use icons: Nirufont icons, else the old Font Awesome / Nerd Font glyphs,
+# else plain words, chosen per glyph. false gives plain ASCII labels.
 icons = true
 # Clicking a module opens a small panel with more detail.
 popups = true
@@ -633,6 +658,59 @@ hide_on_focus_loss = false
 # the time, drawn translucent over a busy DAW, flickered. The list replaces
 # the built-in one; `daw_classes = []` turns all of this off, and a
 # [[rules]] opacity for the class wins.
+
+# ── Desktop modes ───────────────────────────────────────────────────────────
+# `niructl mode set NAME [--minutes N]`, the bar's mode menu and the launcher
+# switch between: default (this computer's own settings; `normal` and
+# `clear` mean the same), meeting, focus, strict (strict focus), studio,
+# evening, present and game. Every switch starts from this computer's
+# baseline, ~/.config/niruwm/mode-baseline.toml (taken from the current
+# settings the first time a mode is chosen; `niructl mode baseline save`
+# takes it again, `reset` forgets it), and applies the mode on top, so modes
+# never stack: meeting then evening is the same as default then evening.
+# Things this computer lacks (a backlight, DDC screens, power profiles ...)
+# are skipped. Super+Ctrl+Escape always goes back to default.
+#
+# The built-in definitions, which [modes.NAME] changes key by key:
+#   meeting  dnd = "meeting", mic = "unmute", power_profile = "balanced",
+#            idle_inhibit = true (and a microphone and camera check)
+#   focus    dnd = "on", brightness_delta = -15, bar = "quiet"
+#   strict   dnd = "hold", bar = "strict" (only the clock on the bar)
+#   studio   studio = true, dnd = "on", power_profile = "performance"
+#   evening  night_light = 2700, brightness = 40, volume_delta = -10
+#   present  idle_inhibit = true (and presenting: DND, private modules hidden)
+#   game     dnd = "on", power_profile = "performance", idle_inhibit = true
+#
+# Keys of a mode (all optional; a key left out keeps the baseline's value):
+#   dnd = "off" | "on" | "meeting" | "hold"
+#   power_profile = "power-saver" | "balanced" | "performance"
+#   brightness = 0..100            (every screen), or
+#   brightness_delta = -100..100   (points from the baseline)
+#   night_light = "off" | "on" | KELVIN (1000..10000)
+#   volume = 0..100, or volume_delta = -100..100
+#   mic = "unmute" | "mute", mic_level = 0..100
+#   bar = "full" | "quiet" | "strict"
+#   studio = true | false, idle_inhibit = true | false
+#   minutes = N                    (the default time limit; 0 for none)
+#   label = "...", icon = "NIRUFONT-ICON-NAME", description = "..."
+#
+# [modes.focus]
+# brightness_delta = -25
+# minutes = 50
+#
+# [modes.evening]
+# night_light = 3000
+#
+# A mode of your own (name: a-z, 0-9 and -), after the built-in ones:
+# [[modes.custom]]
+# name = "reading"
+# label = "Reading"
+# icon = "night-light"
+# description = "Warm and quiet for reading"
+# brightness = 55
+# night_light = 3400
+# dnd = "on"
+# bar = "quiet"
 
 # ── Window rules ────────────────────────────────────────────────────────────
 # `workspace` in a rule counts from 0 (workspace = 7 is workspace 8), unlike
@@ -801,6 +879,11 @@ action = "lock"
 [[keys]]
 keys = "super+shift+Escape"
 action = "suspend"
+
+# End strict focus, or any desktop mode: back to this computer's default.
+[[keys]]
+keys = "super+ctrl+Escape"
+action = "desktop_mode default"
 
 [[keys]]
 keys = "super+shift+q"

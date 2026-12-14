@@ -263,7 +263,7 @@ default = false
 section = "Screensaver"
 group = "Behaviour"
 label = "Show the host name"
-help = "The machine's name under the clock."
+help = "The machine's name under the clock. The haxxrain scene never shows it."
 
 [[setting]]
 key = "battery_saver"

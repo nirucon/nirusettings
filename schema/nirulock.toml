@@ -132,7 +132,7 @@ default = false
 section = "Lock screen"
 group = "Look"
 label = "Show the host name"
-help = "The machine's name under the clock. Off, so a locked screen in a shared place does not name it."
+help = "The machine's name under the clock. Off, so a locked screen in a shared place does not name it. The haxxrain look never shows it."
 
 [[setting]]
 key = "battery_saver"

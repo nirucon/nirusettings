@@ -35,11 +35,11 @@ type = "int"
 min = 0
 max = 1440
 unit = "min"
-default = 15
+default = 5
 section = "Screensaver"
 group = "Idle and lock timing"
 label = "Lock after"
-help = "Minutes the screensaver stays before the screen locks. 0 locks at once, in place of the screensaver."
+help = "Minutes the screensaver stays before the screen locks (on AC power). 0 locks at once, in place of the screensaver."
 
 [[setting]]
 key = "idle.dpms_off_after_lock"
@@ -48,11 +48,50 @@ type = "int"
 min = 0
 max = 1440
 unit = "min"
-default = 15
+default = 5
 section = "Screensaver"
 group = "Idle and lock timing"
 label = "Display off after"
-help = "Minutes after locking before the display switches off. 0 keeps it on."
+help = "Minutes after locking, or after the last key or mouse move at the lock screen, before the display switches off (on AC power; also after a lock by hand). 0 keeps it on."
+
+[[setting]]
+key = "idle.screensaver_timeout_battery"
+type = "int"
+min = 1
+max = 1440
+unit = "min"
+default = 15
+since = "0.48"
+section = "Screensaver"
+group = "Idle and lock timing on battery"
+label = "Screensaver after"
+help = "On battery: minutes without input before the screensaver. Unset, the shorter of 15 and the AC value. A computer without a battery always uses the AC values."
+
+[[setting]]
+key = "idle.lock_after_screensaver_battery"
+type = "int"
+min = 0
+max = 1440
+unit = "min"
+default = 2
+since = "0.48"
+section = "Screensaver"
+group = "Idle and lock timing on battery"
+label = "Lock after"
+help = "On battery: minutes the screensaver stays before the screen locks. Unset, the shorter of 2 and the AC value. Plugging in or out takes effect at once."
+
+[[setting]]
+key = "idle.dpms_off_after_lock_battery"
+type = "int"
+min = 0
+max = 1440
+unit = "min"
+default = 2
+since = "0.48"
+section = "Screensaver"
+group = "Idle and lock timing on battery"
+label = "Display off after"
+help = "On battery: minutes after locking (or the last input at the lock screen) before the display switches off. Unset, the shorter of 2 and the AC value. 0 keeps it on."
 
 [[setting]]
 key = "idle.honor_app_inhibit"

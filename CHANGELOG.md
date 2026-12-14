@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.11.0 (2026-12-14)
+
+### Added
+
+- **Idle and lock timing on battery** (NIRUWM 0.48): *Screensaver after*,
+  *Lock after* and *Display off after* for a laptop on battery
+  (`idle.screensaver_timeout_battery`, `idle.lock_after_screensaver_battery`,
+  `idle.dpms_off_after_lock_battery`, defaults 15, 2 and 2), refused while
+  an older NIRUWM is installed.
+
+### Changed
+
+- The AC defaults shown for *Lock after* and *Display off after* are 5
+  minutes (NIRUWM 0.48), and the help says that display-off also follows a
+  lock by hand and the last input at the lock screen.
+- The *Show hostname* help of the lock and the screensaver says that the
+  haxxrain look never shows the name.
+- Test fixtures refreshed from NIRUWM 0.48 and NIRUX 0.15.28.
+
 ## 0.10.1 (2026-12-13)
 
 ### Added
