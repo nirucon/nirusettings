@@ -579,6 +579,16 @@ tray = true
 # [[modes.custom]]; the keys are listed in the manual (Sound, notifications
 # and studio mode: Desktop modes). Needs NIRUWM 0.47 (NIRUX 0.15.24).
 #
+# Meeting mode comes on by itself while a call app (a browser with Teams,
+# Meet or Jitsi, Zoom, Discord, Slack ...) uses the microphone or a camera,
+# and the mode and Do Not Disturb from before come back after the call. It
+# never unmutes the microphone, a mode you choose during the call stays, and
+# DAWs, Wine and JACK clients never count. NIRUWM 0.51 (NIRUX 0.15.33):
+# [modes.auto_meeting]
+# enabled = true
+# start_seconds = 8
+# end_seconds = 45
+#
 # [modes.focus]
 # brightness_delta = -25
 # minutes = 50
