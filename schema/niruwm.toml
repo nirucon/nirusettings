@@ -1039,6 +1039,68 @@ group = "Work modes"
 label = "Game: default timer"
 help = "The timer Game starts with (0: none). Unset: none; the launcher and the bar offer 25, 50 and 90 too."
 
+# Automatic meeting mode (NIRUWM 0.51): meeting while a call app uses the
+# microphone or a camera, the mode before it back after the call.
+[[setting]]
+key = "modes.auto_meeting.enabled"
+type = "bool"
+default = true
+since = "0.51"
+section = "Window manager"
+group = "Meeting mode"
+label = "Meeting mode during calls"
+help = "Meeting mode comes on by itself while a call app (a browser with Teams, Meet or Jitsi, Zoom, Discord, Slack ...) uses the microphone or a camera, and the mode and Do Not Disturb from before come back after the call. It never unmutes the microphone, never replaces a mode you chose, and DAWs never count. Needs the bar."
+
+[[setting]]
+key = "modes.auto_meeting.start_seconds"
+type = "int"
+min = 0
+max = 600
+step = 1
+unit = "s"
+default = 8
+since = "0.51"
+section = "Window manager"
+group = "Meeting mode"
+label = "Calls: wait before meeting"
+help = "A call must last this long before meeting mode comes (testing the microphone in a browser does not count)."
+
+[[setting]]
+key = "modes.auto_meeting.end_seconds"
+type = "int"
+min = 1
+max = 3600
+step = 5
+unit = "s"
+default = 45
+since = "0.51"
+section = "Window manager"
+group = "Meeting mode"
+label = "Calls: wait after the call"
+help = "The call must have ended this long before the mode before it comes back (rejoining or a dropped connection keeps the meeting)."
+
+[[setting]]
+key = "modes.auto_meeting.apps"
+type = "list"
+split = "comma"
+default = ["helium", "chromium", "chrome", "firefox", "librewolf", "brave", "vivaldi", "msedge", "microsoft edge", "opera", "epiphany", "teams", "zoom", "discord", "vesktop", "webcord", "slack", "skype", "signal", "jitsi", "webex", "whatsapp", "telegram", "telegramdesktop", "element", "mumble", "teamspeak", "ts3client", "linphone", "zoiper"]
+since = "0.51"
+section = "Window manager"
+group = "Meeting mode"
+label = "Calls: call apps"
+help = "Apps that count as a call when they use the microphone or a camera, comma separated. Each entry is a whole word of the app's name or program, in any case. The list replaces the built-in one."
+
+[[setting]]
+key = "modes.auto_meeting.ignore"
+type = "list"
+split = "comma"
+default = ["reaper", "ardour", "bitwig", "bitwig studio", "audacity", "nirudamb", "nirudictate", "carla", "qtractor", "renoise", "lmms", "zrythm", "musescore", "hydrogen", "guitarix", "jack", "jackd", "pw jack", "wine", "wine64", "wine preloader", "wine64 preloader", "yabridge", "obs", "obs studio"]
+since = "0.51"
+section = "Window manager"
+group = "Meeting mode"
+label = "Calls: never a call"
+help = "Apps that never count, even when a call app entry matches too: DAWs, Wine and JACK clients (recording is not a meeting). Comma separated, whole words, any case."
+
 [[setting]]
 key = "modes.meeting.dnd"
 type = "enum"
