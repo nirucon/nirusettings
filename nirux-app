@@ -23,4 +23,5 @@ data schema-nirux-keyboard.toml nirusettings/schema/nirux-keyboard.toml
 data schema-nirux-snapshots.toml nirusettings/schema/nirux-snapshots.toml
 data schema-nirux-sounds.toml nirusettings/schema/nirux-sounds.toml
 data schema-nirux-sync.toml nirusettings/schema/nirux-sync.toml
+data schema-nirux-tips.toml nirusettings/schema/nirux-tips.toml
 data schema-switches.toml nirusettings/schema/switches.toml
