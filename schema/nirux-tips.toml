@@ -1,0 +1,35 @@
+# NIRUSETTINGS schema (format 1): NIRUX tips (niructl tip, manual chapter
+# 10). Written from niruwm src/tips.rs (NIRUWM 0.51).
+format = 1
+component = "nirux-tips"
+name = "NIRUX tips"
+file = "nirux/tips.toml"
+new_file = "# NIRUX tips (niructl tip, manual chapter 10). Written by NIRUSETTINGS.\n"
+binary = "niructl"
+apply = "next"
+
+[modes.next]
+says = "used at the next login or unlock"
+
+[[setting]]
+key = "tips.enabled"
+type = "bool"
+default = true
+section = "System"
+group = "Tips"
+label = "NIRUX tips"
+help = "A short tip at the first login or unlock of the day; never in Do Not Disturb, meetings or studio."
+
+[[setting]]
+key = "tips.frequency"
+type = "enum"
+choices = [
+  { value = "daily", help = "at most one tip a day" },
+  { value = "weekly", help = "at most one tip a week" },
+  { value = "updates", help = "only tips about what an update brought, at most one a day" },
+]
+default = "daily"
+section = "System"
+group = "Tips"
+label = "How often"
+help = "How often a tip may come. Tips about new features come first after an update; none repeats until all were shown."

@@ -87,6 +87,7 @@ pub const BUILTIN: &[(&str, &str)] = &[
         include_str!("../schema/nirux-fleet.toml"),
     ),
     ("nirux-sync.toml", include_str!("../schema/nirux-sync.toml")),
+    ("nirux-tips.toml", include_str!("../schema/nirux-tips.toml")),
     (
         "nirux-browser.toml",
         include_str!("../schema/nirux-browser.toml"),
