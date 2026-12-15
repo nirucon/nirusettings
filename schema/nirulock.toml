@@ -5,7 +5,7 @@
 # each value is checked here before it is written. Unknown keys are ignored
 # by older versions (the keys marked "since" are new in NIRULOCK 0.30).
 # Defaults are NIRULOCK 0.35.0's. A choice marked since (layout demo,
-# attract, satie, bbs, hacker, jussi, haxxrain) is refused while an older NIRULOCK is installed: it would
+# attract, satie, bbs, hacker, jussi, haxxrain, haxxrain-calm) is refused while an older NIRULOCK is installed: it would
 # reject the file.
 format = 1
 component = "nirulock"
@@ -34,6 +34,7 @@ choices = [
   { value = "board", help = "a split-flap departure board: clock, away since, now playing, next meeting, a quote; private by default (NIRULOCK 0.42 or newer)", since = "0.42" },
   { value = "noir", help = "a 1940s film noir room in black and white: rain, blinds, a quote on the wall; silent by default (NIRULOCK 0.42 or newer)", since = "0.42" },
   { value = "haxxrain", help = "NIRUX haxxrain: binary rain in the theme accent behind the chrome NIRUX logo, plain text gliding by now and then; silent (NIRULOCK 0.44 or newer)", since = "0.44" },
+  { value = "haxxrain-calm", help = "NIRUX haxxrain calm: the binary rain and the chrome NIRUX logo without the text gliding by, the clock and the prompt under the logo; silent (NIRULOCK 0.46 or newer)", since = "0.46" },
   { value = "cava", help = "a large clock above the spectrum or a quote" },
   { value = "minimal", help = "clock and prompt" },
   { value = "terminal", help = "a terminal login" },
@@ -44,7 +45,7 @@ default = "ascii-cava"
 section = "Lock screen"
 group = "Look"
 label = "Layout"
-help = "ascii-cava (NIRUX ascii, the default), ascii, demo (a C64 demo, NIRULOCK 0.30), attract (NIRUX RAID, 0.31), satie (Erik Satie loading from tape, 0.32), bbs (NIRUX BBS, 0.33), hacker (the NIRUX intrusion console, 0.34), jussi (a 1950s radio broadcast with Jussi Björling, 0.35), hifi (a 1970s hi-fi rack, 0.42), board (a split-flap departure board, 0.42), noir (a film noir room, 0.42), haxxrain (NIRUX haxxrain, binary rain behind the chrome logo, 0.44), cava, minimal, terminal, runic or corner."
+help = "ascii-cava (NIRUX ascii, the default), ascii, demo (a C64 demo, NIRULOCK 0.30), attract (NIRUX RAID, 0.31), satie (Erik Satie loading from tape, 0.32), bbs (NIRUX BBS, 0.33), hacker (the NIRUX intrusion console, 0.34), jussi (a 1950s radio broadcast with Jussi Björling, 0.35), hifi (a 1970s hi-fi rack, 0.42), board (a split-flap departure board, 0.42), noir (a film noir room, 0.42), haxxrain (NIRUX haxxrain, binary rain behind the chrome logo, 0.44), haxxrain-calm (the same without the text gliding by, 0.46), cava, minimal, terminal, runic or corner."
 
 [[setting]]
 key = "visual"

@@ -25,6 +25,19 @@
 #               scroller, a dot sphere with Lissajous balls and runes, and
 #               Yggdrasil before a plasma; C64 colours picked by the theme
 #   "c64-sid"   as c64, with the music like dark-sid, effects on the beat
+#   "hifi"      a 1970s hi-fi rack: VU needles follow the left and right
+#               channel from NIRUAUVI, the cassette's reels turn while music
+#               plays; still in silence; silent itself
+#   "board"     a split-flap departure board: date, clock, now playing, the
+#               next meeting and a quote; titles only with NIRULOCK's
+#               [board] show_details = true (lock.toml); silent
+#   "noir"      a 1940s film noir room in black and white: rain on the
+#               window, the blinds' stripes, a quote typed on the wall; silent
+#   "haxxrain"  NIRUX haxxrain: binary rain (real ASCII bits) behind the
+#               chrome NIRUX logo, a band of plain text gliding by now and
+#               then; the logo moves every 150 seconds; silent
+#   "haxxrain-calm"  haxxrain without the bands of text: the rain, the logo
+#               and the clock under it, moving every 150 seconds; silent
 #   "shuffle"   one of the scenes in `shuffle`, a new pick every time
 scene = "clock"
 shuffle = ["clock", "photos", "dark"]
@@ -76,6 +89,12 @@ show_media = true
 # Optional: use a specific runic font. Missing rune fonts simply omit the
 # ornament; the saver never draws missing-glyph boxes.
 # rune_font_path = "/usr/share/fonts/truetype/noto/NotoSansRunic-Regular.ttf"
+
+# The runic layout carves a Hávamál stanza (the havamal-* collections and
+# ~/.config/niru/quotes.txt) in Nirufont Elderfuthark Carved over its Latin
+# text, a new one every five minutes. Without that font the stanza shows as
+# plain text. false: the old layout with only the ornamental rune row.
+quote_runes = true
 
 idle_minutes = 10
 lock_after_minutes = 5

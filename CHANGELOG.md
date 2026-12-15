@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.13.0 (2026-12-15)
+
+### Added
+
+- **NIRUX haxxrain calm** as a choice: the lock screen layout
+  `haxxrain-calm` (NIRULOCK 0.46) and the screensaver scene
+  `haxxrain-calm` (NIRUSCREENSAVER 0.29, also in the shuffle list): the
+  haxxrain rain and chrome logo without the text gliding by, with the
+  clock. Refused while an older program is installed.
+
 ## 0.12.0 (2026-12-15)
 
 ### Added

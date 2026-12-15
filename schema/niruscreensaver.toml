@@ -33,6 +33,7 @@ choices = [
   { value = "board", help = "a split-flap departure board: date, clock, now playing, the next meeting, a quote; titles only with the lock's board setting; silent (NIRUSCREENSAVER 0.25 or newer)", since = "0.25" },
   { value = "noir", help = "a 1940s film noir room in black and white: rain, blinds, a quote typed on the wall; silent (NIRUSCREENSAVER 0.25 or newer)", since = "0.25" },
   { value = "haxxrain", help = "NIRUX haxxrain: binary rain in the theme accent behind the chrome NIRUX logo, which moves now and then; silent (NIRUSCREENSAVER 0.27 or newer)", since = "0.27" },
+  { value = "haxxrain-calm", help = "NIRUX haxxrain calm: the binary rain and the chrome NIRUX logo with the clock under it, no text gliding by; silent (NIRUSCREENSAVER 0.29 or newer)", since = "0.29" },
   { value = "shuffle", help = "one of the shuffle scenes, a new pick every time" },
 ]
 default = "clock"
@@ -56,6 +57,7 @@ choices = [
   { value = "board", since = "0.25" },
   { value = "noir", since = "0.25" },
   { value = "haxxrain", since = "0.27" },
+  { value = "haxxrain-calm", since = "0.29" },
 ]
 default = ["clock", "photos", "dark"]
 section = "Screensaver"
