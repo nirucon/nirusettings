@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.14.0 (2026-12-15)
+
+### Added
+
+- Bar > Power hogs: enable, CPU and wake-up thresholds, sustain, interval
+  and ignore list for NIRUBAR 0.46's `powerhog` module; `powerhog` is in the
+  module lists and in the default list.
+- Window manager > Meeting mode: "Meeting mode during calls" (on or off),
+  the start and end waits, call apps, and apps that never count (NIRUWM
+  0.51).
+- System > Tips: NIRUX tips on or off, and how often (daily, weekly, after
+  updates).
+- The fixtures follow the merged NIRUWM and NIRUX example configs.
+
 ## 0.13.0 (2026-12-15)
 
 ### Added
