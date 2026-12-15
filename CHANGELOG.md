@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.12.0 (2026-12-15)
+
+### Added
+
+- **Workspaces in the bar** (NIRUBAR 0.45, `[bar.workspaces]`, group
+  *Workspaces* on the Bar page): *Workspaces shown* (`show`: all,
+  occupied, active or none), *Workspace labels* (`style`: numbers, retro,
+  icons, words or roman) and *Animate the retro digits* (`animate`).
+- **An icon per workspace** (`icons`): an editor with workspace 1 to 10
+  that shows the glyph the bar draws for each entry. Left and Right go
+  through the roles (web, ai, terminal, teams, outlook, mail, chat,
+  filemanager, code, music) and a curated set of Nirufont icons, Return
+  opens them as a list with a preview of each glyph, `e` types any
+  Nirufont icon name or one glyph, Delete shows the number, `r` puts the
+  default back. Names the bar cannot draw are refused (the role names map
+  to the same icons as in NIRUBAR). No brand logos.
+- **A word per workspace** (`words`): the same editor with one short word
+  per workspace; an empty one shows the number.
+- *Reopen closed windows* (`reopen.enabled`, NIRUWM 0.49) on the Window
+  manager page, and the `reopen_closed` action (Super+Shift+T) in the key
+  bindings.
+- The schema key `editor` for a list setting (`workspaces-icons`,
+  `workspaces-words`) and the pattern `wsicon`.
+
+### Fixed
+
+- The default bar modules (what reset and `nirux update` restore) include
+  `dnd` after `mode`, as in NIRUX's and NIRUWM's example configuration. A
+  test now checks the default against NIRUX's list.
+
+### Changed
+
+- Test fixtures refreshed from NIRUWM 0.49.2 and NIRUX 0.15.30.
+
 ## 0.11.0 (2026-12-14)
 
 ### Added

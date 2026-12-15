@@ -292,7 +292,15 @@ pub struct Setting {
     /// `["niruscreensaver", "--preview", "{value}"]`.
     #[serde(default)]
     pub preview: Vec<String>,
+    /// A dedicated editor for a list: `workspaces-icons` (one bar icon per
+    /// workspace, picked from the Nirufont icons with a preview) or
+    /// `workspaces-words` (one short word per workspace).
+    #[serde(default)]
+    pub editor: Option<String>,
 }
+
+/// The list editors a setting may name (`editor`).
+pub const SETTING_EDITORS: &[&str] = &["workspaces-icons", "workspaces-words"];
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -487,6 +495,7 @@ impl<'de> Deserialize<'de> for Field {
                 read_only: r.read_only,
                 no_reset: false,
                 preview: Vec::new(),
+                editor: None,
             },
             required: r.required,
             offset: r.offset,
@@ -630,6 +639,14 @@ fn check_schema(s: &Schema) -> Result<(), String> {
             // The default must pass its own checks (dynamic choices aside).
             if st.choices_from.is_none() {
                 crate::validate::value(st, d, &[]).map_err(|e| at(&format!("default: {e}")))?;
+            }
+        }
+        if let Some(ed) = &st.editor {
+            if !SETTING_EDITORS.contains(&ed.as_str()) || st.kind != Kind::List {
+                return Err(at(&format!(
+                    "unknown editor {ed:?} for a {}",
+                    st.kind.name()
+                )));
             }
         }
         if !st.choices.is_empty() && !matches!(st.kind, Kind::Enum | Kind::List) {

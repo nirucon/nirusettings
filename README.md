@@ -49,7 +49,7 @@ NIRUSID). It takes about 6 MB of memory, shows its first frame in 15 to
 
 ## Features
 
-- **475 settings, five lists and seven switches in eight sections**, all
+- **500 settings, five lists and seven switches in eight sections**, all
   from the components' own parsers:
   - **Appearance**: the NIRUX theme (a picker with colour swatches, your own
     themes included), font size and file, the wallpaper (on, mode, folder,
@@ -82,8 +82,10 @@ NIRUSID). It takes about 6 MB of memory, shows its first frame in 15 to
     order (a list editor: Space switches one, Shift+Up/Down moves it), what
     hides while presenting and in a quiet mode such as Focus, which modules
     show only while they are relevant (headset, drives, recording,
-    dictation, media), the history behind the panel graphs, workspace
-    labels, window title, clock formats,
+    dictation, media), the history behind the panel graphs, the
+    **workspaces module** (which workspaces it shows, how they are
+    labelled, an icon or a word per workspace; see below), window title,
+    clock formats,
     icons, panels, tray, and NIRUBAR's own file: weather place, timer,
     calendar and how long each panel stays open.
   - **Lock screen** (NIRULOCK): layout (demo included), spectrum or quotes,
@@ -144,6 +146,32 @@ NIRUSID). It takes about 6 MB of memory, shows its first frame in 15 to
 - **Autostart and window rules**: a list each, an entry at a time in a
   form, from the same program picker. Rule workspaces are shown and typed
   from 1 like everywhere else and written from 0 as NIRUWM reads them.
+- **Workspaces in the bar** (NIRUBAR 0.45, `[bar.workspaces]` in
+  `~/.config/niruwm/config.toml`, created after the `[bar]` keys on the
+  first change; a file without it shows the defaults):
+  - *Workspaces shown* (`show`): `all` (the default), `occupied` (the ones
+    with windows and the active one), `active` or `none`. A workspace that
+    asks for attention always shows.
+  - *Workspace labels* (`style`): `numbers` (the default), `retro` (chrome
+    block digits), `icons`, `words` or `roman` (I to X), and *Animate the
+    retro digits* (`animate`, on: the active workspace lights up in 150 ms).
+  - *Icons per workspace* (`icons`) opens an editor with workspace 1 to 10,
+    each with the glyph the bar draws (in Nirufont Icons) and what the
+    entry is. Left and Right go through the roles (web, ai, terminal,
+    teams, outlook, mail, chat, filemanager, code, music) and a curated set
+    of Nirufont icons (globe, video call, calendar, inbox, chat group,
+    folder, music notes, gamepad, book, note, camera, server, git branch
+    and more); Return opens the same names as a list with a preview of
+    each glyph; `e` types any Nirufont icon name or one glyph; Delete
+    shows the number instead; `r` puts the default back. The defaults are
+    `web, ai, ai, ai, terminal, teams, outlook, mail, chat, filemanager`.
+    No brand logos: teams is a video call, outlook the calendar. A name the
+    bar cannot draw is refused.
+  - *Words per workspace* (`words`): the same editor with one short word
+    per workspace (Return types it, an empty one shows the number); the
+    defaults are `w, ai1, ai2, ai3, term, twrk, mwrk, mail, chat, fm`.
+  - On the command line both are words lists: `nirusettings --set
+    bar.workspaces.icons 'web ai "" gamepad'` (`""` is an empty entry).
 - **Key bindings**: every binding in effect, grouped and searchable, and
   editable: change the keys, the action (from a list) or the words, add one,
   remove one (a built-in binding is released with `unbind`), or put NIRUWM's
@@ -310,7 +338,10 @@ nirusettings --schemas         # the schema files in use, and their problems
 
 In a text field: Left, Right, Home, End, Backspace, Delete, Ctrl+U clears,
 Return keeps it (or says why not), Esc leaves it as it was. In the module
-list: Space switches a module, Shift+Up and Shift+Down move it.
+list: Space switches a module, Shift+Up and Shift+Down move it. In the
+workspace icons and words: Return picks an icon or types a word, Left and
+Right go through the icons, `e` types, Delete shows the number, `r` puts
+the default back, a digit jumps to its workspace, Esc closes.
 
 In a list (scratchpad slots, autostart, rules, key bindings): Return opens
 an entry, `a` adds one, Delete removes it, Shift+Up and Shift+Down move it

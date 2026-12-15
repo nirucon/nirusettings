@@ -76,6 +76,76 @@ label = "Opacity"
 help = "How opaque a see-through bar is, in percent (1 to 100)."
 
 [[setting]]
+key = "bar.workspaces.show"
+type = "enum"
+choices = [
+  { value = "all", help = "every workspace" },
+  { value = "occupied", help = "workspaces with windows, and the active one" },
+  { value = "active", help = "only the active workspace" },
+  { value = "none", help = "no workspaces (the module is hidden)" },
+]
+default = "all"
+since = "0.45"
+section = "Bar"
+group = "Workspaces"
+label = "Workspaces shown"
+help = "Which workspaces the bar shows. One asking for attention always shows. Super+Alt+W changes it for the session."
+
+[[setting]]
+key = "bar.workspaces.style"
+type = "enum"
+choices = [
+  { value = "numbers", help = "the workspace numbers (or names), as before" },
+  { value = "retro", help = "chrome block digits; the active one lights up" },
+  { value = "icons", help = "one icon per workspace (Icons per workspace)" },
+  { value = "words", help = "one short word per workspace (Words per workspace)" },
+  { value = "roman", help = "I to X" },
+]
+default = "numbers"
+since = "0.45"
+section = "Bar"
+group = "Workspaces"
+label = "Workspace labels"
+help = "How the workspace cells are labelled. Super+Alt+Shift+W changes it for the session."
+
+[[setting]]
+key = "bar.workspaces.animate"
+type = "bool"
+default = true
+since = "0.45"
+section = "Bar"
+group = "Workspaces"
+label = "Animate the retro digits"
+help = "With retro labels the active workspace lights up and grows in 150 ms. Off: it changes at once."
+
+[[setting]]
+key = "bar.workspaces.icons"
+type = "list"
+split = "words"
+pattern = "wsicon"
+max_items = 32
+editor = "workspaces-icons"
+default = ["web", "ai", "ai", "ai", "terminal", "teams", "outlook", "mail", "chat", "filemanager"]
+since = "0.45"
+section = "Bar"
+group = "Workspaces"
+label = "Icons per workspace"
+help = "For icon labels, workspace 1 first: a role (web, ai, terminal, teams, outlook, mail, chat, filemanager, code, music), a Nirufont icon name or one glyph. Empty shows the number."
+
+[[setting]]
+key = "bar.workspaces.words"
+type = "list"
+split = "words"
+max_items = 32
+editor = "workspaces-words"
+default = ["w", "ai1", "ai2", "ai3", "term", "twrk", "mwrk", "mail", "chat", "fm"]
+since = "0.45"
+section = "Bar"
+group = "Workspaces"
+label = "Words per workspace"
+help = "For word labels, workspace 1 first: one short word each. Empty shows the number."
+
+[[setting]]
 key = "bar.modules"
 type = "list"
 item = "enum"
@@ -124,7 +194,7 @@ choices = [
   { value = "share", help = "NIRUSHARE inbox" },
   { value = "clock", help = "Date and time" },
 ]
-default = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
+default = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "dnd", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
 also_set = { "bar.follow_default_modules" = false }
 section = "Bar"
 group = "Modules"

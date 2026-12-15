@@ -91,6 +91,7 @@ all run for every change to that file.
 | `no_reset` | No reset to the default (NIRUX writes a better value than the component's built-in default, such as its own terminal). |
 | `read_only` | Shown, never changed. |
 | `preview` | A command that shows a value without choosing it, an argument list in which `{value}` is the value: `["niruscreensaver", "--preview", "{value}"]`. `p` runs it for the setting, the highlighted choice in the picker or the highlighted item of a list, and a Preview row follows the setting. |
+| `editor` | Lists: a dedicated editor with one entry per workspace. `workspaces-icons` shows workspace 1 to 10 with the glyph each entry draws (a role such as `web` or `teams`, a Nirufont icon name or one glyph; Left/Right go through the offered names, Return picks one from a list with previews, `e` types one), `workspaces-words` one word each. An empty entry is the workspace number. |
 
 ## Lists of tables
 
@@ -154,7 +155,10 @@ the argument it needs), `mode` (the binding mode a key belongs to: empty or
 own name: lower-case letters, digits, `-` and `_`, at most 32, not
 `default`). Work modes (NIRUWM 0.47's `[[modes.custom]]`) use `workmode`
 (1 to 24 of a-z, 0-9 and `-`, not a built-in mode such as `focus` or
-`default`) and `nirufont` (a Nirufont icon name such as `mode-focus`).
+`default`) and `nirufont` (a Nirufont icon name such as `mode-focus`). The bar's
+workspace icons use `wsicon`: empty, a role name (`web`, `ai`, `terminal`,
+`teams`, `outlook`, `mail`, `chat`, `filemanager`, `code`, `music` and
+their other names), a Nirufont icon name or one non-ASCII glyph.
 
 The editor `modes` is a form over the same `[[keys]]` list, not a list of
 its own (the command line leaves it out): its fields `name`, `entry` and

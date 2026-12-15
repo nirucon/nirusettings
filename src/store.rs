@@ -812,6 +812,112 @@ mod tests {
         assert_eq!(out, "rules = [{ class = \"y\" }]\n");
     }
 
+    fn strs(v: &[&str]) -> Option<Value> {
+        Some(Value::Array(
+            v.iter().map(|s| Value::String(s.to_string())).collect(),
+        ))
+    }
+
+    /// `[bar.workspaces]` (NIRUBAR 0.45): a sub-table of `[bar]` in the
+    /// shared file, created after the `[bar]` keys when it is missing.
+    #[test]
+    fn bar_workspaces_is_created_after_the_bar_keys() {
+        let text = "gap = 8\n\n[bar]\n# Edge.\nposition = \"top\"\n\n[bar.contextual]\nmedia = true\n\n# Idle.\n[idle]\nlock_minutes = 5\n";
+        let out = edit_text(
+            text,
+            &[
+                ch("bar.workspaces.style", Some(Value::String("icons".into()))),
+                ch(
+                    "bar.workspaces.icons",
+                    strs(&["web", "", "\u{2605}", "gamepad"]),
+                ),
+            ],
+        )
+        .unwrap();
+        assert_eq!(
+            out,
+            "gap = 8\n\n[bar]\n# Edge.\nposition = \"top\"\n\n[bar.contextual]\nmedia = true\n\n[bar.workspaces]\nstyle = \"icons\"\nicons = [\"web\", \"\", \"\u{2605}\", \"gamepad\"]\n\n# Idle.\n[idle]\nlock_minutes = 5\n"
+        );
+        let v: toml::Value = out.parse().unwrap();
+        assert_eq!(
+            lookup(&v, "bar.workspaces.style").and_then(|v| v.as_str()),
+            Some("icons")
+        );
+        assert_eq!(
+            lookup(&v, "bar.position").and_then(|v| v.as_str()),
+            Some("top")
+        );
+        // A second key lands in the same table; a changed one keeps its place.
+        let out = edit_text(
+            &out,
+            &[
+                ch("bar.workspaces.animate", Some(Value::Boolean(false))),
+                ch("bar.workspaces.style", Some(Value::String("retro".into()))),
+            ],
+        )
+        .unwrap();
+        assert!(
+            out.contains("[bar.workspaces]\nstyle = \"retro\"\nicons = [\"web\", \"\", \"\u{2605}\", \"gamepad\"]\nanimate = false\n"),
+            "{out}"
+        );
+        assert_eq!(out.matches("[bar.workspaces]").count(), 1);
+        // A file with no [bar] at all.
+        let out = edit_text(
+            "gap = 8\n",
+            &[ch(
+                "bar.workspaces.show",
+                Some(Value::String("occupied".into())),
+            )],
+        )
+        .unwrap();
+        assert_eq!(out, "gap = 8\n\n[bar.workspaces]\nshow = \"occupied\"\n");
+        let v: toml::Value = out.parse().unwrap();
+        assert!(lookup(&v, "bar.workspaces.show").is_some());
+    }
+
+    /// The commented `# [bar.workspaces]` block of NIRUX's example stays a
+    /// comment; the real table is written and parses.
+    #[test]
+    fn bar_workspaces_next_to_its_commented_example() {
+        let text = "[bar]\nposition = \"top\"\n\n# Workspace labels (NIRUBAR 0.45).\n# [bar.workspaces]\n# show = \"all\"\n# style = \"numbers\"\n# words = [\"w\", \"ai1\"]\n\n[idle]\nlock_minutes = 5\n";
+        let out = edit_text(
+            text,
+            &[ch("bar.workspaces.words", strs(&["www", "", "ai2"]))],
+        )
+        .unwrap();
+        let v: toml::Value = out.parse().unwrap();
+        assert_eq!(
+            lookup(&v, "bar.workspaces.words"),
+            strs(&["www", "", "ai2"]).as_ref()
+        );
+        assert_eq!(lookup(&v, "bar.workspaces.show"), None);
+        assert_eq!(lookup(&v, "idle.lock_minutes"), Some(&Value::Integer(5)));
+        for line in [
+            "# [bar.workspaces]",
+            "# show = \"all\"",
+            "# Workspace labels",
+        ] {
+            assert!(out.contains(line), "{line} lost:\n{out}");
+        }
+        assert_eq!(out.matches("\n[bar.workspaces]").count(), 1, "{out}");
+        // Removing the last key (reset) leaves a valid file.
+        let out = edit_text(&out, &[ch("bar.workspaces.words", None)]).unwrap();
+        let v: toml::Value = out.parse().unwrap();
+        assert_eq!(lookup(&v, "bar.workspaces.words"), None);
+        assert_eq!(
+            lookup(&v, "bar.position").and_then(|v| v.as_str()),
+            Some("top")
+        );
+    }
+
+    /// An existing table keeps its comments and the keys nobody touched.
+    #[test]
+    fn bar_workspaces_edits_keep_comments() {
+        let text = "[bar]\nposition = \"top\"\n\n[bar.workspaces]\n# Mine.\nstyle = \"words\" # keep\nwords = [\"a\", \"b\"]\nfuture_key = 1\n";
+        let out = edit_text(text, &[ch("bar.workspaces.words", strs(&["a", "b", "c"]))]).unwrap();
+        assert_eq!(out, text.replace("[\"a\", \"b\"]", "[\"a\", \"b\", \"c\"]"));
+    }
+
     #[test]
     fn broken_files_are_refused() {
         assert!(edit_text("a = = 1", &[ch("a", Some(Value::Integer(1)))]).is_err());

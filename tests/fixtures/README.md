@@ -8,7 +8,8 @@ Refreshed 2026-12-10 with `tools/refresh-fixtures.sh` from the pinned set:
 niruwm 0.44.0, nirubar 0.41.3, nirulock 0.41.0, niruscreensaver 0.24.0,
 nirunotify 0.13.0, nirulauncher 0.29.2, nirux main (0.15.10).
 `niruwm-config.example.toml` and `nirux-config.example.toml` refreshed
-2026-12-14 from NIRUWM 0.48.0 and NIRUX 0.15.28 (the `[idle]` battery keys).
+2026-12-15 from the main branches of NIRUWM (0.49.2) and NIRUX (0.15.30):
+the bar's default modules with `dnd`.
 
 When the component repositories are checked out next to this one
 (`../niruwm`, `../nirubar`, ...), the tests read those files instead.

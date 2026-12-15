@@ -10,6 +10,7 @@ use crate::gui::text::{Size, Text};
 use crate::gui::theme::{blend, luminance, Palette};
 use nirusettings::schema::{self, Kind, SECTIONS};
 use nirusettings::store::{self, Source};
+use nirusettings::wsicons;
 use toml::Value;
 
 /// `c`, moved toward `toward` until it stands out from `bg`.
@@ -169,6 +170,8 @@ pub fn paint(app: &mut SettingsApp, f: &mut Frame) {
         picker(app, &mut p);
     } else if app.listed.is_some() {
         listed(app, &mut p);
+    } else if app.slots.is_some() {
+        slots(app, &mut p);
     } else {
         tooltip(app, &mut p);
     }
@@ -1330,6 +1333,33 @@ fn draw_value(
                 if selected { c.accent } else { c.dim },
             );
         }
+        (Kind::List, Some(v)) if st.editor.as_deref() == Some("workspaces-icons") => {
+            // The glyphs the bar draws, workspace 1 first (· for a number).
+            let mut x = vx;
+            for (i, item) in v.as_array().into_iter().flatten().enumerate() {
+                if x + GLYPH_W > vx + vmax - 14 {
+                    break;
+                }
+                let g = item.as_str().and_then(wsicons::icon_char);
+                match g.filter(|c| p.text.has(*c)) {
+                    Some(c) => {
+                        p.t(x, ty, &c.to_string(), vcol);
+                    }
+                    None => {
+                        pixfont::draw(p.cv, x + 2, mark_y, &slot_number(i), 1, c.dim);
+                    }
+                }
+                x += GLYPH_W;
+            }
+            pixfont::draw(
+                p.cv,
+                x + 4,
+                mark_y,
+                ">",
+                1,
+                if selected { c.accent } else { c.dim },
+            );
+        }
         (_, Some(v)) => {
             // Text, paths and other lists in a sunken field.
             let text = match (st.kind, v) {
@@ -1468,6 +1498,7 @@ fn picker(app: &mut SettingsApp, p: &mut P) {
     let hw = pixfont::width(hint, 1);
     pixfont::draw(p.cv, r.right() - hw - 12, r.bottom() - 16, hint, 1, c.muted);
     let themes = st.choices_from.as_deref() == Some("themes");
+    let glyphs = matches!(target, Target::Slot(..));
     let cur = app.target_value(target);
     let rh = app.l.row_h;
     for (k, (v, label, help)) in items.iter().enumerate().skip(top).take(vis) {
@@ -1493,6 +1524,11 @@ fn picker(app: &mut SettingsApp, p: &mut P) {
                 }
                 x += 44;
             }
+        }
+        if glyphs {
+            let g = v.as_str().and_then(wsicons::icon_char);
+            glyph_cell(app, p, x, ty, g, fg);
+            x += GLYPH_W;
         }
         let w = p.t(x, ty, label, fg);
         if !help.is_empty() {
@@ -1594,6 +1630,150 @@ fn listed(app: &mut SettingsApp, p: &mut P) {
                 &help,
                 rr.right() - hx - 8,
                 if k == sel { c.on_accent } else { c.muted },
+            );
+        }
+    }
+}
+
+/// The width of one glyph cell in the workspace icon rows.
+const GLYPH_W: i32 = 26;
+
+/// Workspace `i` (0-based) as the bar numbers it.
+fn slot_number(i: usize) -> String {
+    format!("{}", i + 1)
+}
+
+/// A glyph in a cell `GLYPH_W` wide; without one (or without the font)
+/// a dim dot, so the names stay aligned.
+fn glyph_cell(app: &SettingsApp, p: &mut P, x: i32, ty: i32, g: Option<char>, fg: u32) {
+    match g.filter(|c| p.text.has(*c)) {
+        Some(c) => {
+            let s = c.to_string();
+            let w = p.w(&s);
+            p.t(x + (GLYPH_W - 6 - w).max(0) / 2, ty, &s, fg);
+        }
+        None => {
+            let y = ty + app.body.height / 2;
+            p.cv.fill(Rect::new(x + (GLYPH_W - 6) / 2 - 1, y - 1, 3, 3), app.c.dim);
+        }
+    }
+}
+
+/// The workspace editor: one row per workspace with its entry (and, for
+/// icons, the glyph the bar draws and what the entry is).
+fn slots(app: &mut SettingsApp, p: &mut P) {
+    let c = app.c;
+    let Some(ed) = &app.slots else { return };
+    let e = ed.entry;
+    let st = app.store.entries[e].setting.clone();
+    let icons = app.slot_icons(e);
+    let values = app.slot_values(e);
+    let n = values.len();
+    let r = app.overlay_rect(n);
+    let vis = app.overlay_visible(n);
+    let mut top = ed.top.min(n.saturating_sub(vis));
+    if ed.sel < top {
+        top = ed.sel;
+    } else if ed.sel >= top + vis {
+        top = ed.sel + 1 - vis;
+    }
+    let sel = ed.sel;
+    if let Some(ed) = &mut app.slots {
+        ed.top = top;
+    }
+    overlay_frame(app, p, r, &st.label.to_uppercase());
+    // The long hint when it fits, else the short one.
+    let hints: [&str; 2] = if icons {
+        [
+            "RETURN PICKS  LEFT/RIGHT CYCLES  E TYPES  DEL NUMBER  R DEFAULT  ESC DONE",
+            "RETURN PICKS  E TYPES  DEL NUMBER  ESC DONE",
+        ]
+    } else {
+        [
+            "RETURN TYPES  DEL NUMBER  R DEFAULT  ESC DONE",
+            "RETURN TYPES  ESC DONE",
+        ]
+    };
+    let hint = hints
+        .into_iter()
+        .find(|h| pixfont::width(h, 1) <= r.w - 24)
+        .unwrap_or(hints[1]);
+    let hw = pixfont::width(hint, 1);
+    pixfont::draw(p.cv, r.right() - hw - 12, r.bottom() - 16, hint, 1, c.muted);
+    let rh = app.l.row_h;
+    let editing = app.editor.as_ref().and_then(|ed| match ed.target {
+        Target::Slot(x, i) if x == e => Some(i),
+        _ => None,
+    });
+    for (k, value) in values.iter().enumerate().skip(top).take(vis) {
+        let y = r.y + 30 + (k - top) as i32 * rh;
+        let rr = Rect::new(r.x + 6, y, r.w - 12, rh - 1);
+        if k == sel {
+            p.cv.fill(rr, c.accent);
+        }
+        let fg = if k == sel { c.on_accent } else { c.fg };
+        let muted = if k == sel { c.on_accent } else { c.muted };
+        let my = rr.y + (rr.h - 8) / 2;
+        let ty = rr.y + (rr.h - app.body.height) / 2;
+        pixfont::draw(
+            p.cv,
+            rr.x + 8,
+            my,
+            &format!("WS {:>2}", k + 1),
+            1,
+            if k == sel { c.on_accent } else { c.dim },
+        );
+        let mut x = rr.x + 60;
+        if icons {
+            glyph_cell(app, p, x, ty, wsicons::icon_char(value), fg);
+            x += GLYPH_W;
+        }
+        if editing == Some(k) {
+            let Some(ed) = app.editor.as_ref() else {
+                continue;
+            };
+            let bw = (rr.right() - x - 8).min(260);
+            let box_r = Rect::new(x - 4, rr.y + 2, bw, rr.h - 4);
+            p.cv.fill(box_r, c.field);
+            p.cv.frame(box_r, if ed.error.is_some() { c.err } else { c.accent }, 1);
+            let before: String = ed.text.chars().take(ed.cur).collect();
+            p.fit(x, ty, &ed.text, bw - 12, c.fg);
+            if app.blink {
+                let cx = x + p.w(&before);
+                p.cv.fill(Rect::new(cx, ty + 1, 2, app.body.height - 2), c.accent);
+            }
+            if let Some(err) = &ed.error {
+                let hx = box_r.right() + 10;
+                p.fit_s(
+                    hx,
+                    rr.y + (rr.h - app.small.height) / 2,
+                    err,
+                    rr.right() - hx - 6,
+                    c.err,
+                );
+            }
+            continue;
+        }
+        let w = if value.is_empty() {
+            p.t(x, ty, "number", muted)
+        } else {
+            p.t(x, ty, value, fg)
+        };
+        let help = if icons {
+            wsicons::describe(value)
+        } else if value.is_empty() {
+            format!("shows {}", slot_number(k))
+        } else {
+            String::new()
+        };
+        if !help.is_empty() {
+            let hx = (x + w + 14).max(rr.x + 220);
+            p.fit_s(
+                hx,
+                rr.y + (rr.h - app.small.height) / 2,
+                &help,
+                rr.right() - hx - 8,
+                muted,
             );
         }
     }

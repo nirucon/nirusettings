@@ -789,6 +789,11 @@ pub const ACTIONS: &[(&str, &str, &str)] = &[
         "",
         "Go to the window that asked for attention",
     ),
+    (
+        "reopen_closed",
+        "",
+        "Reopen the last closed window on its workspace",
+    ),
     ("swap_next", "", "Move the window down the stack"),
     ("swap_prev", "", "Move the window up the stack"),
     ("rotate_next", "", "Rotate the stack down"),

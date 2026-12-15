@@ -16,7 +16,8 @@
 # exit key, a key in it, switch NIRUWM's resize mode off and back, remove
 # one), the screensaver preview, NIRUBAR's own file
 # the Studio section with reaper-suite's realtime status (a stand-in), the
-# System section with its switches, and --show.
+# System section with its switches, the bar's workspace icons and words
+# editors, and --show.
 #
 #   tests/xvfb.sh PATH/TO/nirusettings [DISPLAY_NUMBER]
 #
@@ -186,6 +187,17 @@ grep -A2 '^\[bar.contextual\]' "$C/niruwm/config.toml" | grep -q '^media = false
 "$BIN" --set nirubar:bar.history.keep_hours 6 >/dev/null || fail "--set keep_hours"
 "$BIN" --set nirubar:bar.quiet_hide 'weather, media' >/dev/null || fail "--set quiet_hide"
 "$BIN" --set nirubar:bar.quiet_hide 'weather, nosuchmodule' 2>/dev/null && fail "an unknown module in quiet_hide accepted"
+# The workspaces module (NIRUBAR 0.45): [bar.workspaces], absent at first.
+[ "$("$BIN" --get nirubar:bar.workspaces.style)" = numbers ] || fail "bar.workspaces.style default"
+"$BIN" --set nirubar:bar.workspaces.style sideways 2>/dev/null && fail "style sideways accepted"
+"$BIN" --set nirubar:bar.workspaces.show occupied >/dev/null || fail "--set bar.workspaces.show"
+grep -A2 '^\[bar.workspaces\]' "$C/niruwm/config.toml" | grep -q '^show = "occupied"$' || fail "[bar.workspaces] show not written"
+"$BIN" --set nirubar:bar.workspaces.icons 'web "" gamepad' >/dev/null || fail "--set bar.workspaces.icons"
+grep -q '^icons = \["web", "", "gamepad"\]$' "$C/niruwm/config.toml" || fail "icons not written in place"
+"$BIN" --set nirubar:bar.workspaces.icons 'web no-such-icon' 2>/dev/null && fail "an unknown workspace icon accepted"
+# A reset key keeps its place with the default value.
+"$BIN" --reset nirubar:bar.workspaces.icons >/dev/null || fail "--reset bar.workspaces.icons"
+python3 -c 'import sys, tomllib; t = tomllib.load(open(sys.argv[1], "rb")); w = t["bar"]["workspaces"]; assert w["show"] == "occupied" and w["icons"][0] == "web" and len(w["icons"]) == 10 and "position" in t["bar"], w' "$C/niruwm/config.toml" || fail "[bar.workspaces] does not parse as bar.workspaces"
 echo "command line ok"
 
 # ── The window ────────────────────────────────────────────────────────
@@ -307,6 +319,46 @@ k Home shift+Down
 wait_for 'trace|saved|nirubar:bar.modules|dictation, tabs'
 k Escape Escape
 echo "module list ok"
+
+# The workspace icons: Right cycles workspace 1's icon, the picker sets
+# workspace 3 to its number, a typed name the bar cannot draw is refused,
+# a typed Nirufont name is taken. Then a word for workspace 1.
+k slash
+typ "icons per workspace"
+k Return
+wait_for 'trace|slots|nirubar:bar.workspaces.icons'
+k Right
+wait_for 'trace|saved|nirubar:bar.workspaces.icons|ai, ai, ai, ai, terminal'
+k Down Down Return
+wait_for 'trace|picker|nirubar:bar.workspaces.icons|3'
+k Home Return
+wait_for 'trace|saved|nirubar:bar.workspaces.icons|ai, ai, , ai, terminal'
+k e
+wait_for 'trace|editor|nirubar:bar.workspaces.icons|3'
+typ "no-such-icon"
+k Return
+wait_for 'trace|invalid|nirubar:bar.workspaces.icons'
+k ctrl+u
+typ "gamepad"
+k Return
+wait_for 'trace|saved|nirubar:bar.workspaces.icons|ai, ai, gamepad, ai, terminal'
+k Escape Escape
+grep -q '^icons = \["ai", "ai", "gamepad", "ai", "terminal", "teams", "outlook", "mail", "chat", "filemanager"\]$' "$C/niruwm/config.toml" || fail "workspace icons not written"
+k slash
+typ "words per workspace"
+k Return
+wait_for 'trace|slots|nirubar:bar.workspaces.words'
+k Return
+wait_for 'trace|editor|nirubar:bar.workspaces.words|1'
+k ctrl+u
+typ "web"
+k Return
+wait_for 'trace|saved|nirubar:bar.workspaces.words|web, ai1, ai2'
+k End Delete
+wait_for 'trace|saved|nirubar:bar.workspaces.words|web, ai1, ai2, ai3, term, twrk, mwrk, mail, chat, $'
+k Escape Escape
+python3 -c 'import sys, tomllib; w = tomllib.load(open(sys.argv[1], "rb"))["bar"]["workspaces"]; assert w["show"] == "occupied" and w["words"][0] == "web" and w["words"][9] == "" and w["icons"][2] == "gamepad", w' "$C/niruwm/config.toml" || fail "[bar.workspaces] after the editors"
+echo "workspace icons and words ok"
 
 # Scratchpad slots: a program from the picker gets the class NIRUWM needs.
 k 2

@@ -32,7 +32,9 @@ const BLINK: Duration = Duration::from_millis(530);
 
 pub mod keymap;
 mod pages;
+mod slots;
 pub use pages::{AppPicker, Form, KeyRow, KeySource, Page};
+pub use slots::SlotEd;
 
 /// 0 NIRUWM's, 1 yours, 2 changed, 3 a program's (for drawing).
 pub fn pages_source(s: &KeySource) -> u8 {
@@ -124,6 +126,8 @@ pub enum Target {
     Field(usize),
     /// The scratchpad form's window class.
     Class,
+    /// Workspace `i` (0-based) of the per-workspace list setting `e`.
+    Slot(usize, usize),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -264,6 +268,8 @@ pub struct SettingsApp {
     pub editor: Option<Editor>,
     pub picker: Option<Picker>,
     pub listed: Option<ListEd>,
+    /// The workspace editor (icons or words per workspace).
+    pub slots: Option<SlotEd>,
     pub confirm: Option<Confirm>,
     pub query: String,
     pub hover: Option<usize>,
@@ -363,6 +369,7 @@ impl SettingsApp {
             editor: None,
             picker: None,
             listed: None,
+            slots: None,
             confirm: None,
             query: String::new(),
             hover: None,
@@ -1664,6 +1671,7 @@ impl SettingsApp {
                 let v = next.map(|i| choices[i as usize].0.clone());
                 self.commit(e, v, true);
             }
+            Kind::List if st.editor.is_some() => self.activate(e),
             _ => self.open_editor(e),
         }
     }
@@ -1712,6 +1720,7 @@ impl SettingsApp {
                 });
                 trace(&format!("picker|{}", cli::id(&self.store, e)));
             }
+            Kind::List if st.editor.is_some() => self.open_slots(e),
             Kind::List if st.item_kind() == Kind::Enum && st.unique => {
                 let on = as_string_list(self.current(e).value.as_ref());
                 self.listed = Some(ListEd {
@@ -1767,6 +1776,12 @@ impl SettingsApp {
             0xff1b => {
                 self.editor = None;
                 self.status("Not changed.", Tone::Info);
+            }
+            0xff0d | 0xff8d if matches!(ed.target, Target::Slot(..)) => {
+                let (Target::Slot(e, i), text) = (ed.target, ed.text.clone()) else {
+                    return;
+                };
+                self.slot_text(e, i, &text);
             }
             0xff0d | 0xff8d if !matches!(ed.target, Target::Entry(_)) => {
                 let (target, text) = (ed.target, ed.text.clone());
@@ -1870,6 +1885,10 @@ impl SettingsApp {
     fn pick(&mut self) {
         let Some(p) = self.picker.take() else { return };
         let (v, _, _) = p.items[p.sel].clone();
+        if let Target::Slot(e, i) = p.target {
+            self.slot_set(e, i, v.as_str().unwrap_or(""));
+            return;
+        }
         let Target::Entry(entry) = p.target else {
             self.form_pick(p.target, v);
             return;
@@ -2605,6 +2624,10 @@ impl SettingsApp {
             }
             return true;
         }
+        if self.picker.is_none() && self.slots.is_some() {
+            self.mouse_slots(x, y, button);
+            return true;
+        }
         let (n, top, kind) = if let Some(p) = &self.picker {
             (p.items.len(), p.top, 0)
         } else if let Some(ed) = &self.listed {
@@ -2952,6 +2975,10 @@ impl App for SettingsApp {
             self.listed_key(k);
             return Redraw::Full;
         }
+        if self.slots.is_some() {
+            self.slots_key(k);
+            return Redraw::Full;
+        }
         if self.app_picker.is_some() {
             self.app_picker_key(k);
             return Redraw::Full;
@@ -3014,6 +3041,7 @@ impl App for SettingsApp {
                 self.mouse = (x, y);
                 let h = if self.picker.is_some()
                     || self.listed.is_some()
+                    || self.slots.is_some()
                     || self.app_picker.is_some()
                 {
                     None

@@ -436,6 +436,7 @@ impl SettingsApp {
                 .map(|f| f.setting.clone())
                 .unwrap_or_else(|| self.class_setting()),
             Target::Class => self.class_setting(),
+            Target::Slot(e, i) => self.slot_setting(e, i),
         }
     }
 
@@ -462,6 +463,7 @@ impl SettingsApp {
                 self.form()?.draft.get(key).cloned()
             }
             Target::Class => self.form_class().map(|(c, _)| Value::String(c)),
+            Target::Slot(e, i) => self.slot_values(e).get(i).cloned().map(Value::String),
         }
     }
 
@@ -693,7 +695,7 @@ impl SettingsApp {
                 match target {
                     Target::Field(k) => self.set_field(k, v),
                     Target::Class => self.set_class(v.and_then(|v| v.as_str().map(str::to_string))),
-                    Target::Entry(_) => {}
+                    Target::Entry(_) | Target::Slot(..) => {}
                 }
             }
         }

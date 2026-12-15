@@ -198,6 +198,9 @@ pub fn pattern(name: &str, s: &str) -> Result<(), String> {
         }
         // A Nirufont icon name (mode-focus, eye-off), as NIRUWM checks it.
         "nirufont" => nirukit::icons::by_name(s.trim()).is_some(),
+        // A bar workspace icon: a role (web, ai, ...), a Nirufont icon
+        // name, one glyph, or empty (the number).
+        "wsicon" => crate::wsicons::valid_icon(s),
         _ => return Err(format!("unknown check {name:?} in the schema")),
     };
     if ok {
@@ -213,6 +216,9 @@ pub fn pattern(name: &str, s: &str) -> Result<(), String> {
             "kbcolor" => "theme, keep, or a colour like ff0000".into(),
             "workmode" => "1 to 24 of a-z, 0-9 and -, like deep-work".into(),
             "nirufont" => "a Nirufont icon name, like mode-focus or eye-off".into(),
+            "wsicon" => format!(
+                "{s:?} is not a role (web, ai, terminal, ...), a Nirufont icon name or one glyph"
+            ),
             _ => "must be a date or time format like %Y-%m-%d".into(),
         })
     }

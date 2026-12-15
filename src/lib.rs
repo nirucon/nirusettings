@@ -11,3 +11,4 @@ pub mod sources;
 pub mod store;
 pub mod validate;
 pub mod writer;
+pub mod wsicons;

@@ -302,6 +302,16 @@ label = "Window swallowing"
 help = "A program started from a terminal (mpv, zathura, feh) takes the terminal's place until it closes."
 
 [[setting]]
+key = "reopen.enabled"
+type = "bool"
+default = true
+since = "0.49"
+section = "Window manager"
+group = "Windows and focus"
+label = "Reopen closed windows"
+help = "Super+Shift+T starts the last closed window again on its workspace. Off: NIRUWM remembers no closed windows."
+
+[[setting]]
 key = "scratchpad.command"
 no_reset = true
 type = "list"

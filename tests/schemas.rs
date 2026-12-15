@@ -685,6 +685,66 @@ fn bar_modules_match_the_bar_catalogue() {
     assert_eq!(ours, names);
 }
 
+/// The default module list (the one `reset` and `nirux update` restore) is
+/// NIRUX's own: the `modules` its example configuration sets.
+#[test]
+fn bar_modules_default_is_the_nirux_list() {
+    let (schemas, _) = schema::builtin();
+    let st = schemas
+        .iter()
+        .flat_map(|s| &s.settings)
+        .find(|s| s.key == "bar.modules")
+        .unwrap();
+    let text = read(&root().join("../nirux/config.example.toml")).unwrap_or_else(|| {
+        read(&root().join("tests/fixtures/nirux-config.example.toml")).expect("fixture")
+    });
+    let v: toml::Value = text.parse().expect("the NIRUX example parses");
+    let theirs = lookup(&v, "bar.modules").expect("the NIRUX example sets bar.modules");
+    let default = st.default.as_ref().unwrap();
+    assert!(
+        same(default, theirs),
+        "schema default {default}\nNIRUX example {theirs}"
+    );
+}
+
+/// `[bar.workspaces]` (NIRUBAR 0.45): the list defaults are the ones the
+/// editors put back (`src/wsicons.rs`, a copy of NIRUBAR's `wsview.rs`),
+/// the default of show and style is the first choice, and an icon the bar
+/// cannot draw is refused.
+#[test]
+fn bar_workspaces_defaults_match_the_bar() {
+    let (schemas, _) = schema::builtin();
+    let get = |k: &str| {
+        schemas
+            .iter()
+            .flat_map(|s| &s.settings)
+            .find(|s| s.key == k)
+            .unwrap_or_else(|| panic!("{k}"))
+            .clone()
+    };
+    let icons = get("bar.workspaces.icons");
+    let words = get("bar.workspaces.words");
+    let strings = |st: &schema::Setting| -> Vec<String> {
+        st.default
+            .as_ref()
+            .and_then(|d| d.as_array())
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap().to_string())
+            .collect()
+    };
+    assert_eq!(strings(&icons), nirusettings::wsicons::DEFAULT_ICONS);
+    assert_eq!(strings(&words), nirusettings::wsicons::DEFAULT_WORDS);
+    for st in ["bar.workspaces.show", "bar.workspaces.style"] {
+        let st = get(st);
+        assert_eq!(st.choices.first().map(|c| &c.value), st.default.as_ref());
+    }
+    assert!(
+        nirusettings::validate::value(&icons, &toml::Value::Array(vec!["nope".into()]), &[])
+            .is_err()
+    );
+}
+
 /// NIRUBAR's own file has no example: every key must be read by the
 /// NIRUBAR source that owns its table, and the panel names of
 /// `[popup_timeout]` must be the bar's own list.
