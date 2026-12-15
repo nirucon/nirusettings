@@ -180,6 +180,7 @@ choices = [
   { value = "tasks", help = "NIRU and OpenCode task status" },
   { value = "nirusec", help = "NIRUSEC firewall state" },
   { value = "dnd", help = "Do Not Disturb" },
+  { value = "powerhog", help = "On battery: a program that costs too much power; hidden otherwise (NIRUBAR 0.46 or newer)", since = "0.46" },
   { value = "notifications", help = "Notification history" },
   { value = "disk", help = "A warning when the disk is nearly full" },
   { value = "drives", help = "USB sticks and SD cards: open and eject; hidden without one" },
@@ -194,7 +195,7 @@ choices = [
   { value = "share", help = "NIRUSHARE inbox" },
   { value = "clock", help = "Date and time" },
 ]
-default = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "dnd", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
+default = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "dnd", "powerhog", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
 also_set = { "bar.follow_default_modules" = false }
 section = "Bar"
 group = "Modules"
@@ -242,6 +243,7 @@ choices = [
   { value = "tasks", help = "NIRU and OpenCode task status" },
   { value = "nirusec", help = "NIRUSEC firewall state" },
   { value = "dnd", help = "Do Not Disturb" },
+  { value = "powerhog", help = "On battery: a program that costs too much power; hidden otherwise (NIRUBAR 0.46 or newer)", since = "0.46" },
   { value = "notifications", help = "Notification history" },
   { value = "disk", help = "A warning when the disk is nearly full" },
   { value = "drives", help = "USB sticks and SD cards: open and eject; hidden without one" },
@@ -295,6 +297,7 @@ choices = [
   { value = "tasks", help = "NIRU and OpenCode task status" },
   { value = "nirusec", help = "NIRUSEC firewall state" },
   { value = "dnd", help = "Do Not Disturb" },
+  { value = "powerhog", help = "On battery: a program that costs too much power; hidden otherwise (NIRUBAR 0.46 or newer)", since = "0.46" },
   { value = "notifications", help = "Notification history" },
   { value = "disk", help = "A warning when the disk is nearly full" },
   { value = "drives", help = "USB sticks and SD cards: open and eject; hidden without one" },
@@ -391,6 +394,84 @@ section = "Bar"
 group = "History graphs"
 label = "Hours of history"
 help = "How many hours the graphs keep (1 to 24)."
+
+[[setting]]
+key = "bar.powerhog.enabled"
+type = "bool"
+default = true
+since = "0.46"
+section = "Bar"
+group = "Power hogs"
+label = "Show power hogs on battery"
+help = "On battery, the powerhog module names a program that costs far more power than it should. Off: nothing is sampled and the module stays hidden."
+
+[[setting]]
+key = "bar.powerhog.cpu_percent"
+type = "int"
+min = 1
+max = 800
+step = 5
+unit = "%"
+default = 25
+since = "0.46"
+section = "Bar"
+group = "Power hogs"
+label = "CPU threshold"
+help = "A program over this share of one CPU core counts as costly (a program with several busy threads can go over 100)."
+
+[[setting]]
+key = "bar.powerhog.wakeups"
+type = "int"
+min = 1
+max = 100000
+step = 50
+unit = "/s"
+default = 200
+since = "0.46"
+section = "Bar"
+group = "Power hogs"
+label = "Wake-up threshold"
+help = "A program whose threads are put on a CPU more often than this a second counts as costly, even at low CPU."
+
+[[setting]]
+key = "bar.powerhog.sustain_seconds"
+type = "int"
+min = 5
+max = 600
+step = 5
+unit = "s"
+default = 30
+since = "0.46"
+section = "Bar"
+group = "Power hogs"
+label = "For at least"
+help = "How long a program must stay over a threshold before it shows; it leaves after half this time under both."
+
+[[setting]]
+key = "bar.powerhog.interval_seconds"
+type = "int"
+min = 2
+max = 60
+step = 1
+unit = "s"
+default = 10
+since = "0.46"
+section = "Bar"
+group = "Power hogs"
+label = "Look every"
+help = "Seconds between two looks at the running programs, on battery only. On AC power nothing is sampled."
+
+[[setting]]
+key = "bar.powerhog.ignore"
+type = "list"
+item = "string"
+unique = true
+default = []
+since = "0.46"
+section = "Bar"
+group = "Power hogs"
+label = "Never show"
+help = "Program names (as ps shows them) that are never shown, for example reaper."
 
 [[setting]]
 key = "bar.disk_warn"

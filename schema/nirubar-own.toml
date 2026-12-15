@@ -610,6 +610,19 @@ label = "Dnd panel"
 help = "Seconds before the dnd panel closes itself; 0 keeps it open until dismissed. Unset: Panels close after, under Look."
 
 [[setting]]
+key = "popup_timeout.powerhog"
+type = "int"
+optional = true
+min = 0
+max = 86400
+step = 1
+unit = "s"
+section = "Bar"
+group = "Panel timeouts (nirubar/config.toml)"
+label = "Powerhog panel"
+help = "Seconds before the powerhog panel closes itself; 0 keeps it open until dismissed. Unset: Panels close after, under Look."
+
+[[setting]]
 key = "popup_timeout.sun"
 type = "int"
 optional = true
