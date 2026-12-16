@@ -1,0 +1,32 @@
+# NIRUSETTINGS schema (format 1): the NIRUX AUDIO plugin editors.
+# Written from nirux-audio crates/niruaudio/src/gui/settings.rs and
+# gui/cheeks.rs (nirux-audio 0.25). Every plugin window shares
+# ~/.config/nirux-audio/config.toml and reads it again when it changes, so
+# open plugin windows follow at once. The plugins rewrite the whole file
+# when their scale changes: keep every key on its own line at the top level.
+format = 1
+component = "nirux-audio"
+name = "NIRUX AUDIO"
+file = "nirux-audio/config.toml"
+new_file = "# NIRUX audio plugin editors (all plugins share this file)\n"
+binary = "nirux-audio"
+apply = "watch"
+
+[modes.watch]
+says = "applied: open plugin windows follow at once"
+live = true
+
+[[setting]]
+key = "cheeks"
+type = "enum"
+choices = [
+  { value = "walnut", help = "warm walnut cheeks beside the panel (each plugin's grain is its own)" },
+  { value = "ebony", help = "nearly black ebony cheeks" },
+  { value = "off", help = "no cheeks: the window is only the panel" },
+]
+default = "walnut"
+section = "Studio"
+group = "NIRUX AUDIO plugins"
+label = "Wood cheeks"
+help = "Narrow wooden side pieces outside every plugin's panel (not NIRUDAMB, which has its own); the panel and its controls never move."
+since = "0.25"

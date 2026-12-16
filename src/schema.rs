@@ -92,6 +92,10 @@ pub const BUILTIN: &[(&str, &str)] = &[
         "nirux-browser.toml",
         include_str!("../schema/nirux-browser.toml"),
     ),
+    (
+        "nirux-audio.toml",
+        include_str!("../schema/nirux-audio.toml"),
+    ),
 ];
 
 /// The switches: settings that are a `nirux` command rather than a key in
