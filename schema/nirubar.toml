@@ -403,7 +403,7 @@ since = "0.46"
 section = "Bar"
 group = "Power hogs"
 label = "Show power hogs on battery"
-help = "On battery, the powerhog module names a program that costs far more power than it should. Off: nothing is sampled and the module stays hidden."
+help = "On battery, the powerhog module shows a red icon while one program really costs too much power (a click lists them). Off: nothing is sampled and the module stays hidden."
 
 [[setting]]
 key = "bar.powerhog.cpu_percent"
@@ -412,40 +412,69 @@ min = 1
 max = 800
 step = 5
 unit = "%"
-default = 25
+default = 80
 since = "0.46"
 section = "Bar"
 group = "Power hogs"
 label = "CPU threshold"
-help = "A program over this share of one CPU core counts as costly (a program with several busy threads can go over 100)."
+help = "A program whose average over the window reaches this share of one CPU core turns the icon red (several busy threads can go over 100). A browser's normal load stays well under 80."
 
 [[setting]]
 key = "bar.powerhog.wakeups"
 type = "int"
-min = 1
+min = 0
 max = 100000
 step = 50
 unit = "/s"
-default = 200
+default = 2000
 since = "0.46"
 section = "Bar"
 group = "Power hogs"
 label = "Wake-up threshold"
-help = "A program whose threads are put on a CPU more often than this a second counts as costly, even at low CPU."
+help = "A program whose threads are put on a CPU this often a second, on average over the window, also counts, even at low CPU. 0 turns this test off."
 
 [[setting]]
-key = "bar.powerhog.sustain_seconds"
+key = "bar.powerhog.window_seconds"
+aliases = ["sustain_seconds"]
 type = "int"
-min = 5
-max = 600
-step = 5
+min = 30
+max = 900
+step = 10
 unit = "s"
-default = 30
-since = "0.46"
+default = 120
+since = "0.47"
 section = "Bar"
 group = "Power hogs"
-label = "For at least"
-help = "How long a program must stay over a threshold before it shows; it leaves after half this time under both."
+label = "Averaged over"
+help = "The window the averages cover: a program is shown only after the bar has watched it this long. NIRUBAR 0.46 called it sustain_seconds."
+
+[[setting]]
+key = "bar.powerhog.clear_percent"
+type = "int"
+min = 1
+max = 799
+step = 5
+unit = "%"
+default = 50
+since = "0.47"
+section = "Bar"
+group = "Power hogs"
+label = "Gone under"
+help = "A shown program leaves once its average falls under this share of a core (below the CPU threshold, so the icon never flickers); it then needs a whole new window over the threshold to return."
+
+[[setting]]
+key = "bar.powerhog.min_shown_seconds"
+type = "int"
+min = 0
+max = 900
+step = 10
+unit = "s"
+default = 60
+since = "0.47"
+section = "Bar"
+group = "Power hogs"
+label = "Shown at least"
+help = "A program that turned the icon red keeps it red at least this long."
 
 [[setting]]
 key = "bar.powerhog.interval_seconds"

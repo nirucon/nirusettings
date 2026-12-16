@@ -70,6 +70,11 @@ fn sources(component: &str) -> &'static [&'static str] {
 /// Keys whose schema default is the component's built-in default while the
 /// example sets another value on purpose.
 const EXAMPLE_DIFFERS: &[&str] = &[
+    // NIRUBAR 0.47 made the power hog calmer; NIRUWM's example still shows
+    // the NIRUBAR 0.46 numbers (and sustain_seconds, read as the window).
+    "bar.powerhog.cpu_percent",
+    "bar.powerhog.wakeups",
+    "bar.powerhog.window_seconds",
     // The code default is off; NIRUX's file turns the wallpaper on.
     "wallpaper.enabled",
     // The example uses Stockholm; the code default is "no location".
