@@ -34,6 +34,7 @@ choices = [
   { value = "noir", help = "a 1940s film noir room in black and white: rain, blinds, a quote typed on the wall; silent (NIRUSCREENSAVER 0.25 or newer)", since = "0.25" },
   { value = "haxxrain", help = "NIRUX haxxrain: binary rain in the theme accent behind the chrome NIRUX logo, which moves now and then; silent (NIRUSCREENSAVER 0.27 or newer)", since = "0.27" },
   { value = "haxxrain-calm", help = "NIRUX haxxrain calm: the binary rain and the chrome NIRUX logo with the clock under it, no text gliding by; silent (NIRUSCREENSAVER 0.29 or newer)", since = "0.29" },
+  { value = "afkclock", help = "NIRUX afkclock: a big segment clock in dim phosphor, the time away under it, the NIRUX logo above; silent, near-zero CPU (NIRUSCREENSAVER 0.31 or newer)", since = "0.31" },
   { value = "shuffle", help = "one of the shuffle scenes, a new pick every time" },
 ]
 default = "clock"
@@ -58,6 +59,7 @@ choices = [
   { value = "noir", since = "0.25" },
   { value = "haxxrain", since = "0.27" },
   { value = "haxxrain-calm", since = "0.29" },
+  { value = "afkclock", since = "0.31" },
 ]
 default = ["clock", "photos", "dark"]
 section = "Screensaver"
@@ -276,6 +278,32 @@ section = "Screensaver"
 group = "Behaviour"
 label = "Battery saver: dark scene on battery"
 help = "Off: the chosen scene runs on battery as on the charger. On: the still dark scene on battery, with no music."
+
+[[setting]]
+key = "afkclock.style"
+type = "enum"
+choices = [
+  { value = "vfd", help = "cyan green, like a vacuum fluorescent display (the default)" },
+  { value = "amber", help = "amber phosphor" },
+  { value = "flip", help = "split-flap cards that turn over when the minute changes" },
+  { value = "accent", help = "phosphor in the theme's accent colour" },
+]
+default = "vfd"
+since = "0.31"
+section = "Screensaver"
+group = "afkclock scene"
+label = "Clock style"
+help = "How the afkclock scene's big clock looks: vfd (cyan green, the default), amber, flip (split-flap cards that turn on the minute) or accent (the theme's accent)."
+
+[[setting]]
+key = "afkclock.afk"
+type = "bool"
+default = true
+since = "0.31"
+section = "Screensaver"
+group = "afkclock scene"
+label = "Show the time away"
+help = "On (the default): AFK HH:MM under the clock, the time since the last input. Off hides it."
 
 [[setting]]
 key = "palette.background"
