@@ -16,6 +16,7 @@ data schema-niruscreensaver.toml nirusettings/schema/niruscreensaver.toml
 data schema-niruwm-displays.toml nirusettings/schema/niruwm-displays.toml
 data schema-niruwm.toml nirusettings/schema/niruwm.toml
 data schema-nirux-appearance.toml nirusettings/schema/nirux-appearance.toml
+data schema-nirux-audio.toml nirusettings/schema/nirux-audio.toml
 data schema-nirux-backup.toml nirusettings/schema/nirux-backup.toml
 data schema-nirux-browser.toml nirusettings/schema/nirux-browser.toml
 data schema-nirux-fleet.toml nirusettings/schema/nirux-fleet.toml
