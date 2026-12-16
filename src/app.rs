@@ -487,6 +487,22 @@ impl SettingsApp {
         self.store.modified(e, &cur)
     }
 
+    /// Whether entry `e` is shown: its `visible_when` holds for the values
+    /// in effect now (a setting of another layout or scene is hidden).
+    pub fn entry_shown(&self, e: usize) -> bool {
+        let st = &self.store.entries[e].setting;
+        if st.visible_when.is_empty() {
+            return true;
+        }
+        let own = self.store.schema_of(e).component.clone();
+        let value_of = |component: &str, key: &str| {
+            self.store
+                .entry_by_key(component, key)
+                .and_then(|x| self.current(x).value)
+        };
+        schema::visible(&st.visible_when, &own, &value_of)
+    }
+
     /// Entries of a section.
     pub fn section_entries(&self, sec: usize) -> Vec<usize> {
         let name = SECTIONS[sec];
@@ -678,7 +694,8 @@ impl SettingsApp {
                             }
                         }
                     };
-                    for e in entries {
+                    let hidden = entries.iter().filter(|&&e| !self.entry_shown(e)).count();
+                    for e in entries.into_iter().filter(|&e| self.entry_shown(e)) {
                         let st = &self.store.entries[e].setting;
                         let sname = self.store.schema_of(e).name.clone();
                         if st.group != group || sname != schema_name {
@@ -704,16 +721,23 @@ impl SettingsApp {
                         rows.push(Row::Set(e));
                         let preview = &self.store.entries[e].setting;
                         if !preview.preview.is_empty() && preview.kind == Kind::Enum {
-                            rows.push(Row::Act(
-                                Act::Preview(e),
-                                format!(
+                            let label = match &preview.preview_label {
+                                Some(l) => format!("{l} (p)"),
+                                None => format!(
                                     "Preview: show the {} now (p)",
                                     preview.label.to_lowercase()
                                 ),
-                            ));
+                            };
+                            rows.push(Row::Act(Act::Preview(e), label));
                         }
                     }
                     flush(&group, &mut rows, &mut placed);
+                    if hidden > 0 {
+                        trace(&format!("hidden|{name}|{hidden}"));
+                        rows.push(Row::Note(format!(
+                            "{hidden} settings of the layouts and scenes not chosen are hidden; they show when one is chosen."
+                        )));
+                    }
                     for &t in &tables {
                         if !placed.contains(&t) {
                             rows.push(Row::Head(self.store.tables[t].table.group.clone()));
@@ -1344,6 +1368,16 @@ impl SettingsApp {
             if let Some(ed) = &mut self.listed {
                 ed.on = on;
             }
+        }
+        // A layout or scene change shows its own settings and hides the
+        // others'.
+        if self
+            .store
+            .entries
+            .iter()
+            .any(|x| x.setting.visible_when.iter().any(|c| c.key == st.key))
+        {
+            self.rebuild();
         }
         true
     }

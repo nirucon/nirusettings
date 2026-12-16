@@ -90,11 +90,19 @@ NIRUSID). It takes about 6 MB of memory, shows its first frame in 15 to
     calendar and how long each panel stays open.
   - **Lock screen** (NIRULOCK): layout (demo included), spectrum or quotes,
     password echo, host name, fonts, and the pause music (on, shuffle,
-    folder, seconds per tune, which locks play).
+    folder, seconds per tune, which locks play). Each layout's own settings
+    (ready, afkclock, board, noir, hacker, bbs, ...) show only while that
+    layout is chosen. *Preview* (`p` on the layout, or on a layout in its
+    picker) shows the lock screen with the settings as they stand in a
+    normal window: never a real lock, no keyboard grab, Esc or a click
+    closes it (NIRULOCK 0.49 or newer; an older one gets a message).
   - **Screensaver**: the idle ladder (screensaver after, lock after, display
     off after, programs that keep it awake, lid, proximity lock) and the
     scene, shuffle, photos, layout and behaviour of NIRUSCREENSAVER, with
-    a preview of any scene (`p`).
+    a preview of any scene (`p`). The shuffle list, the photo and clock
+    settings and each scene's group show only when that scene is chosen (or
+    is in the shuffle). *Screensaver follows the lock's look* (off by
+    default) shows the lock layout's matching scene instead.
   - **Sound**: the event sounds, volume, robot voice, and each category and
     event.
   - **Studio**: NIRUWM's studio mode (`niructl studio`) for recording with
@@ -331,7 +339,7 @@ nirusettings --schemas         # the schema files in use, and their problems
 | `/`, Ctrl+F | search every setting and key binding |
 | `1` to `9`, `0` | open a section (`8` System, `9` Key bindings, `0` Extras) |
 | Tab, Esc | between the sections and the settings; Esc also closes an editor |
-| `p` | preview a screensaver scene; in a form, choose a program |
+| `p` | preview a screensaver scene or the lock screen; in a form, choose a program |
 | `a` | add an entry to a list, or a key binding |
 | `?`, F1 | every key, in a help overlay (Esc closes it) |
 | Ctrl+Q, Ctrl+W, `q` in the section list | quit |

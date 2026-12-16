@@ -2170,18 +2170,58 @@ impl SettingsApp {
             Value::Array(a) => a.first().map(schema::plain).unwrap_or_default(),
             v => schema::plain(v),
         };
+        if let Some(since) = st.preview_since.as_deref() {
+            if let Some(installed) = self.version_of(e) {
+                if sources::older(installed, since) {
+                    self.status(
+                        format!(
+                            "The preview needs {} {since} or newer ({installed} is installed): run nirux update.",
+                            self.store.schema_of(e).name
+                        ),
+                        Tone::Warn,
+                    );
+                    return;
+                }
+            }
+        }
+        // `{file}`: the settings file as it stands here (with `v` for this
+        // setting), written to a file of its own for the preview.
+        let file = if st.preview.iter().any(|a| a.contains("{file}")) {
+            let fi = self.store.entries[e].file;
+            let changes = self.store.changes_for(e, Some(v.clone()));
+            let text = match store::edit_text(&self.store.files[fi].text, &changes) {
+                Ok(t) => t,
+                Err(err) => {
+                    self.status(format!("No preview: {err}"), Tone::Err);
+                    return;
+                }
+            };
+            match preview_file(&self.store.schema_of(e).component, &text) {
+                Ok(p) => p.display().to_string(),
+                Err(err) => {
+                    self.status(format!("No preview: {err}"), Tone::Err);
+                    return;
+                }
+            }
+        } else {
+            String::new()
+        };
         let argv: Vec<String> = st
             .preview
             .iter()
-            .map(|a| a.replace("{value}", &value))
+            .map(|a| a.replace("{value}", &value).replace("{file}", &file))
             .collect();
         if paths_which(&argv[0]) {
             trace(&format!("preview|{}", argv.join(" ")));
             let _ = self.worker.tx.send(Req::Spawn(argv));
-            self.status(
-                format!("Preview of {value}: any key or click ends it."),
-                Tone::Info,
-            );
+            let says = if file.is_empty() {
+                format!("Preview of {value}: any key or click ends it.")
+            } else {
+                format!(
+                    "Preview of {value} in a window, never a real lock: Esc or a click closes it."
+                )
+            };
+            self.status(says, Tone::Info);
         } else {
             self.status(
                 format!("{} is not installed: no preview.", argv[0]),
@@ -2354,4 +2394,25 @@ fn mode_label(mode: &str, keys: &str) -> String {
 
 fn paths_which(p: &str) -> bool {
     nirusettings::paths::which(p).is_some()
+}
+
+/// Write `text` to the preview file of `component` in the runtime folder
+/// (a private 0700 folder of this program), replacing the last one.
+pub(crate) fn preview_file(component: &str, text: &str) -> std::io::Result<std::path::PathBuf> {
+    use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+    let base = std::env::var_os("XDG_RUNTIME_DIR")
+        .map(std::path::PathBuf::from)
+        .filter(|d| d.is_dir())
+        .unwrap_or_else(std::env::temp_dir);
+    let user = std::env::var("USER").unwrap_or_default();
+    let dir = base.join(format!("nirusettings-preview-{user}"));
+    if !dir.is_dir() {
+        std::fs::DirBuilder::new().mode(0o700).create(&dir)?;
+    }
+    std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700))?;
+    let path = dir.join(format!("{component}.toml"));
+    let tmp = dir.join(format!("{component}.toml.new"));
+    std::fs::write(&tmp, text)?;
+    std::fs::rename(&tmp, &path)?;
+    Ok(path)
 }

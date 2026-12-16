@@ -282,6 +282,13 @@ impl Store {
         }
     }
 
+    /// The entry of setting `key` of `component`.
+    pub fn entry_by_key(&self, component: &str, key: &str) -> Option<usize> {
+        self.entries
+            .iter()
+            .position(|en| en.setting.key == key && self.schemas[en.schema].component == component)
+    }
+
     /// The table of entry index `t` by its key: `scratchpad.slot`.
     pub fn table_by_key(&self, component: &str, key: &str) -> Option<usize> {
         self.tables

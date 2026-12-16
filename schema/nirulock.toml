@@ -5,7 +5,7 @@
 # each value is checked here before it is written. Unknown keys are ignored
 # by older versions (the keys marked "since" are new in NIRULOCK 0.30).
 # Defaults are NIRULOCK 0.35.0's. A choice marked since (layout demo,
-# attract, satie, bbs, hacker, jussi, haxxrain, haxxrain-calm, afkclock) is refused while an older NIRULOCK is installed: it would
+# attract, satie, bbs, hacker, jussi, haxxrain, haxxrain-calm, afkclock, ready) is refused while an older NIRULOCK is installed: it would
 # reject the file.
 format = 1
 component = "nirulock"
@@ -36,6 +36,7 @@ choices = [
   { value = "haxxrain", help = "NIRUX haxxrain: binary rain in the theme accent behind the chrome NIRUX logo, plain text gliding by now and then; silent (NIRULOCK 0.44 or newer)", since = "0.44" },
   { value = "haxxrain-calm", help = "NIRUX haxxrain calm: the binary rain and the chrome NIRUX logo without the text gliding by, the clock and the prompt under the logo; silent (NIRULOCK 0.46 or newer)", since = "0.46" },
   { value = "afkclock", help = "NIRUX afkclock: a big segment clock in dim phosphor, the time away under it (AFK 00:42), the chrome NIRUX logo and the prompt; style below; silent, near-zero CPU (NIRULOCK 0.48 or newer)", since = "0.48" },
+  { value = "ready", help = "NIRUX ready: an 8-bit home computer start screen in a wide border, the NIRUX logo in block graphics, the clock as a running BASIC program and the login as a BASIC prompt; options below; silent, near-zero CPU (NIRULOCK 0.49 or newer)", since = "0.49" },
   { value = "cava", help = "a large clock above the spectrum or a quote" },
   { value = "minimal", help = "clock and prompt" },
   { value = "terminal", help = "a terminal login" },
@@ -43,10 +44,13 @@ choices = [
   { value = "corner", help = "everything in a corner" },
 ]
 default = "ascii-cava"
+preview = ["nirulock", "--preview", "--config-file", "{file}"]
+preview_label = "Preview: the lock screen with these settings, in a window"
+preview_since = "0.49"
 section = "Lock screen"
 group = "Look"
 label = "Layout"
-help = "ascii-cava (NIRUX ascii, the default), ascii, demo (a C64 demo, NIRULOCK 0.30), attract (NIRUX RAID, 0.31), satie (Erik Satie loading from tape, 0.32), bbs (NIRUX BBS, 0.33), hacker (the NIRUX intrusion console, 0.34), jussi (a 1950s radio broadcast with Jussi Björling, 0.35), hifi (a 1970s hi-fi rack, 0.42), board (a split-flap departure board, 0.42), noir (a film noir room, 0.42), haxxrain (NIRUX haxxrain, binary rain behind the chrome logo, 0.44), haxxrain-calm (the same without the text gliding by, 0.46), afkclock (a big segment clock with the time away, 0.48), cava, minimal, terminal, runic or corner."
+help = "ascii-cava (NIRUX ascii, the default), ascii, demo (a C64 demo, NIRULOCK 0.30), attract (NIRUX RAID, 0.31), satie (Erik Satie loading from tape, 0.32), bbs (NIRUX BBS, 0.33), hacker (the NIRUX intrusion console, 0.34), jussi (a 1950s radio broadcast with Jussi Björling, 0.35), hifi (a 1970s hi-fi rack, 0.42), board (a split-flap departure board, 0.42), noir (a film noir room, 0.42), haxxrain (NIRUX haxxrain, binary rain behind the chrome logo, 0.44), haxxrain-calm (the same without the text gliding by, 0.46), afkclock (a big segment clock with the time away, 0.48), ready (an 8-bit home computer start screen, 0.49), cava, minimal, terminal, runic or corner."
 
 [[setting]]
 key = "visual"
@@ -136,6 +140,17 @@ group = "Look"
 label = "Show the host name"
 help = "The machine's name under the clock. Off, so a locked screen in a shared place does not name it. The haxxrain look never shows it."
 
+
+[[setting]]
+key = "show_afk"
+type = "bool"
+default = true
+since = "0.49"
+section = "Lock screen"
+group = "Look"
+visible_when = { key = "layout", in = ["cava", "minimal", "terminal", "runic", "corner", "ascii", "ascii-cava", "demo", "attract", "satie", "jussi", "hifi", "board", "noir"] }
+label = "Show the time away"
+help = "On (the default): the time away (afk 12 min) under the entry. Off hides it. The afkclock and ready layouts have their own setting below; haxxrain shows it in its rain, hacker, bbs and board in their own way (NIRULOCK 0.49 or newer)."
 [[setting]]
 key = "battery_saver"
 type = "bool"
@@ -188,12 +203,94 @@ label = "Hávamál stanza in runes"
 help = "The runic layout carves a Hávamál stanza in Nirufont Elderfuthark Carved over its Latin text, a new one every five minutes; plain text without that font. Off: only the ornamental rune row (NIRULOCK 0.43 or newer)."
 
 [[setting]]
+key = "ascii.scanlines"
+type = "bool"
+default = true
+since = "0.49"
+section = "Lock screen"
+group = "ascii layout"
+visible_when = { key = "layout", in = ["ascii", "ascii-cava"] }
+label = "Scanlines"
+help = "On (the default): dark scanlines through a large banner (every third pixel row). Off draws the banner plain."
+
+[[setting]]
+key = "hacker.scanlines"
+type = "bool"
+default = true
+since = "0.49"
+section = "Lock screen"
+group = "hacker layout"
+visible_when = { key = "layout", in = ["hacker"] }
+label = "Scanlines"
+help = "On (the default): every second screen line a little darker at 2x scale and more. Off draws plain lines."
+
+[[setting]]
+key = "hacker.boot"
+type = "bool"
+default = true
+since = "0.49"
+section = "Lock screen"
+group = "hacker layout"
+visible_when = { key = "layout", in = ["hacker"] }
+label = "Boot sequence"
+help = "On (the default): the console boots ([ OK ] lines, handshake, progress bars) before the panes open. Off opens the panes at once."
+
+[[setting]]
+key = "bbs.dial"
+type = "bool"
+default = true
+since = "0.49"
+section = "Lock screen"
+group = "bbs layout"
+visible_when = { key = "layout", in = ["bbs"] }
+label = "Dial in"
+help = "On (the default): the modem dials and the board comes in at line speed. Off shows the board at once."
+
+[[setting]]
+key = "bbs.redial"
+type = "bool"
+default = true
+since = "0.49"
+section = "Lock screen"
+group = "bbs layout"
+visible_when = { key = "layout", in = ["bbs"] }
+label = "Call again every 5 minutes"
+help = "On (the default): every 5 minutes the line drops (NO CARRIER) and the board is called again with a new message of the day. Off stays connected."
+
+[[setting]]
+key = "jussi.retune"
+type = "bool"
+default = true
+since = "0.49"
+section = "Lock screen"
+group = "jussi layout"
+visible_when = { key = "layout", in = ["jussi"] }
+label = "Tune in again every 5 minutes"
+help = "On (the default): every 5 minutes the radio tunes in again and the portrait comes in anew. Off tunes once."
+
+[[setting]]
+key = "satie.reload"
+type = "bool"
+default = true
+since = "0.49"
+section = "Lock screen"
+group = "satie layout"
+visible_when = { key = "layout", in = ["satie"] }
+label = "Load again every 5 minutes"
+help = "On (the default): every 5 minutes the picture loads again from tape. Off loads once."
+
+[[setting]]
 key = "board.show_details"
 type = "bool"
 default = false
 since = "0.42"
 section = "Lock screen"
 group = "Board layout"
+visible_when = [
+  { key = "layout", in = ["board"] },
+  { component = "niruscreensaver", key = "scene", in = ["board"] },
+  { component = "niruscreensaver", key = "shuffle", in = ["board"], and = { component = "niruscreensaver", key = "scene", in = ["shuffle"] } },
+]
 label = "Show meeting and track titles"
 help = "Off (the default, private): the board shows only times and generic words (MEETING 14:00, MUSIC PLAYING), never a meeting's title or a track's name. On: the titles too. The screensaver's board scene follows this."
 
@@ -204,6 +301,11 @@ default = false
 since = "0.42"
 section = "Lock screen"
 group = "Board layout"
+visible_when = [
+  { key = "layout", in = ["board"] },
+  { component = "niruscreensaver", key = "scene", in = ["board"] },
+  { component = "niruscreensaver", key = "shuffle", in = ["board"], and = { component = "niruscreensaver", key = "scene", in = ["shuffle"] } },
+]
 label = "Flap sound"
 help = "On: the flaps rattle quietly when a row changes (only while the display is on). Off by default."
 
@@ -214,6 +316,7 @@ default = false
 since = "0.42"
 section = "Lock screen"
 group = "Noir layout"
+visible_when = { key = "layout", in = ["noir"] }
 label = "Rain sound"
 help = "On: a quiet rain loop while locked, in place of the pause music and under its rules (stops on unlock and with the display). Never SID. Off by default: the room is silent."
 
@@ -230,6 +333,7 @@ default = "vfd"
 since = "0.48"
 section = "Lock screen"
 group = "afkclock layout"
+visible_when = { key = "layout", in = ["afkclock"] }
 label = "Clock style"
 help = "How the afkclock layout's big clock looks: vfd (cyan green, the default), amber, flip (split-flap cards that turn on the minute) or accent (the theme's accent). The screensaver's afkclock scene has its own setting."
 
@@ -240,8 +344,104 @@ default = true
 since = "0.48"
 section = "Lock screen"
 group = "afkclock layout"
+visible_when = { key = "layout", in = ["afkclock"] }
 label = "Show the time away"
 help = "On (the default): AFK HH:MM under the clock, the time since the last input before the lock. Off hides it."
+
+[[setting]]
+key = "ready.palette"
+type = "enum"
+choices = [
+  { value = "theme", help = "the theme: the border in its accent, the screen in its dark background, the text in its foreground (the default)" },
+  { value = "classic", help = "light blue text on dark blue in a light blue border" },
+  { value = "amber", help = "amber phosphor on near black" },
+  { value = "green", help = "green phosphor on near black" },
+  { value = "mono", help = "light grey on black" },
+]
+default = "theme"
+since = "0.49"
+section = "Lock screen"
+group = "ready layout"
+visible_when = { key = "layout", in = ["ready"] }
+label = "Colours"
+help = "The ready layout's colours: theme (follows the NIRUX theme, the default), classic (light blue on dark blue), amber, green or mono."
+
+[[setting]]
+key = "ready.border"
+type = "enum"
+choices = [
+  { value = "wide", help = "a wide border around the text screen (the default)" },
+  { value = "narrow", help = "a narrow border" },
+  { value = "off", help = "the text screen fills the monitor" },
+]
+default = "wide"
+since = "0.49"
+section = "Lock screen"
+group = "ready layout"
+visible_when = { key = "layout", in = ["ready"] }
+label = "Border"
+help = "How wide the border around the text screen is: wide (the default), narrow or off."
+
+[[setting]]
+key = "ready.crt"
+type = "enum"
+choices = [
+  { value = "subtle", help = "light scanlines and a slightly curved picture (the default)" },
+  { value = "strong", help = "deeper scanlines and more curvature" },
+  { value = "off", help = "a flat, sharp picture" },
+]
+default = "subtle"
+since = "0.49"
+section = "Lock screen"
+group = "ready layout"
+visible_when = { key = "layout", in = ["ready"] }
+label = "CRT look"
+help = "Scanlines and a curved tube: subtle (the default), strong or off."
+
+[[setting]]
+key = "ready.logo"
+type = "bool"
+default = true
+since = "0.49"
+section = "Lock screen"
+group = "ready layout"
+visible_when = { key = "layout", in = ["ready"] }
+label = "NIRUX logo"
+help = "On (the default): the NIRUX logo in block graphics at the top of the screen."
+
+[[setting]]
+key = "ready.afk"
+type = "bool"
+default = true
+since = "0.49"
+section = "Lock screen"
+group = "ready layout"
+visible_when = { key = "layout", in = ["ready"] }
+label = "Show the time away"
+help = "On (the default): AFK HH:MM under the clock, the time since the last input before the lock."
+
+[[setting]]
+key = "ready.banner"
+type = "string"
+max = 38
+default = ""
+since = "0.49"
+section = "Lock screen"
+group = "ready layout"
+visible_when = { key = "layout", in = ["ready"] }
+label = "Banner"
+help = "The start line at the top, at most 38 characters. Empty (the default): **** NIRUX BASIC V0.15 **** with NIRUX's version."
+
+[[setting]]
+key = "ready.real_figures"
+type = "bool"
+default = false
+since = "0.49"
+section = "Lock screen"
+group = "ready layout"
+visible_when = { key = "layout", in = ["ready"] }
+label = "Real figures"
+help = "On: the memory line shows this computer's real memory and what is free, and the uptime. Off (the default): the classic 64K line."
 
 [[setting]]
 key = "pause_music.enabled"

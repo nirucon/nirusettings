@@ -1,5 +1,36 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Settings that belong to one lock layout or screensaver scene show only
+  while it is chosen: the groups of ready, afkclock, board, noir, hacker,
+  bbs, jussi, satie and the ascii layouts; in the Screensaver section the
+  shuffle list, the photo settings, the clock scene's settings and each
+  scene's group (also when the scene is in the shuffle list). A note at the
+  end of the section counts the hidden ones; search still finds them.
+- The schema format's `visible_when` (one condition or a list, `and`,
+  conditions on another component's settings), checked against the other
+  schemas; `preview_label`, `preview_since`, the `{file}` placeholder in
+  `preview`, and `max` as the most characters of a string.
+- Lock screen > Layout: *Preview* (`p`, also on a layout in the picker)
+  runs `nirulock --preview --config-file FILE` with the settings as they
+  stand: the lock screen in a normal window, never a real lock. An older
+  NIRULOCK gets a message instead.
+- Lock screen: the `ready` layout (NIRULOCK 0.49) and its *ready layout*
+  group: *Colours* (`ready.palette`: theme, classic, amber, green, mono),
+  *Border* (wide, narrow, off), *CRT look* (subtle, strong, off), *NIRUX
+  logo*, *Show the time away*, *Banner* and *Real figures*.
+- Lock screen: *Show the time away* (`show_afk`) for the layouts with a
+  prompt block, and the existing variants made settable: *Scanlines* for
+  ascii and ascii-cava and for hacker, hacker's *Boot sequence*, bbs's
+  *Dial in* and *Call again every 5 minutes*, jussi's *Tune in again* and
+  satie's *Load again* (NIRULOCK 0.49).
+- Screensaver: the `ready` scene and shuffle choice (NIRUSCREENSAVER 0.32)
+  with a *ready scene* group, and *Screensaver follows the lock's look*
+  (`follow_lock`, off by default).
+
 ## 0.15.0 (2026-12-16)
 
 ### Added

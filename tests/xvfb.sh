@@ -601,6 +601,21 @@ wait_for 'trace|request|Lock screen'
 wait_for 'trace|section|Lock screen'
 echo "single instance ok"
 
+# Only the settings of the chosen layout: ascii-cava hides the groups of
+# board, noir, afkclock, ready, hacker, bbs, jussi and satie (18 settings);
+# ready shows its own seven and hides show_afk and the ascii scanlines. The
+# preview needs NIRULOCK 0.49: with 0.29 it says so and runs nothing.
+wait_for 'trace|hidden|Lock screen|18'
+sed -i 's/^layout = .*/layout = "ready"/' "$C/niruui/lock.toml"
+wait_for 'trace|hidden|Lock screen|13'
+sed -i 's/^layout = .*/layout = "ascii-cava"/' "$C/niruui/lock.toml"
+NIRUSETTINGS_TRACE=1 "$BIN" --show nirulock:layout 2>"$SB/err2" || fail "--show layout"
+wait_for 'trace|show|nirulock:layout|'
+k p
+wait_for 'trace|status|Warn|The preview needs NIRULOCK 0.49 or newer (0.29.0 is installed)'
+[ "$(calls 'nirulock --preview')" = 0 ] || fail "the preview ran on an old NIRULOCK"
+echo "conditional groups and old preview ok"
+
 # --show: a setting, then a switch, in the running window; a switch runs
 # its nirux command in the terminal after a question.
 NIRUSETTINGS_TRACE=1 "$BIN" --show nirulock:battery_saver 2>"$SB/err2" || fail "--show a setting"
@@ -659,6 +674,26 @@ if [ -n "${NIRUSETTINGS_SHOTS:-}" ]; then
     k 7; k End Up Up Up Up Up Up Up Up Up Up Up; shot "$NIRUSETTINGS_SHOTS/studio.png"
     k 8; k End Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up; shot "$NIRUSETTINGS_SHOTS/system.png"
     k 2; k slash; typ "meeting: default timer"; k Escape Escape; k Right; k Up; shot "$NIRUSETTINGS_SHOTS/modes.png"
+    # The chosen layout's own settings, the others hidden (dark and light).
+    show() { NIRUSETTINGS_TRACE=1 "$BIN" --show "$1" 2>"$SB/err2"; sleep 0.6; }
+    sed -i 's/^layout = .*/layout = "ready"/' "$C/niruui/lock.toml"
+    sed -i 's/^theme = .*/theme = "niru-noir"/' "$C/niruwm/config.toml"; sleep 0.6
+    show nirulock:ready.palette; shot "$NIRUSETTINGS_SHOTS/lock-ready-dark.png"
+    show nirulock:layout; shot "$NIRUSETTINGS_SHOTS/lock-preview-dark.png"
+    sed -i 's/^theme = .*/theme = "niru-carl-larsson"/' "$C/niruwm/config.toml"; sleep 0.6
+    show nirulock:ready.palette; shot "$NIRUSETTINGS_SHOTS/lock-ready-light.png"
+    sed -i 's/^layout = .*/layout = "afkclock"/' "$C/niruui/lock.toml"; sleep 0.6
+    show nirulock:afkclock.style; shot "$NIRUSETTINGS_SHOTS/lock-afkclock-light.png"
+    sed -i 's/^theme = .*/theme = "niru-noir"/' "$C/niruwm/config.toml"; sleep 0.6
+    show nirulock:afkclock.style; shot "$NIRUSETTINGS_SHOTS/lock-afkclock-dark.png"
+    sed -i 's/^layout = .*/layout = "ascii-cava"/' "$C/niruui/lock.toml"
+    sed -i '1a scene = "ready"' "$C/niruui/screensaver.toml"; sleep 0.6
+    show niruscreensaver:follow_lock; shot "$NIRUSETTINGS_SHOTS/saver-ready-dark.png"
+    show niruscreensaver:ready.crt; shot "$NIRUSETTINGS_SHOTS/saver-ready-group-dark.png"
+    sed -i 's/^theme = .*/theme = "niru-carl-larsson"/' "$C/niruwm/config.toml"; sleep 0.6
+    show niruscreensaver:follow_lock; shot "$NIRUSETTINGS_SHOTS/saver-ready-light.png"
+    sed -i '/^scene = "ready"$/d' "$C/niruui/screensaver.toml"
+    sed -i 's/^theme = .*/theme = "niru-nord"/' "$C/niruwm/config.toml"; sleep 0.6
     echo "screenshots in $NIRUSETTINGS_SHOTS"
 fi
 
@@ -666,4 +701,34 @@ xdotool windowfocus --sync "$W"
 k ctrl+q
 sleep 0.5
 kill -0 "$A" 2>/dev/null && fail "Ctrl+Q did not quit"
+
+# The lock preview with NIRULOCK 0.49: the settings as they stand here, in
+# a file of their own; from the picker, with the highlighted layout.
+stand nirulock 'case "$1" in
+--preview) [ "$2" = --config-file ] || exit 9; cp "$3" "'"$SB"'/preview-$(ls "'"$SB"'" | grep -c "^preview-").toml" ;;
+*) echo "NIRULOCK 0.49.0" ;;
+esac'
+NIRUSETTINGS_TRACE=1 "$BIN" lock 2>"$SB/err" &
+A=$!
+PIDS="$PIDS $A"
+wait_for 'trace|version|nirulock|0.49.0' 80
+W=$(xdotool search --pid "$A" | head -1)
+xdotool windowfocus --sync "$W"
+NIRUSETTINGS_TRACE=1 "$BIN" --show nirulock:layout 2>"$SB/err2" || fail "--show layout"
+wait_for 'trace|show|nirulock:layout|'
+k p
+wait_for 'trace|spawned|nirulock --preview --config-file '
+n=0; while [ ! -s "$SB/preview-0.toml" ] && [ $n -lt 30 ]; do sleep 0.1; n=$((n + 1)); done
+grep -q '^layout = "ascii-cava"$' "$SB/preview-0.toml" || fail "the preview file lacks the layout"
+grep -q '^enabled = false' "$SB/preview-0.toml" || fail "the preview file lacks the other settings"
+k Return
+wait_for 'trace|picker|nirulock:layout'
+k Down p
+n=0; while [ ! -s "$SB/preview-1.toml" ] && [ $n -lt 30 ]; do sleep 0.1; n=$((n + 1)); done
+grep -q '^layout = "ascii"$' "$SB/preview-1.toml" || fail "the picker preview is not the highlighted layout"
+grep -q '^layout = "ascii-cava"$' "$C/niruui/lock.toml" || fail "the preview changed the real file"
+k Escape
+k ctrl+q
+sleep 0.5
+echo "lock preview ok"
 echo PASS

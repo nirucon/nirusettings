@@ -35,6 +35,7 @@ choices = [
   { value = "haxxrain", help = "NIRUX haxxrain: binary rain in the theme accent behind the chrome NIRUX logo, which moves now and then; silent (NIRUSCREENSAVER 0.27 or newer)", since = "0.27" },
   { value = "haxxrain-calm", help = "NIRUX haxxrain calm: the binary rain and the chrome NIRUX logo with the clock under it, no text gliding by; silent (NIRUSCREENSAVER 0.29 or newer)", since = "0.29" },
   { value = "afkclock", help = "NIRUX afkclock: a big segment clock in dim phosphor, the time away under it, the NIRUX logo above; silent, near-zero CPU (NIRUSCREENSAVER 0.31 or newer)", since = "0.31" },
+  { value = "ready", help = "NIRUX ready: the lock's ready layout, an 8-bit home computer start screen that slowly types LIST and RUN: the clock, the time away and the day's Hávamál line; silent, near-zero CPU (NIRUSCREENSAVER 0.32 or newer)", since = "0.32" },
   { value = "shuffle", help = "one of the shuffle scenes, a new pick every time" },
 ]
 default = "clock"
@@ -42,6 +43,16 @@ section = "Screensaver"
 group = "Scene"
 label = "Scene"
 help = "What the screensaver shows."
+
+[[setting]]
+key = "follow_lock"
+type = "bool"
+default = false
+since = "0.32"
+section = "Screensaver"
+group = "Scene"
+label = "Screensaver follows the lock's look"
+help = "On: when the lock screen's layout has a matching scene (ascii, hifi, board, noir, haxxrain, haxxrain-calm, afkclock, ready), the screensaver shows that scene with the lock's own settings for it, so the change to the lock is seamless. Other layouts: the scene above. Off by default."
 
 [[setting]]
 key = "shuffle"
@@ -60,10 +71,12 @@ choices = [
   { value = "haxxrain", since = "0.27" },
   { value = "haxxrain-calm", since = "0.29" },
   { value = "afkclock", since = "0.31" },
+  { value = "ready", since = "0.32" },
 ]
 default = ["clock", "photos", "dark"]
 section = "Screensaver"
 group = "Scene"
+visible_when = { key = "scene", in = ["shuffle"] }
 label = "Shuffle between"
 help = "The scenes the shuffle scene picks from (at least one)."
 
@@ -74,6 +87,10 @@ pattern = "nonempty"
 default = "~/Pictures/Wallpapers/NIRU"
 section = "Screensaver"
 group = "Scene"
+visible_when = [
+  { key = "scene", in = ["photos"] },
+  { key = "shuffle", in = ["photos"], and = { key = "scene", in = ["shuffle"] } },
+]
 label = "Photo folder"
 help = "PNG and JPEG pictures, two folder levels deep."
 
@@ -87,6 +104,10 @@ unit = "s"
 default = 20
 section = "Screensaver"
 group = "Scene"
+visible_when = [
+  { key = "scene", in = ["photos"] },
+  { key = "shuffle", in = ["photos"], and = { key = "scene", in = ["shuffle"] } },
+]
 label = "Seconds per photo"
 help = "How long each photo stays (5 to 3600)."
 
@@ -97,6 +118,10 @@ choices = ["cava", "minimal", "terminal", "runic", "corner"]
 default = "cava"
 section = "Screensaver"
 group = "Clock scene"
+visible_when = [
+  { key = "scene", in = ["clock", "photos"] },
+  { key = "shuffle", in = ["clock", "photos"], and = { key = "scene", in = ["shuffle"] } },
+]
 label = "Layout"
 help = "The clock scene's layout. cava visualises system audio through CAVA."
 
@@ -113,6 +138,10 @@ choices = [
 default = "auto"
 section = "Screensaver"
 group = "Clock scene"
+visible_when = [
+  { key = "scene", in = ["clock", "photos"] },
+  { key = "shuffle", in = ["clock", "photos"], and = { key = "scene", in = ["shuffle"] } },
+]
 label = "Spectrum or quotes"
 help = "What the cava layout shows where the spectrum is drawn."
 
@@ -128,6 +157,10 @@ default = "auto"
 since = "0.23"
 section = "Screensaver"
 group = "Clock scene"
+visible_when = [
+  { key = "scene", in = ["clock", "photos"] },
+  { key = "shuffle", in = ["clock", "photos"], and = { key = "scene", in = ["shuffle"] } },
+]
 label = "Spectrum source"
 help = "Where the spectrum comes from. auto uses NIRUAUVI's shared analysis (one capture for every visualiser, nothing in silence) when it is installed, else CAVA."
 
@@ -143,6 +176,10 @@ default = "calm"
 since = "0.24"
 section = "Screensaver"
 group = "Clock scene"
+visible_when = [
+  { key = "scene", in = ["clock", "photos"] },
+  { key = "shuffle", in = ["clock", "photos"], and = { key = "scene", in = ["shuffle"] } },
+]
 label = "Spectrum motion"
 help = "How NIRUAUVI's spectrum moves (NIRUSCREENSAVER); CAVA keeps its own smoothing."
 
@@ -152,6 +189,10 @@ type = "bool"
 default = true
 section = "Screensaver"
 group = "Clock scene"
+visible_when = [
+  { key = "scene", in = ["clock", "photos"] },
+  { key = "shuffle", in = ["clock", "photos"], and = { key = "scene", in = ["shuffle"] } },
+]
 label = "Spectrum"
 help = "Off means no spectrum and no quotes."
 
@@ -163,6 +204,10 @@ max_items = 64
 default = ["*"]
 section = "Screensaver"
 group = "Clock scene"
+visible_when = [
+  { key = "scene", in = ["clock", "photos"] },
+  { key = "shuffle", in = ["clock", "photos"], and = { key = "scene", in = ["shuffle"] } },
+]
 label = "Quote collections"
 help = "Names in ~/.config/niru/quotes/, comma separated; * matches anything."
 
@@ -172,6 +217,10 @@ type = "bool"
 default = true
 section = "Screensaver"
 group = "Clock scene"
+visible_when = [
+  { key = "scene", in = ["clock", "photos"] },
+  { key = "shuffle", in = ["clock", "photos"], and = { key = "scene", in = ["shuffle"] } },
+]
 label = "Show the playing track"
 help = "Artist and title of the playing player under the spectrum (needs playerctl)."
 
@@ -185,6 +234,10 @@ unit = "px"
 default = 88.0
 section = "Screensaver"
 group = "Clock scene"
+visible_when = [
+  { key = "scene", in = ["clock", "photos"] },
+  { key = "shuffle", in = ["clock", "photos"], and = { key = "scene", in = ["shuffle"] } },
+]
 label = "Clock size"
 help = "Size of the large clock (8 to 800)."
 
@@ -198,6 +251,10 @@ unit = "px"
 default = 22.0
 section = "Screensaver"
 group = "Clock scene"
+visible_when = [
+  { key = "scene", in = ["clock", "photos"] },
+  { key = "shuffle", in = ["clock", "photos"], and = { key = "scene", in = ["shuffle"] } },
+]
 label = "Font size"
 help = "Size of the other text (8 to 400)."
 
@@ -207,6 +264,10 @@ type = "path"
 optional = true
 section = "Screensaver"
 group = "Clock scene"
+visible_when = [
+  { key = "scene", in = ["clock", "photos"] },
+  { key = "shuffle", in = ["clock", "photos"], and = { key = "scene", in = ["shuffle"] } },
+]
 label = "Font file"
 help = "A .ttf or .otf file. Empty uses the NIRUX appearance font."
 
@@ -216,6 +277,10 @@ type = "path"
 optional = true
 section = "Screensaver"
 group = "Clock scene"
+visible_when = [
+  { key = "scene", in = ["clock", "photos"] },
+  { key = "shuffle", in = ["clock", "photos"], and = { key = "scene", in = ["shuffle"] } },
+]
 label = "Rune font"
 help = "A font with runes for the runic layout. Without one the ornament is left out."
 
@@ -226,6 +291,10 @@ default = true
 since = "0.26"
 section = "Screensaver"
 group = "Clock scene"
+visible_when = [
+  { key = "scene", in = ["clock", "photos"] },
+  { key = "shuffle", in = ["clock", "photos"], and = { key = "scene", in = ["shuffle"] } },
+]
 label = "Hávamál stanza in runes"
 help = "The runic layout carves a Hávamál stanza in Nirufont Elderfuthark Carved over its Latin text, a new one every five minutes; plain text without that font. Off: only the ornamental rune row (NIRUSCREENSAVER 0.26 or newer)."
 
@@ -292,6 +361,10 @@ default = "vfd"
 since = "0.31"
 section = "Screensaver"
 group = "afkclock scene"
+visible_when = [
+  { key = "scene", in = ["afkclock"] },
+  { key = "shuffle", in = ["afkclock"], and = { key = "scene", in = ["shuffle"] } },
+]
 label = "Clock style"
 help = "How the afkclock scene's big clock looks: vfd (cyan green, the default), amber, flip (split-flap cards that turn on the minute) or accent (the theme's accent)."
 
@@ -302,8 +375,128 @@ default = true
 since = "0.31"
 section = "Screensaver"
 group = "afkclock scene"
+visible_when = [
+  { key = "scene", in = ["afkclock"] },
+  { key = "shuffle", in = ["afkclock"], and = { key = "scene", in = ["shuffle"] } },
+]
 label = "Show the time away"
 help = "On (the default): AFK HH:MM under the clock, the time since the last input. Off hides it."
+
+[[setting]]
+key = "ready.palette"
+type = "enum"
+choices = [
+  { value = "theme", help = "the theme: the border in its accent, the screen in its dark background, the text in its foreground (the default)" },
+  { value = "classic", help = "light blue text on dark blue in a light blue border" },
+  { value = "amber", help = "amber phosphor on near black" },
+  { value = "green", help = "green phosphor on near black" },
+  { value = "mono", help = "light grey on black" },
+]
+default = "theme"
+since = "0.32"
+section = "Screensaver"
+group = "ready scene"
+visible_when = [
+  { key = "scene", in = ["ready"] },
+  { key = "shuffle", in = ["ready"], and = { key = "scene", in = ["shuffle"] } },
+]
+label = "Colours"
+help = "The ready scene's colours: theme (follows the NIRUX theme, the default), classic (light blue on dark blue), amber, green or mono."
+
+[[setting]]
+key = "ready.border"
+type = "enum"
+choices = [
+  { value = "wide", help = "a wide border around the text screen (the default)" },
+  { value = "narrow", help = "a narrow border" },
+  { value = "off", help = "the text screen fills the monitor" },
+]
+default = "wide"
+since = "0.32"
+section = "Screensaver"
+group = "ready scene"
+visible_when = [
+  { key = "scene", in = ["ready"] },
+  { key = "shuffle", in = ["ready"], and = { key = "scene", in = ["shuffle"] } },
+]
+label = "Border"
+help = "How wide the border around the text screen is: wide (the default), narrow or off."
+
+[[setting]]
+key = "ready.crt"
+type = "enum"
+choices = [
+  { value = "subtle", help = "light scanlines and a slightly curved picture (the default)" },
+  { value = "strong", help = "deeper scanlines and more curvature" },
+  { value = "off", help = "a flat, sharp picture" },
+]
+default = "subtle"
+since = "0.32"
+section = "Screensaver"
+group = "ready scene"
+visible_when = [
+  { key = "scene", in = ["ready"] },
+  { key = "shuffle", in = ["ready"], and = { key = "scene", in = ["shuffle"] } },
+]
+label = "CRT look"
+help = "Scanlines and a curved tube: subtle (the default), strong or off."
+
+[[setting]]
+key = "ready.logo"
+type = "bool"
+default = true
+since = "0.32"
+section = "Screensaver"
+group = "ready scene"
+visible_when = [
+  { key = "scene", in = ["ready"] },
+  { key = "shuffle", in = ["ready"], and = { key = "scene", in = ["shuffle"] } },
+]
+label = "NIRUX logo"
+help = "On (the default): the NIRUX logo in block graphics at the top of the screen."
+
+[[setting]]
+key = "ready.afk"
+type = "bool"
+default = true
+since = "0.32"
+section = "Screensaver"
+group = "ready scene"
+visible_when = [
+  { key = "scene", in = ["ready"] },
+  { key = "shuffle", in = ["ready"], and = { key = "scene", in = ["shuffle"] } },
+]
+label = "Show the time away"
+help = "On (the default): AFK HH:MM under the clock the program prints, the time since the last input."
+
+[[setting]]
+key = "ready.banner"
+type = "string"
+max = 38
+default = ""
+since = "0.32"
+section = "Screensaver"
+group = "ready scene"
+visible_when = [
+  { key = "scene", in = ["ready"] },
+  { key = "shuffle", in = ["ready"], and = { key = "scene", in = ["shuffle"] } },
+]
+label = "Banner"
+help = "The start line at the top, at most 38 characters. Empty (the default): **** NIRUX BASIC V0.15 **** with NIRUX's version."
+
+[[setting]]
+key = "ready.real_figures"
+type = "bool"
+default = false
+since = "0.32"
+section = "Screensaver"
+group = "ready scene"
+visible_when = [
+  { key = "scene", in = ["ready"] },
+  { key = "shuffle", in = ["ready"], and = { key = "scene", in = ["shuffle"] } },
+]
+label = "Real figures"
+help = "On: the memory line shows this computer's real memory and what is free, and the uptime. Off (the default): the classic 64K line."
 
 [[setting]]
 key = "palette.background"

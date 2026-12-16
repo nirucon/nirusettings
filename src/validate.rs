@@ -49,6 +49,11 @@ pub fn value(st: &Setting, v: &Value, dynamic: &[String]) -> Result<(), String> 
             if st.kind == Kind::Colour {
                 pattern("hex", s)?;
             }
+            if let (Kind::String, Some(max)) = (st.kind, st.max) {
+                if s.chars().count() as f64 > max {
+                    return Err(format!("must be at most {max} characters"));
+                }
+            }
             if let Some(p) = &st.pattern {
                 pattern(p, s)?;
             }

@@ -77,7 +77,7 @@ all run for every change to that file.
 | `group` | A heading inside the section. |
 | `default` | The value the component uses when the key is absent. Required unless `optional`. It is checked against the setting's own rules. |
 | `optional` | The key may be absent with no default ("unset"). Clearing the value removes the key. |
-| `min`, `max`, `step`, `unit` | Numbers: the allowed range, what + and - change, and a unit shown after the value. |
+| `min`, `max`, `step`, `unit` | Numbers: the allowed range, what + and - change, and a unit shown after the value. For a `string`, `max` is the most characters it may have. |
 | `choices` | Enums and lists of enums: a list of values (`["top", "bottom"]`) or of tables `{ value = 1, label = "numbers", help = "..." }`. Values may be strings or numbers. |
 | `choices_from` | Choices read at run time instead: `themes` (NIRUWM's built-in themes and `~/.config/niruwm/themes/*.toml`). |
 | `item` | Lists: `string` (the default) or `enum` (each item one of `choices`). |
@@ -90,7 +90,10 @@ all run for every change to that file.
 | `also_set` | Other keys written with this one, every time: `{ "bar.follow_default_modules" = false }` keeps `nirux update` from replacing a module list you arranged. |
 | `no_reset` | No reset to the default (NIRUX writes a better value than the component's built-in default, such as its own terminal). |
 | `read_only` | Shown, never changed. |
-| `preview` | A command that shows a value without choosing it, an argument list in which `{value}` is the value: `["niruscreensaver", "--preview", "{value}"]`. `p` runs it for the setting, the highlighted choice in the picker or the highlighted item of a list, and a Preview row follows the setting. |
+| `preview` | A command that shows a value without choosing it, an argument list in which `{value}` is the value: `["niruscreensaver", "--preview", "{value}"]`. `{file}` is the setting's file as it stands in the window, with the previewed value, written to a private file of its own (`$XDG_RUNTIME_DIR/nirusettings-preview-USER/COMPONENT.toml`): `["nirulock", "--preview", "--config-file", "{file}"]`. `p` runs it for the setting, the highlighted choice in the picker or the highlighted item of a list, and a Preview row follows the setting. |
+| `preview_label` | The words of the Preview row (default "Preview: show the *label* now"). |
+| `preview_since` | The version of the program that first has the `preview` command (`"0.49"`). With an older one installed, `p` says so instead of running it. |
+| `visible_when` | Show the setting only when a condition holds, so the settings of one layout or scene stay hidden while another one is chosen. A table `{ key = "layout", in = ["ready"] }` or a list of them (any one holding is enough). `key` is a setting of the same schema, or of `component` when given (`{ component = "niruscreensaver", key = "scene", in = ["board"] }`); `in` lists values from its choices (`true`/`false` for a bool). A list setting holds when one of its items is in `in`. `and = { ... }` adds a condition that must hold as well: `{ key = "shuffle", in = ["ready"], and = { key = "scene", in = ["shuffle"] } }`. The value in effect counts (the default when the file has none). Hidden settings are still found by search and kept as they are; a note at the end of the section says how many are hidden. Schemas without it behave as before; a condition that names a missing setting or value is reported as a warning. |
 | `editor` | Lists: a dedicated editor with one entry per workspace. `workspaces-icons` shows workspace 1 to 10 with the glyph each entry draws (a role such as `web` or `teams`, a Nirufont icon name or one glyph; Left/Right go through the offered names, Return picks one from a list with previews, `e` types one), `workspaces-words` one word each. An empty entry is the workspace number. |
 
 ## Lists of tables

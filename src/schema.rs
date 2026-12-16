@@ -306,6 +306,118 @@ pub struct Setting {
     /// `workspaces-words` (one short word per workspace).
     #[serde(default)]
     pub editor: Option<String>,
+    /// The words of the Preview row ("Preview: show the layout now (p)"
+    /// when not given).
+    #[serde(default)]
+    pub preview_label: Option<String>,
+    /// The program version that first has the preview command; an older
+    /// one gets a message instead of the command.
+    #[serde(default)]
+    pub preview_since: Option<String>,
+    /// Shown only when one of these holds (none: always shown). A setting
+    /// of one layout or scene is hidden while another one is chosen.
+    #[serde(default, deserialize_with = "conditions")]
+    pub visible_when: Vec<Cond>,
+}
+
+/// A condition of `visible_when`: the value of setting `key` (of
+/// `component`, default this schema's) is one of `in`; for a list, one of
+/// its items is. With `and`, that condition must hold as well.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Cond {
+    #[serde(default)]
+    pub component: Option<String>,
+    pub key: String,
+    #[serde(rename = "in")]
+    pub values: Vec<toml::Value>,
+    #[serde(default)]
+    pub and: Option<Box<Cond>>,
+}
+
+impl Cond {
+    /// Whether the condition holds, with `value_of(component, key)` giving
+    /// a setting's value in effect (the default when the file has none).
+    pub fn holds(&self, own: &str, value_of: &dyn Fn(&str, &str) -> Option<toml::Value>) -> bool {
+        let component = self.component.as_deref().unwrap_or(own);
+        let ok = match value_of(component, &self.key) {
+            Some(toml::Value::Array(items)) => items.iter().any(|i| self.values.contains(i)),
+            Some(v) => self.values.contains(&v),
+            None => false,
+        };
+        ok && self.and.as_ref().is_none_or(|c| c.holds(own, value_of))
+    }
+}
+
+/// Whether a setting is shown: no conditions, or one of them holds.
+pub fn visible(
+    conds: &[Cond],
+    own: &str,
+    value_of: &dyn Fn(&str, &str) -> Option<toml::Value>,
+) -> bool {
+    conds.is_empty() || conds.iter().any(|c| c.holds(own, value_of))
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum RawWhen {
+    One(Cond),
+    Any(Vec<Cond>),
+}
+
+fn conditions<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Cond>, D::Error> {
+    Ok(match RawWhen::deserialize(d)? {
+        RawWhen::One(c) => vec![c],
+        RawWhen::Any(v) => v,
+    })
+}
+
+/// Check the `visible_when` conditions of every schema against the others:
+/// each names a setting that exists, and values that setting can take.
+pub fn check_conditions(schemas: &[Schema]) -> Vec<String> {
+    let mut out = Vec::new();
+    for s in schemas {
+        for st in &s.settings {
+            let mut todo: Vec<&Cond> = st.visible_when.iter().collect();
+            while let Some(c) = todo.pop() {
+                if let Some(a) = &c.and {
+                    todo.push(a);
+                }
+                let comp = c.component.as_deref().unwrap_or(&s.component);
+                let at = |m: &str| {
+                    format!(
+                        "{}: setting {}: visible_when {comp}.{}: {m}",
+                        s.component, st.key, c.key
+                    )
+                };
+                if c.values.is_empty() {
+                    out.push(at("`in` is empty"));
+                    continue;
+                }
+                let Some(target) = schemas
+                    .iter()
+                    .filter(|x| x.component == comp)
+                    .flat_map(|x| x.settings.iter())
+                    .find(|t| t.key == c.key)
+                else {
+                    out.push(at("no such setting"));
+                    continue;
+                };
+                if target.choices.is_empty() {
+                    if !matches!(target.kind, Kind::Bool) {
+                        out.push(at("names a setting without choices"));
+                    }
+                    continue;
+                }
+                for v in &c.values {
+                    if !target.choices.iter().any(|ch| &ch.value == v) {
+                        out.push(at(&format!("{} is not one of its choices", plain(v))));
+                    }
+                }
+            }
+        }
+    }
+    out
 }
 
 /// The list editors a setting may name (`editor`).
@@ -505,6 +617,9 @@ impl<'de> Deserialize<'de> for Field {
                 no_reset: false,
                 preview: Vec::new(),
                 editor: None,
+                preview_label: None,
+                preview_since: None,
+                visible_when: Vec::new(),
             },
             required: r.required,
             offset: r.offset,
@@ -699,6 +814,7 @@ pub fn load_with(dir: Option<&Path>) -> (Vec<Schema>, Vec<String>) {
             Err(e) => warnings.push(e),
         }
     }
+    warnings.extend(check_conditions(&out));
     (out, warnings)
 }
 
@@ -830,6 +946,141 @@ mod tests {
         assert!(extras_with(None).len() >= 10);
         let sw = parse_switches(SWITCHES).unwrap_or_else(|e| panic!("{e}"));
         assert!(sw.iter().any(|s| s.id == "nirux:autoupdate"));
+    }
+
+    #[test]
+    fn the_builtin_conditions_name_real_settings_and_values() {
+        let (schemas, warnings) = builtin();
+        assert!(warnings.is_empty(), "{warnings:?}");
+        assert!(check_conditions(&schemas).is_empty());
+        let lock = schemas.iter().find(|s| s.component == "nirulock").unwrap();
+        let ready = lock.settings.iter().find(|s| s.key == "ready.crt").unwrap();
+        assert_eq!(ready.visible_when.len(), 1);
+        let layout = lock.settings.iter().find(|s| s.key == "layout").unwrap();
+        assert!(layout.preview.iter().any(|a| a == "{file}"));
+        assert_eq!(layout.preview_since.as_deref(), Some("0.49"));
+    }
+
+    const WHEN: &str = r#"
+format = 1
+component = "demo"
+name = "DEMO"
+file = "demo.toml"
+apply = "next"
+[modes.next]
+says = "later"
+
+[[setting]]
+key = "scene"
+type = "enum"
+choices = ["a", "b", "shuffle"]
+default = "a"
+section = "Screensaver"
+label = "Scene"
+
+[[setting]]
+key = "shuffle"
+type = "list"
+item = "enum"
+choices = ["a", "b"]
+default = ["a"]
+section = "Screensaver"
+label = "Shuffle"
+visible_when = { key = "scene", in = ["shuffle"] }
+
+[[setting]]
+key = "b.style"
+type = "bool"
+default = true
+section = "Screensaver"
+label = "Style of b"
+visible_when = [
+  { key = "scene", in = ["b"] },
+  { key = "shuffle", in = ["b"], and = { key = "scene", in = ["shuffle"] } },
+]
+
+[[setting]]
+key = "plain"
+type = "bool"
+default = true
+section = "Screensaver"
+label = "Always"
+"#;
+
+    fn shown(s: &Schema, key: &str, values: &[(&str, toml::Value)]) -> bool {
+        let st = s.settings.iter().find(|x| x.key == key).unwrap();
+        let value_of = |c: &str, k: &str| {
+            assert_eq!(c, "demo");
+            values
+                .iter()
+                .find(|(n, _)| *n == k)
+                .map(|(_, v)| v.clone())
+                .or_else(|| s.settings.iter().find(|x| x.key == k)?.default.clone())
+        };
+        visible(&st.visible_when, "demo", &value_of)
+    }
+
+    #[test]
+    fn visible_when_one_condition_a_list_and_and() {
+        let s = parse("demo.toml", WHEN).unwrap();
+        assert!(check_conditions(std::slice::from_ref(&s)).is_empty());
+        let str_ = |x: &str| toml::Value::String(x.into());
+        let list = |x: &[&str]| toml::Value::Array(x.iter().map(|v| str_(v)).collect());
+        // No conditions: always shown.
+        assert!(shown(&s, "plain", &[]));
+        // The default scene a: neither the shuffle list nor b's style.
+        assert!(!shown(&s, "shuffle", &[]));
+        assert!(!shown(&s, "b.style", &[]));
+        assert!(shown(&s, "b.style", &[("scene", str_("b"))]));
+        // Shuffle: the list, and b's style only while b is in it.
+        let sh = ("scene", str_("shuffle"));
+        assert!(shown(&s, "shuffle", std::slice::from_ref(&sh)));
+        assert!(!shown(
+            &s,
+            "b.style",
+            &[sh.clone(), ("shuffle", list(&["a"]))]
+        ));
+        assert!(shown(&s, "b.style", &[sh, ("shuffle", list(&["a", "b"]))]));
+        // b in the list without shuffle chosen: hidden (the `and`).
+        assert!(!shown(&s, "b.style", &[("shuffle", list(&["b"]))]));
+    }
+
+    #[test]
+    fn visible_when_is_checked() {
+        let bad_key = WHEN.replace(
+            r#"visible_when = { key = "scene", in = ["shuffle"] }"#,
+            r#"visible_when = { key = "nope", in = ["x"] }"#,
+        );
+        let s = parse("demo.toml", &bad_key).unwrap();
+        let w = check_conditions(std::slice::from_ref(&s));
+        assert!(w.iter().any(|w| w.contains("no such setting")), "{w:?}");
+        let bad_value = WHEN.replace(
+            r#"in = ["shuffle"] }
+"#,
+            r#"in = ["zzz"] }
+"#,
+        );
+        let s = parse("demo.toml", &bad_value).unwrap();
+        let w = check_conditions(std::slice::from_ref(&s));
+        assert!(
+            w.iter()
+                .any(|w| w.contains("zzz is not one of its choices")),
+            "{w:?}"
+        );
+        // Unknown keys in a condition are refused by the parser.
+        let unknown = WHEN.replace(
+            r#"{ key = "scene", in = ["b"] }"#,
+            r#"{ key = "scene", in = ["b"], or = 1 }"#,
+        );
+        assert!(parse("demo.toml", &unknown).is_err());
+        // A schema without visible_when parses as before.
+        let old = WHEN
+            .lines()
+            .filter(|l| !l.contains("visible_when") && !l.starts_with("  {") && *l != "]")
+            .collect::<Vec<_>>()
+            .join("\n");
+        let s = parse("demo.toml", &old).unwrap();
+        assert!(s.settings.iter().all(|x| x.visible_when.is_empty()));
     }
 
     #[test]
