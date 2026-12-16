@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Lock screen: the `afkclock` layout (NIRULOCK 0.48) and an *afkclock
+  layout* group with *Clock style* (`afkclock.style`: vfd, amber, flip or
+  accent) and *Show the time away* (`afkclock.afk`).
+- Screensaver: the `afkclock` scene and shuffle choice (NIRUSCREENSAVER
+  0.31) and an *afkclock scene* group with the same two settings.
+
 ## 0.14.1 (2026-12-15)
 
 ### Fixed
