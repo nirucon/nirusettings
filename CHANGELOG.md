@@ -1,9 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.15.0 (2026-12-16)
 
 ### Added
 
+- Bar > Power hogs: *Window*, *Clear below* and *Shown at least* settings
+  for NIRUBAR 0.47's calmer `powerhog` icon (`window_seconds`, read from the
+  old `sustain_seconds` too, `clear_percent`, `min_shown_seconds`), new
+  defaults (80 % of one core, 2000 wake-ups a second, 120 s window).
+- System > Weekly report: `~/.config/nirux/report.toml` (`enabled`,
+  `notify`, `discord`) for `nirux report week` (NIRUX 0.15.34).
+- Studio > NIRUX AUDIO plugins: *Wood cheeks* (`cheeks`: walnut, ebony or
+  off) in `~/.config/nirux-audio/config.toml` (NIRUX AUDIO 0.25).
 - Lock screen: the `afkclock` layout (NIRULOCK 0.48) and an *afkclock
   layout* group with *Clock style* (`afkclock.style`: vfd, amber, flip or
   accent) and *Show the time away* (`afkclock.afk`).

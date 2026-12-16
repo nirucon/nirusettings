@@ -24,7 +24,7 @@ The built-in files are `niruwm.toml`, `nirux-appearance.toml`,
 `niruscreensaver.toml`, `nirux-sounds.toml`, `nirulogin.toml`,
 `nirux-keyboard.toml`, `niruwm-displays.toml`, `nirunotify.toml`,
 `nirulauncher.toml`, `nirux-backup.toml`, `nirux-snapshots.toml`,
-\`nirux-fleet.toml\`, \`nirux-sync.toml\`, \`nirux-tips.toml\`, \`nirux-report.toml\`, \`nirux-browser.toml\` and \`nirux-audio.toml\`, in the
+`nirux-fleet.toml`, `nirux-sync.toml`, `nirux-tips.toml`, `nirux-report.toml`, `nirux-browser.toml` and `nirux-audio.toml`, in the
 order their settings are listed.
 `extras.toml` describes the extras for the Extras view, and
 `switches.toml` the switches (see below).
