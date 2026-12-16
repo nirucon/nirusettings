@@ -1,0 +1,39 @@
+# NIRUSETTINGS schema (format 1): the NIRUX weekly report (nirux report,
+# manual chapter 11). Written from nirux src/91-report.sh (NIRUX 0.15.34).
+format = 1
+component = "nirux-report"
+name = "NIRUX weekly report"
+file = "nirux/report.toml"
+new_file = "# NIRUX weekly report (nirux report week, manual chapter 11). Written by NIRUSETTINGS.\n"
+binary = "nirux"
+apply = "next"
+
+[modes.next]
+says = "used by the next weekly report (Monday morning)"
+
+[[setting]]
+key = "report.enabled"
+type = "bool"
+default = true
+section = "System"
+group = "Weekly report"
+label = "Weekly report"
+help = "Every Monday morning this computer sums up its week: battery health, power hogs, meeting and focus time, crashes, boot to desktop, disk and updates. Only numbers, mode names and program names; never window titles or file names."
+
+[[setting]]
+key = "report.notify"
+type = "bool"
+default = true
+section = "System"
+group = "Weekly report"
+label = "Monday notification"
+help = "Show the report as a notification on Monday morning (or at the first login or wake-up after it). nirux report week shows it at any time."
+
+[[setting]]
+key = "report.discord"
+type = "bool"
+default = true
+section = "System"
+group = "Weekly report"
+label = "Include in the Discord post"
+help = "Include this computer in the combined weekly post yggdrasil makes on Monday morning, and let it post its own report when yggdrasil cannot (fallback). Off: this computer is left out of both."
