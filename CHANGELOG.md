@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.18.0 (2026-12-18)
+## 0.18.1 (2026-12-18)
+
+0.18.0 was tagged, but its release stopped: `nirux-app` did not name the
+new schema. 0.18.1 is the same with that line.
 
 ### Added
 
