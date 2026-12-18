@@ -846,7 +846,7 @@ impl SettingsApp {
                 job: 0,
             });
         }
-        let apply = cli::table_mode(&self.store, t).run.clone();
+        let apply = cli::table_mode(&self.store, t).command();
         self.queue(fi, vec![change], apply, None, Some(t));
         self.status(format!("{} · saving...", tb.label), Tone::Info);
         true

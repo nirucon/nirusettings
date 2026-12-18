@@ -1356,7 +1356,7 @@ impl SettingsApp {
                 job: 0,
             });
         }
-        let apply = cli::apply_mode(&self.store, e).run.clone();
+        let apply = cli::apply_mode(&self.store, e).command();
         self.queue(fi, changes, apply, Some(e), None);
         let shown = v
             .as_ref()

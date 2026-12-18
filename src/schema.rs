@@ -435,6 +435,21 @@ pub struct Apply {
     /// restart, the next lock, the next login...
     #[serde(default)]
     pub live: bool,
+    /// `run` belongs to a program that may not be installed (an extra):
+    /// then it is skipped quietly instead of reported as not applied.
+    #[serde(default)]
+    pub optional: bool,
+}
+
+impl Apply {
+    /// The command to run after a write: `run`, or none when it is
+    /// optional and its program is not installed.
+    pub fn command(&self) -> Vec<String> {
+        match self.run.first() {
+            Some(p) if self.optional && crate::paths::which(p).is_none() => Vec::new(),
+            _ => self.run.clone(),
+        }
+    }
 }
 
 #[derive(Clone, Debug, Deserialize)]

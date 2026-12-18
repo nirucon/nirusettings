@@ -46,6 +46,8 @@ apply = "next"                     # the default apply mode of the settings
 says = "takes effect the next time the screen locks"
 live = false                       # true: the change is visible at once
 # run = ["niructl", "reload"]      # optional: run after every write
+# optional = true                  # run's program may be missing (an extra):
+#                                  # then it is skipped quietly
 
 [[setting]]
 key = "pause_music.track_seconds"  # dotted path in the file

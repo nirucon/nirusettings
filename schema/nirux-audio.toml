@@ -2,7 +2,9 @@
 # Written from nirux-audio crates/niruaudio/src/gui/settings.rs and
 # gui/cheeks.rs (nirux-audio 0.25). Every plugin window shares
 # ~/.config/nirux-audio/config.toml and reads it again when it changes, so
-# open plugin windows follow at once. The plugins rewrite the whole file
+# open plugin windows follow at once. The cheeks setting also rebuilds the
+# REAPER theme NIRUX Studio Wood in the same wood (nirux-reapertheme 0.5
+# sync-wood; skipped when that extra is not installed). The plugins rewrite the whole file
 # when their scale changes: keep every key on its own line at the top level.
 format = 1
 component = "nirux-audio"
@@ -16,6 +18,12 @@ apply = "watch"
 says = "applied: open plugin windows follow at once"
 live = true
 
+[modes.wood]
+run = ["nirux-reapertheme", "sync-wood", "--quiet"]
+optional = true
+says = "applied: open plugin windows follow at once (and the REAPER theme NIRUX Studio Wood, when it is installed)"
+live = true
+
 [[setting]]
 key = "cheeks"
 type = "enum"
@@ -25,8 +33,9 @@ choices = [
   { value = "off", help = "no cheeks: the window is only the panel" },
 ]
 default = "walnut"
+apply = "wood"
 section = "Studio"
 group = "NIRUX AUDIO plugins"
 label = "Wood cheeks"
-help = "Narrow wooden side pieces outside every plugin's panel (not NIRUDAMB, which has its own); the panel and its controls never move."
+help = "Narrow wooden side pieces outside every plugin's panel (not NIRUDAMB, which has its own); the panel and its controls never move. The REAPER theme NIRUX Studio Wood follows."
 since = "0.25"

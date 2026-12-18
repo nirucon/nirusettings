@@ -296,7 +296,7 @@ pub fn write_table(store: &mut Store, t: usize, items: Vec<toml::Table>) -> Resu
     }
     let change = store.table_change(t, &items);
     let mode = table_mode(store, t).clone();
-    let job = job_for_file(store, fi, vec![change], std::slice::from_ref(&mode.run), 1);
+    let job = job_for_file(store, fi, vec![change], &[mode.command()], 1);
     let done = Writer::default().run(&job);
     if let Some(err) = done.error {
         return Err(err);
@@ -509,7 +509,7 @@ pub fn apply_mode(store: &Store, e: usize) -> &schema::Apply {
 pub fn job_for(store: &Store, e: usize, value: Option<toml::Value>, id: u64) -> Job {
     let changes = store.changes_for(e, value);
     let fi = store.entries[e].file;
-    job_for_file(store, fi, changes, &[apply_mode(store, e).run.clone()], id)
+    job_for_file(store, fi, changes, &[apply_mode(store, e).command()], id)
 }
 
 /// A write job for file `fi` with every checker of every schema of it.

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.17.0 (2026-12-18)
+
+### Added
+
+- Studio, NIRUX AUDIO plugins, *Wood cheeks* also rebuilds the REAPER
+  theme NIRUX Studio Wood in the new wood (walnut, ebony or none): after
+  the file is written it runs `nirux-reapertheme sync-wood --quiet`
+  (nirux-reapertheme 0.5), which writes only the NIRUX Studio Wood theme
+  files and never touches REAPER; a running REAPER shows the new wood the
+  next time the theme is loaded, and nirux-reapertheme says so in a
+  notification. Open plugin windows follow at once, as before.
+- The schema format's `optional` in an apply mode: its `run` program may
+  not be installed (an extra), and is then skipped quietly instead of
+  reported as "not applied yet".
+
 ## 0.16.0 (2026-12-16)
 
 ### Added
