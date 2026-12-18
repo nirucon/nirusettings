@@ -1,0 +1,40 @@
+# NIRUSETTINGS schema (format 1): when the running desktop loads a NIRUX
+# update (manual chapter 11, "The desktop reloads by itself after an
+# update"). Written from niruwm src/auto_reload.rs (NIRUWM 0.52).
+format = 1
+component = "nirux-update"
+name = "NIRUX updates"
+file = "nirux/update.toml"
+new_file = "# NIRUX after an update (niructl auto-reload status, manual chapter 11). Written by NIRUSETTINGS.\n"
+binary = "niructl"
+apply = "next"
+
+[modes.next]
+says = "used at the next unlock"
+
+[[setting]]
+key = "update.auto_reload"
+type = "enum"
+choices = [
+  { value = "unlock", help = "a few seconds after the next unlock" },
+  { value = "idle", help = "after the next unlock, or after the minutes below without input" },
+  { value = "off", help = "never by itself; niructl restart-wm loads it" },
+]
+default = "unlock"
+section = "System"
+group = "Updates"
+label = "Reload after an update"
+help = "An update over SSH or at night is loaded by the desktop itself: windows, workspaces and layouts stay. Never while locked, fullscreen, in a meeting, focus, studio or game mode, or while REAPER runs."
+
+[[setting]]
+key = "update.auto_reload_idle_minutes"
+type = "int"
+min = 1
+max = 240
+unit = "min"
+default = 10
+section = "System"
+group = "Updates"
+label = "Idle minutes"
+help = "With idle: minutes without keyboard or mouse input before the desktop reloads (1 to 240)."
+visible_when = { key = "update.auto_reload", in = ["idle"] }

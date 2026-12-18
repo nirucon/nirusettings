@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.18.0 (2026-12-18)
+
+### Added
+
+- System, Updates: *Reload after an update* (`auto_reload` in
+  `~/.config/nirux/update.toml`: unlock, idle or off) and *Idle minutes*
+  (`auto_reload_idle_minutes`, 1 to 240, shown with idle). The desktop
+  loads a NIRUX update installed over SSH or at night by itself, keeping
+  every window (NIRUWM 0.52). Schema `nirux-update.toml`.
+
 ## 0.17.0 (2026-12-18)
 
 ### Added
