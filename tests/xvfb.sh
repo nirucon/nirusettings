@@ -547,14 +547,15 @@ wait_for 'trace|section|System'
 wait_for 'trace|switches|nirux:autoupdate=off,nirux:checkup=off,nirux:backup=on'
 echo "studio ok"
 
-# The screensaver preview, from the scene picker.
+# The screensaver preview, from the scene picker (it opens on the default,
+# haxxrain-calm; the next scene is afkclock).
 k 5
 k slash
 typ "scene"
 k Return
 wait_for 'trace|picker|niruscreensaver:scene'
 k Down p
-wait_for 'trace|spawned|niruscreensaver --preview photos'
+wait_for 'trace|spawned|niruscreensaver --preview afkclock'
 k Escape Escape
 echo "screensaver preview ok"
 
