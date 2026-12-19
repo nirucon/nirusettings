@@ -44,7 +44,14 @@ fn login_style_schema_gate_and_apply() {
         .collect();
     assert_eq!(
         values,
-        ["haxxrain-calm", "ascii", "classic", "chrome", "deck", "studio"]
+        [
+            "haxxrain-calm",
+            "ascii",
+            "classic",
+            "chrome",
+            "deck",
+            "studio"
+        ]
     );
     assert_eq!(
         style.preview,
@@ -53,7 +60,14 @@ fn login_style_schema_gate_and_apply() {
 
     // Validation: only the six names.
     let v = |t: &str| toml::Value::String(t.into());
-    for ok in ["haxxrain-calm", "ascii", "classic", "chrome", "deck", "studio"] {
+    for ok in [
+        "haxxrain-calm",
+        "ascii",
+        "classic",
+        "chrome",
+        "deck",
+        "studio",
+    ] {
         validate::value(style, &v(ok), &[]).unwrap();
     }
     for bad in ["vaporwave", "", "Deck;rm"] {
