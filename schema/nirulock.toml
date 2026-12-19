@@ -34,7 +34,7 @@ choices = [
   { value = "board", help = "a split-flap departure board: clock, away since, now playing, next meeting, a quote; private by default (NIRULOCK 0.42 or newer)", since = "0.42" },
   { value = "noir", help = "a 1940s film noir room in black and white: rain, blinds, a quote on the wall; silent by default (NIRULOCK 0.42 or newer)", since = "0.42" },
   { value = "haxxrain", help = "NIRUX haxxrain: binary rain in the theme accent behind the chrome NIRUX logo, plain text gliding by now and then; silent (NIRULOCK 0.44 or newer)", since = "0.44" },
-  { value = "haxxrain-calm", help = "NIRUX haxxrain calm: the binary rain and the chrome NIRUX logo without the text gliding by, the clock and the prompt under the logo; silent (NIRULOCK 0.46 or newer)", since = "0.46" },
+  { value = "haxxrain-calm", help = "NIRUX haxxrain calm: the binary rain and the chrome NIRUX logo without the text gliding by, the clock and the prompt under the logo (from 0.51 the time away under the clock); silent (NIRULOCK 0.46 or newer)", since = "0.46" },
   { value = "afkclock", help = "NIRUX afkclock: a big segment clock in dim phosphor, the time away under it (AFK 00:42), the chrome NIRUX logo and the prompt; style below; silent, near-zero CPU (NIRULOCK 0.48 or newer)", since = "0.48" },
   { value = "ready", help = "NIRUX ready: an 8-bit home computer start screen in a wide border, the NIRUX logo in block graphics, the clock as a running BASIC program and the login as a BASIC prompt; options below; silent, near-zero CPU (NIRULOCK 0.49 or newer)", since = "0.49" },
   { value = "cava", help = "a large clock above the spectrum or a quote" },

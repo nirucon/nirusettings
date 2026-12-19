@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.18.3 (2026-12-19)
+## 0.19.0 (2026-12-19)
 
 ### Added
 
@@ -8,6 +8,14 @@
   (`[battery] power_saver_below_percent`, 0 to 100 %, default 30, shown
   when the profile on battery is power-saver). On battery the laptop stays
   on balanced until the charge drops below it (NIRUWM 0.53).
+
+### Changed
+
+- Login screen style: `haxxrain-calm` (NIRULOGIN 0.8 or newer), the lock
+  screen's rain, logo and clock, is the new default and first choice, as
+  in NIRUX 0.15.46.
+- Lock screen and screensaver: the `haxxrain-calm` help names the time
+  away under the clock (NIRULOCK 0.51.0, NIRUSCREENSAVER 0.34.0).
 
 ## 0.18.2 (2026-12-19)
 

@@ -3,9 +3,10 @@
 # Change it with `nirux login style NAME`, `nirux login wallpaper on|off`
 # or NIRUSETTINGS (Appearance, Login screen).
 
-# ascii (default), classic, chrome, deck or studio. chrome, deck and studio
-# need NIRULOGIN 0.4.0 or newer; an older one shows ascii.
-style = "ascii"
+# haxxrain-calm (default: the lock screen's rain, logo and clock), ascii,
+# classic, chrome, deck or studio. chrome, deck and studio need NIRULOGIN
+# 0.4.0 or newer, haxxrain-calm 0.8.0; an older one shows ascii.
+style = "haxxrain-calm"
 
 # true: the login wallpaper, darkened, under the look.
 wallpaper = false

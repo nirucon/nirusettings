@@ -5,8 +5,8 @@
 # `nirux login sync --no-password`, which uses the one exact sudo grant NIRUX
 # installs for that file and never asks for a password (without the grant
 # the next `nirux update` applies it). The chrome, deck and studio looks are
-# new in NIRULOGIN 0.4.0; an older NIRULOGIN shows ascii for them, so they
-# are refused while it is installed.
+# new in NIRULOGIN 0.4.0 and haxxrain-calm in 0.8.0; an older NIRULOGIN shows
+# ascii for them, so they are refused while it is installed.
 format = 1
 component = "nirulogin"
 name = "NIRU Login"
@@ -24,13 +24,14 @@ key = "style"
 preview = ["nirulogin", "--preview", "--style", "{value}"]
 type = "enum"
 choices = [
-  { value = "ascii", help = "the NIRUX banner typed out above the clock and the form, like the lock screen" },
+  { value = "haxxrain-calm", help = "binary rain behind the chrome NIRUX logo and the clock, the same picture as the lock screen and the screensaver (NIRULOGIN 0.8 or newer)", since = "0.8" },
+  { value = "ascii", help = "the NIRUX banner typed out above the clock and the form" },
   { value = "classic", help = "the plain NIRUX title of the first NIRU Login" },
   { value = "chrome", help = "the NIRUX logo in chrome letters over raster bars, like the NIRUX games (NIRULOGIN 0.4 or newer)", since = "0.4" },
   { value = "deck", help = "a hi-fi front panel like NIRUX AUDIO: LCD clock and lamp buttons (NIRULOGIN 0.4 or newer)", since = "0.4" },
   { value = "studio", help = "flat and modern like the NIRUX Studio REAPER theme (NIRULOGIN 0.4 or newer)", since = "0.4" },
 ]
-default = "ascii"
+default = "haxxrain-calm"
 section = "Appearance"
 group = "Login screen"
 label = "Login screen style"
