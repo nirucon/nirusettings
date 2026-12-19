@@ -33,21 +33,27 @@ fn login_style_schema_gate_and_apply() {
     assert_eq!(style.kind, Kind::Enum);
     assert_eq!(style.section, "Appearance");
     assert_eq!(style.label, "Login screen style");
-    assert_eq!(style.default, Some(toml::Value::String("ascii".into())));
+    assert_eq!(
+        style.default,
+        Some(toml::Value::String("haxxrain-calm".into()))
+    );
     let values: Vec<String> = style
         .choices
         .iter()
         .map(|c| schema::plain(&c.value))
         .collect();
-    assert_eq!(values, ["ascii", "classic", "chrome", "deck", "studio"]);
+    assert_eq!(
+        values,
+        ["haxxrain-calm", "ascii", "classic", "chrome", "deck", "studio"]
+    );
     assert_eq!(
         style.preview,
         ["nirulogin", "--preview", "--style", "{value}"]
     );
 
-    // Validation: only the five names.
+    // Validation: only the six names.
     let v = |t: &str| toml::Value::String(t.into());
-    for ok in ["ascii", "classic", "chrome", "deck", "studio"] {
+    for ok in ["haxxrain-calm", "ascii", "classic", "chrome", "deck", "studio"] {
         validate::value(style, &v(ok), &[]).unwrap();
     }
     for bad in ["vaporwave", "", "Deck;rm"] {
@@ -59,6 +65,9 @@ fn login_style_schema_gate_and_apply() {
         assert!(style.too_new(&v(new), Some("0.4.0")).is_none(), "{new}");
     }
     assert!(style.too_new(&v("classic"), Some("0.3.1")).is_none());
+    // haxxrain-calm needs NIRULOGIN 0.8.
+    assert!(style.too_new(&v("haxxrain-calm"), Some("0.7.0")).is_some());
+    assert!(style.too_new(&v("haxxrain-calm"), Some("0.8.0")).is_none());
 
     // Apply, end to end: the file is written and NIRUX is asked to sync.
     let tmp = std::env::temp_dir().join(format!("nirusettings-login-{}", std::process::id()));
