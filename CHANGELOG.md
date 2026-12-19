@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.18.3 (2026-12-19)
+
+### Added
+
+- Window manager, Battery and power: *Power saver below*
+  (`[battery] power_saver_below_percent`, 0 to 100 %, default 30, shown
+  when the profile on battery is power-saver). On battery the laptop stays
+  on balanced until the charge drops below it (NIRUWM 0.53).
+
 ## 0.18.2 (2026-12-19)
 
 ### Changed
