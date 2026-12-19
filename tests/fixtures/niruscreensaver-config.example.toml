@@ -44,7 +44,7 @@
 #               style and time away in [afkclock] below; silent, and it
 #               draws only what changes
 #   "shuffle"   one of the scenes in `shuffle`, a new pick every time
-scene = "clock"
+scene = "haxxrain-calm"
 shuffle = ["clock", "photos", "dark"]
 # PNG and JPEG pictures, two folder levels deep. A -4k file wins over the
 # same -8k file (the NIRUX wallpaper sets).

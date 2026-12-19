@@ -38,11 +38,11 @@ choices = [
   { value = "ready", help = "NIRUX ready: the lock's ready layout, an 8-bit home computer start screen that slowly types LIST and RUN: the clock, the time away and the day's Hávamál line; silent, near-zero CPU (NIRUSCREENSAVER 0.32 or newer)", since = "0.32" },
   { value = "shuffle", help = "one of the shuffle scenes, a new pick every time" },
 ]
-default = "clock"
+default = "haxxrain-calm"
 section = "Screensaver"
 group = "Scene"
 label = "Scene"
-help = "What the screensaver shows."
+help = "What the screensaver shows. haxxrain-calm is the default from NIRUSCREENSAVER 0.33 (clock before)."
 
 [[setting]]
 key = "follow_lock"

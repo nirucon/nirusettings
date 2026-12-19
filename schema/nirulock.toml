@@ -43,14 +43,14 @@ choices = [
   { value = "runic", help = "runes around the clock" },
   { value = "corner", help = "everything in a corner" },
 ]
-default = "ascii-cava"
+default = "haxxrain-calm"
 preview = ["nirulock", "--preview", "--config-file", "{file}"]
 preview_label = "Preview: the lock screen with these settings, in a window"
 preview_since = "0.49"
 section = "Lock screen"
 group = "Look"
 label = "Layout"
-help = "ascii-cava (NIRUX ascii, the default), ascii, demo (a C64 demo, NIRULOCK 0.30), attract (NIRUX RAID, 0.31), satie (Erik Satie loading from tape, 0.32), bbs (NIRUX BBS, 0.33), hacker (the NIRUX intrusion console, 0.34), jussi (a 1950s radio broadcast with Jussi Björling, 0.35), hifi (a 1970s hi-fi rack, 0.42), board (a split-flap departure board, 0.42), noir (a film noir room, 0.42), haxxrain (NIRUX haxxrain, binary rain behind the chrome logo, 0.44), haxxrain-calm (the same without the text gliding by, 0.46), afkclock (a big segment clock with the time away, 0.48), ready (an 8-bit home computer start screen, 0.49), cava, minimal, terminal, runic or corner."
+help = "haxxrain-calm (the default from NIRULOCK 0.50), ascii-cava (NIRUX ascii, the default before 0.50), ascii, demo (a C64 demo, NIRULOCK 0.30), attract (NIRUX RAID, 0.31), satie (Erik Satie loading from tape, 0.32), bbs (NIRUX BBS, 0.33), hacker (the NIRUX intrusion console, 0.34), jussi (a 1950s radio broadcast with Jussi Björling, 0.35), hifi (a 1970s hi-fi rack, 0.42), board (a split-flap departure board, 0.42), noir (a film noir room, 0.42), haxxrain (NIRUX haxxrain, binary rain behind the chrome logo, 0.44; haxxrain-calm is the same without the text gliding by, 0.46), afkclock (a big segment clock with the time away, 0.48), ready (an 8-bit home computer start screen, 0.49), cava, minimal, terminal, runic or corner."
 
 [[setting]]
 key = "visual"

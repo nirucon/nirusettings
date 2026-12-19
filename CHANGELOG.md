@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.18.2 (2026-12-19)
+
+### Changed
+
+- Lock screen *Layout* and Screensaver *Scene* show `haxxrain-calm` as the
+  default, as NIRULOCK 0.50 and NIRUSCREENSAVER 0.33 have it (NIRUX
+  0.15.45). The test fixtures follow the new example files.
+
 ## 0.18.1 (2026-12-18)
 
 0.18.0 was tagged, but its release stopped: `nirux-app` did not name the

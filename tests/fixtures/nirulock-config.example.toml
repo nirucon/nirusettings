@@ -61,7 +61,7 @@ font_size = 22.0
 # the logo. Style and time away in [afkclock] below. Near-zero CPU: only
 # what changes is drawn. No sound at all.
 # cava: a large clock above the spectrum or a quote.
-layout = "ascii-cava"
+layout = "haxxrain-calm"
 visualizer = true
 # What the cava and ascii-cava layouts show where the spectrum is drawn
 # (demo: "auto" means quotes in the scroller and the beat flash; attract and
