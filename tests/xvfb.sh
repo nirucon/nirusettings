@@ -602,10 +602,13 @@ wait_for 'trace|request|Lock screen'
 wait_for 'trace|section|Lock screen'
 echo "single instance ok"
 
-# Only the settings of the chosen layout: ascii-cava hides the groups of
-# board, noir, afkclock, ready, hacker, bbs, jussi and satie (18 settings);
-# ready shows its own seven and hides show_afk and the ascii scanlines. The
-# preview needs NIRULOCK 0.49: with 0.29 it says so and runs nothing.
+# Only the settings of the chosen layout: the default haxxrain-calm hides
+# 20 settings, ascii-cava the groups of board, noir, afkclock, ready,
+# hacker, bbs, jussi and satie (18 settings); ready shows its own seven and
+# hides show_afk and the ascii scanlines. The preview needs NIRULOCK 0.49:
+# with 0.29 it says so and runs nothing.
+wait_for 'trace|hidden|Lock screen|20'
+sed -i 's/^layout = .*/layout = "ascii-cava"/' "$C/niruui/lock.toml"
 wait_for 'trace|hidden|Lock screen|18'
 sed -i 's/^layout = .*/layout = "ready"/' "$C/niruui/lock.toml"
 wait_for 'trace|hidden|Lock screen|13'
