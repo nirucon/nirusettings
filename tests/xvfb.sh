@@ -559,14 +559,15 @@ wait_for 'trace|spawned|niruscreensaver --preview afkclock'
 k Escape Escape
 echo "screensaver preview ok"
 
-# The login screen style: the preview spawns nirulogin in a window, Return
+# The login screen style (the picker opens on the default, haxxrain-calm;
+# deck is four down): the preview spawns nirulogin in a window, Return
 # writes nirux/login.toml and Apply asks NIRUX to sync without a password.
 k 1
 k slash
 typ "login screen"
 k Return
 wait_for 'trace|picker|nirulogin:style'
-k Down Down Down p
+k Down Down Down Down p
 wait_for 'trace|spawned|nirulogin --preview --style deck'
 k Return
 wait_for 'trace|saved|nirulogin:style|deck'
