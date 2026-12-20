@@ -240,6 +240,11 @@ fn every_schema_key_matches_the_examples() {
 /// turns this test red until the schema has it (or it is listed here).
 const NOT_SETTINGS: &[(&str, &str, &str)] = &[
     (
+        "niruwm/config.toml",
+        "idle.display_wake_check",
+        "NIRUWM 0.54: true/false or on/off/mst in one key (a bool or a word); a screen fix for a dock, kept in the file",
+    ),
+    (
         "niruui/screensaver.toml",
         "idle_minutes",
         "legacy timers; NIRUIDLE's [idle] in niruwm/config.toml owns them (Idle page)",

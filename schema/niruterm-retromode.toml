@@ -1,0 +1,71 @@
+# NIRUSETTINGS schema (format 1): NIRUTERM RETROMODE.
+# Written from niruterm src/retro/mod.rs (Config) and README (NIRUTERM
+# 0.6.0). RETROMODE reads ~/.config/niruterm/retromode.toml every time it
+# opens (Super+Ctrl+R, nirux retromode). The POKE colours and the profile
+# used last are state, not settings: ~/.local/state/niruterm/retromode.toml.
+format = 1
+component = "niruterm"
+name = "RETROMODE"
+file = "niruterm/retromode.toml"
+new_file = "# NIRUTERM RETROMODE settings; every setting is optional. Written by NIRUSETTINGS.\n"
+binary = "niruterm"
+apply = "next"
+
+[modes.next]
+says = "takes effect the next time RETROMODE opens (Super+Ctrl+R)"
+
+[[setting]]
+key = "profile"
+type = "enum"
+choices = [
+  { value = "last", help = "the profile used last time (C64 at first)" },
+  { value = "c64", help = "an 8-bit home computer: light blue on blue, a light blue border, READY." },
+]
+default = "last"
+since = "0.6"
+section = "Appearance"
+group = "RETROMODE"
+label = "Profile"
+help = "The machine RETROMODE opens as with Super+Ctrl+R or a bare `nirux retromode`. `nirux retromode NAME` picks one for that time."
+
+[[setting]]
+key = "scale"
+type = "int"
+min = 0
+max = 16
+default = 0
+since = "0.6"
+section = "Appearance"
+group = "RETROMODE"
+label = "Scale"
+help = "How many screen pixels make one pixel of the 8x8 characters. 0 picks it from the screen height, about 30 rows (4 on a 1080p screen). Ctrl+Plus and Ctrl+Minus change it in the window."
+
+[[setting]]
+key = "crt"
+type = "bool"
+default = true
+since = "0.6"
+section = "Appearance"
+group = "RETROMODE"
+label = "CRT look"
+help = "Scan lines and a soft glow on the text. Drawn with the frame, so an idle screen uses no CPU either way."
+
+[[setting]]
+key = "music_on_start"
+type = "bool"
+default = false
+since = "0.6"
+section = "Appearance"
+group = "RETROMODE"
+label = "Music when it opens"
+help = "Play SID tunes from the music folder when RETROMODE opens, as MUSIC ON does. Off by default. The music stops when the screen locks and when the window closes."
+
+[[setting]]
+key = "music_folder"
+type = "path"
+default = "~/Music/SID"
+since = "0.6"
+section = "Appearance"
+group = "RETROMODE"
+label = "SID folder"
+help = "Where MUSIC ON looks for .sid files (sub-folders too). They play with sidplayfp."

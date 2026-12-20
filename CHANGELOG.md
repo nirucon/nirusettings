@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.20.0 (2026-12-20)
+
+### Added
+
+- Appearance, RETROMODE (NIRUTERM 0.6 or newer): the profile Super+Ctrl+R
+  opens (the last one, or C64), the scale (0 picks it from the screen
+  height), the CRT look, music when it opens (off by default) and the SID
+  folder. They are written to `~/.config/niruterm/retromode.toml`.
+
 ## 0.19.0 (2026-12-19)
 
 ### Added
