@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.20.0 (2026-12-20)
+## 0.20.1 (2026-12-20)
+
+- The RETROMODE schema is part of the release files NIRUX installs (0.20.0
+  was tagged but not released: its bundle check stopped on the new file).
+
+## 0.20.0 (2026-12-20, not released)
 
 ### Added
 
