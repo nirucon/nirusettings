@@ -118,7 +118,9 @@ NIRUSID). It takes about 6 MB of memory, shows its first frame in 15 to
     whether NIRUX says on screen when it changes something by itself,
     display profiles (switch automatically, the profile at login),
     notifications (NIRUNOTIFY: corner, screen, size, times, the While you
-    were away card, the apps that still pop up in do not disturb meeting), the launcher and NIRUPANEL (NIRULAUNCHER: size, rank
+    were away card, the apps that still pop up in do not disturb meeting),
+    LocalSend in NIRU Share (on or off, the name others see, which
+    transfers are accepted, a PIN, the folder, the largest transfer), the launcher and NIRUPANEL (NIRULAUNCHER: size, rank
     by use, window jump labels, quick note file, file search, the panel's
     modules and what its search finds), backup (how often, copies, what,
     where, more or fewer paths), configuration snapshots, the fleet, what

@@ -13,6 +13,7 @@ data schema-nirulock.toml nirusettings/schema/nirulock.toml
 data schema-nirulogin.toml nirusettings/schema/nirulogin.toml
 data schema-nirunotify.toml nirusettings/schema/nirunotify.toml
 data schema-niruscreensaver.toml nirusettings/schema/niruscreensaver.toml
+data schema-nirushare-localsend.toml nirusettings/schema/nirushare-localsend.toml
 data schema-niruterm-retromode.toml nirusettings/schema/niruterm-retromode.toml
 data schema-niruwm-displays.toml nirusettings/schema/niruwm-displays.toml
 data schema-niruwm.toml nirusettings/schema/niruwm.toml

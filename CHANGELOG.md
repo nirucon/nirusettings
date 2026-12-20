@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.21.0 (2026-12-20)
+
+### Added
+
+- System, LocalSend (NIRU Share 0.5 or newer): receive with LocalSend on or
+  off, the name others see, which transfers are accepted (known devices
+  directly, ask every time, known devices only), a PIN, the folder for
+  received files, the largest transfer and HTTPS. They are written to
+  `~/.config/nirushare/localsend.toml` and applied live
+  (`nirushare localsend reload`); the settings under the switch show only
+  while it is on. The schema is part of the release files (nirux-app).
+
 ## 0.20.1 (2026-12-20)
 
 - The RETROMODE schema is part of the release files NIRUX installs (0.20.0

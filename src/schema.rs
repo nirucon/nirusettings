@@ -75,6 +75,10 @@ pub const BUILTIN: &[(&str, &str)] = &[
         include_str!("../schema/niruterm-retromode.toml"),
     ),
     (
+        "nirushare-localsend.toml",
+        include_str!("../schema/nirushare-localsend.toml"),
+    ),
+    (
         "nirulauncher.toml",
         include_str!("../schema/nirulauncher.toml"),
     ),

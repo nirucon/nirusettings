@@ -1,0 +1,103 @@
+# NIRUSETTINGS schema (format 1): NIRU Share, LocalSend.
+# Written from nirushare src/localsend.rs (Settings) and docs/LOCALSEND.md
+# (NIRUSHARE 0.5.0). `nirushare localsend reload` tells the running service;
+# it starts the service when LocalSend is on and none runs.
+format = 1
+component = "nirushare"
+name = "NIRU Share"
+file = "nirushare/localsend.toml"
+new_file = "# NIRU Share: LocalSend settings (nirushare localsend help). Written by NIRUSETTINGS.\n"
+binary = "nirushare"
+apply = "reload"
+
+[modes.reload]
+run = ["nirushare", "localsend", "reload"]
+says = "applied live (nirushare localsend reload)"
+live = true
+
+[[setting]]
+key = "enabled"
+type = "bool"
+default = false
+since = "0.5"
+section = "System"
+group = "LocalSend (NIRU Share)"
+label = "Receive with LocalSend"
+help = "Phones and computers with the LocalSend app see this computer and can send files, folders and text to it; NIRU Share also sends to them. Uses TCP and UDP 53317 on the local network (nirux update opens them in the firewall). Off: nothing listens."
+
+[[setting]]
+key = "alias"
+type = "string"
+optional = true
+max = 64
+since = "0.5"
+section = "System"
+group = "LocalSend (NIRU Share)"
+label = "Name others see"
+help = "The name in LocalSend's list of nearby devices. Unset: the host name."
+visible_when = { key = "enabled", in = [true] }
+
+[[setting]]
+key = "accept"
+type = "enum"
+choices = [
+  { value = "known", label = "known devices directly", help = "devices you chose Always accept for go straight in; others are asked about in a notification" },
+  { value = "ask", label = "ask every time", help = "every transfer waits for Accept or Decline in a notification" },
+  { value = "known-only", label = "known devices only", help = "everyone else is declined without asking" },
+]
+default = "known"
+since = "0.5"
+section = "System"
+group = "LocalSend (NIRU Share)"
+label = "Accept transfers"
+help = "Known devices are recognised by their certificate, not by their name. `nirushare localsend known` lists them; Always accept in the question adds one."
+visible_when = { key = "enabled", in = [true] }
+
+[[setting]]
+key = "pin"
+type = "string"
+optional = true
+max = 32
+since = "0.5"
+section = "System"
+group = "LocalSend (NIRU Share)"
+label = "PIN"
+help = "When set, a sender must type this PIN in LocalSend first (letters and digits). Three wrong PINs block that device for 10 minutes. Unset: no PIN."
+visible_when = { key = "enabled", in = [true] }
+
+[[setting]]
+key = "folder"
+type = "path"
+optional = true
+since = "0.5"
+section = "System"
+group = "LocalSend (NIRU Share)"
+label = "Save received files in"
+help = "Unset: the Downloads folder, like the LocalSend app. Files never overwrite one another (name (1).ext)."
+visible_when = { key = "enabled", in = [true] }
+
+[[setting]]
+key = "max_size_mb"
+type = "int"
+min = 0
+max = 1000000
+step = 100
+unit = "MB"
+default = 0
+since = "0.5"
+section = "System"
+group = "LocalSend (NIRU Share)"
+label = "Largest transfer"
+help = "Larger transfers are declined. 0: no limit, except that 512 MB of disk space are always kept free."
+visible_when = { key = "enabled", in = [true] }
+
+[[setting]]
+key = "https"
+type = "bool"
+default = true
+since = "0.5"
+section = "System"
+group = "LocalSend (NIRU Share)"
+label = "Encrypted (HTTPS)"
+help = "The LocalSend default. Turn off only for a device whose LocalSend has encryption turned off."
+visible_when = { key = "enabled", in = [true] }
