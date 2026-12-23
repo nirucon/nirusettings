@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.22.0 (2026-12-23)
+
+### Added
+
+- A new section, **Terminal & login** (NIRUTERM 0.7, NIRUX 0.15.66):
+  NIRUGREET, the login banner and the terminal greeting. The name style
+  (RETRO, RUNES or TEXT) with a preview of each in a NIRUTERM window (`p`),
+  the RETRO colours, the machine type (Auto, Workstation, Laptop, Server),
+  a tagline, the login banner on or off and Show warnings, written for this
+  machine through `nirux banner sync --no-password` (never synced); and
+  the greeting of a new terminal window (Compact, Full, Off) in
+  `~/.config/niruterm/config.toml`. It comes after System and has no number
+  key, so 9 and 0 still open Key bindings and Extras.
+
+### Fixed
+
+- Bar modules: `vault` (NIRUVAULT, NIRUBAR 0.48) is a known module and in
+  the default list, as in NIRUX's example.
+
 ## 0.21.0 (2026-12-20)
 
 ### Added

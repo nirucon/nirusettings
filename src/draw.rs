@@ -355,7 +355,10 @@ fn main(app: &mut SettingsApp, p: &mut P) {
             String::new()
         };
         (
-            format!("[{}] {name}", crate::app::section_number(app.section)),
+            match crate::app::section_number(app.section).as_str() {
+                "" => name.to_string(),
+                n => format!("[{n}] {name}"),
+            },
             summary,
         )
     };

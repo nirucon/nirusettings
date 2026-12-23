@@ -179,6 +179,7 @@ choices = [
   { value = "agent", help = "OpenCode prompt entry" },
   { value = "tasks", help = "NIRU and OpenCode task status" },
   { value = "nirusec", help = "NIRUSEC firewall state" },
+  { value = "vault", help = "NIRUVAULT sync of DAW projects; hidden without NIRUVAULT (NIRUBAR 0.48 or newer)", since = "0.48" },
   { value = "dnd", help = "Do Not Disturb" },
   { value = "powerhog", help = "On battery: a program that costs too much power; hidden otherwise (NIRUBAR 0.46 or newer)", since = "0.46" },
   { value = "notifications", help = "Notification history" },
@@ -195,7 +196,7 @@ choices = [
   { value = "share", help = "NIRUSHARE inbox" },
   { value = "clock", help = "Date and time" },
 ]
-default = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "dnd", "powerhog", "battery", "updates", "niruxupdate", "restart", "nirusec", "timer", "disk", "drives", "share", "weather", "clock"]
+default = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "dnd", "powerhog", "battery", "updates", "niruxupdate", "restart", "nirusec", "vault", "timer", "disk", "drives", "share", "weather", "clock"]
 also_set = { "bar.follow_default_modules" = false }
 section = "Bar"
 group = "Modules"
@@ -242,6 +243,7 @@ choices = [
   { value = "agent", help = "OpenCode prompt entry" },
   { value = "tasks", help = "NIRU and OpenCode task status" },
   { value = "nirusec", help = "NIRUSEC firewall state" },
+  { value = "vault", help = "NIRUVAULT sync of DAW projects; hidden without NIRUVAULT (NIRUBAR 0.48 or newer)", since = "0.48" },
   { value = "dnd", help = "Do Not Disturb" },
   { value = "powerhog", help = "On battery: a program that costs too much power; hidden otherwise (NIRUBAR 0.46 or newer)", since = "0.46" },
   { value = "notifications", help = "Notification history" },
@@ -296,6 +298,7 @@ choices = [
   { value = "agent", help = "OpenCode prompt entry" },
   { value = "tasks", help = "NIRU and OpenCode task status" },
   { value = "nirusec", help = "NIRUSEC firewall state" },
+  { value = "vault", help = "NIRUVAULT sync of DAW projects; hidden without NIRUVAULT (NIRUBAR 0.48 or newer)", since = "0.48" },
   { value = "dnd", help = "Do Not Disturb" },
   { value = "powerhog", help = "On battery: a program that costs too much power; hidden otherwise (NIRUBAR 0.46 or newer)", since = "0.46" },
   { value = "notifications", help = "Notification history" },

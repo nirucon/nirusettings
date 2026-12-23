@@ -1,0 +1,30 @@
+# NIRUSETTINGS schema (format 1): the greeting of a new terminal window
+# (NIRUTERM 0.7). NIRUTERM reads `greeting` from ~/.config/niruterm/
+# config.toml when a window opens and draws NIRUGREET into it itself; a new
+# kitty window gets it through the shell. The user's own choice, so it may
+# be synced; the look is the machine's (Login banner).
+format = 1
+component = "niruterm"
+name = "Terminal greeting"
+file = "niruterm/config.toml"
+new_file = "# NIRUTERM settings; every setting is optional. Written by NIRUSETTINGS.\n"
+binary = "niruterm"
+apply = "next"
+
+[modes.next]
+says = "used by the next terminal window"
+
+[[setting]]
+key = "greeting"
+type = "enum"
+choices = [
+  { value = "compact", help = "two lines: the name, the type and the version, then the short facts and all well or the warnings" },
+  { value = "full", help = "the whole banner, as at a login" },
+  { value = "off", help = "nothing" },
+]
+default = "compact"
+since = "0.7"
+section = "Terminal & login"
+group = "Terminal windows"
+label = "Terminal greeting"
+help = "What a new terminal window shows first. Never in the scratchpad, a window started to run a command, or tmux."

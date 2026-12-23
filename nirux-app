@@ -30,3 +30,5 @@ data schema-nirux-tips.toml nirusettings/schema/nirux-tips.toml
 data schema-nirux-update.toml nirusettings/schema/nirux-update.toml
 data schema-nirux-report.toml nirusettings/schema/nirux-report.toml
 data schema-switches.toml nirusettings/schema/switches.toml
+data schema-nirux-greet.toml nirusettings/schema/nirux-greet.toml
+data schema-niruterm-greeting.toml nirusettings/schema/niruterm-greeting.toml

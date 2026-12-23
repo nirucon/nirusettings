@@ -19,7 +19,8 @@ pub const FORMAT: i64 = 1;
 
 /// The sections of the window, in order. Settings name one of the first
 /// `SETTING_SECTIONS`; the last two are views of their own. The keys 1 to
-/// 9 open the first nine, 0 the tenth. System holds NIRUX's own settings
+/// 8 open the first eight, 9 Key bindings and 0 Extras, as before Terminal
+/// & login (0.22) came after System; it has no key of its own. System holds NIRUX's own settings
 /// and switches, the installed versions and the update actions (until
 /// 0.6.0 those were a view called Updates).
 pub const SECTIONS: &[&str] = &[
@@ -31,12 +32,13 @@ pub const SECTIONS: &[&str] = &[
     "Sound",
     "Studio",
     "System",
+    "Terminal & login",
     "Key bindings",
     "Extras",
 ];
 
 /// How many of `SECTIONS` hold settings (the rest are views).
-pub const SETTING_SECTIONS: usize = 8;
+pub const SETTING_SECTIONS: usize = 9;
 
 /// The built-in schema files, in the order their settings are listed.
 pub const BUILTIN: &[(&str, &str)] = &[
@@ -73,6 +75,14 @@ pub const BUILTIN: &[(&str, &str)] = &[
     (
         "niruterm-retromode.toml",
         include_str!("../schema/niruterm-retromode.toml"),
+    ),
+    (
+        "nirux-greet.toml",
+        include_str!("../schema/nirux-greet.toml"),
+    ),
+    (
+        "niruterm-greeting.toml",
+        include_str!("../schema/niruterm-greeting.toml"),
     ),
     (
         "nirushare-localsend.toml",

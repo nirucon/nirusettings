@@ -131,6 +131,16 @@ NIRUSID). It takes about 6 MB of memory, shows its first frame in 15 to
     and Microsoft 365 sign-in in Helium. Each shows what its status
     command says; Return runs the other command in a terminal, since it may
     ask for your password (`schema/switches.toml`).
+  - **Terminal & login** (NIRUTERM 0.7): NIRUGREET, the login banner and
+    the terminal greeting. For this machine: the name style (RETRO, RUNES
+    or TEXT, with a preview of each, `p`), the RETRO colours (theme or
+    classic), the machine type (found by itself, or workstation, laptop or
+    server), a tagline of your own, the login banner on or off and whether
+    it shows warnings. They go to `/etc/nirux/greet.toml` through
+    `nirux banner sync --no-password` and are never synced between
+    machines. For you: the greeting of a new terminal window (compact, full
+    or off). The section has no number key; 9 and 0 still open Key
+    bindings and Extras.
 - **Realtime audio** (Studio): whether REAPER and PipeWire can get
   realtime scheduling now and how (the limits, or rtkit as a fallback for
   PipeWire only), the session's limits and groups, and every check of

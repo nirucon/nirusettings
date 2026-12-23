@@ -3366,10 +3366,9 @@ impl SettingsApp {
 
 /// The section a number key opens: 1 to 9, and 0 for the tenth.
 pub fn section_of_digit(c: char) -> usize {
-    match c {
-        '0' => 9,
-        c => (c as usize).saturating_sub('1' as usize),
-    }
+    let mut b = [0u8; 4];
+    let key: &str = c.encode_utf8(&mut b);
+    SECTION_KEYS.iter().position(|k| *k == key).unwrap_or(0)
 }
 
 /// The Nirufont icon of section `i` (`SECTIONS` order), drawn before its
@@ -3385,6 +3384,7 @@ pub fn section_icon(i: usize) -> Option<char> {
         nf::SETTINGS_SOUND,
         nf::SETTINGS_STUDIO,
         nf::SETTINGS_SYSTEM,
+        nf::TERMINAL,
         nf::SETTINGS_KEYS,
         nf::SETTINGS_EXTRAS,
     ]
@@ -3394,20 +3394,18 @@ pub fn section_icon(i: usize) -> Option<char> {
 
 /// The number shown for section `i` (and the key that opens it).
 pub fn section_number(i: usize) -> String {
-    if i == 9 {
-        "0".into()
-    } else {
-        format!("{}", i + 1)
-    }
+    SECTION_KEYS.get(i).copied().unwrap_or("").into()
 }
+
+/// The key of each section: 1 to 8, then Key bindings 9 and Extras 0 as
+/// they always were; Terminal & login (after System) has none.
+const SECTION_KEYS: &[&str] = &["1", "2", "3", "4", "5", "6", "7", "8", "", "9", "0"];
 
 /// A section by name or number: "bar", "lock", "3", "key bindings".
 pub fn section_index(what: &str) -> Option<usize> {
     let w = what.trim().to_lowercase();
-    if let Ok(n) = w.parse::<usize>() {
-        // 0 is the tenth section, as on the keyboard.
-        let n = if n == 0 { 10 } else { n };
-        return (1..=SECTIONS.len()).contains(&n).then(|| n - 1);
+    if w.parse::<usize>().is_ok() {
+        return SECTION_KEYS.iter().position(|k| !k.is_empty() && *k == w);
     }
     let alias = match w.as_str() {
         "theme" | "look" | "appearance" => "appearance",
@@ -3420,6 +3418,7 @@ pub fn section_index(what: &str) -> Option<usize> {
         "keys" | "bindings" | "shortcuts" => "key bindings",
         "extra" | "extras" => "extras",
         "update" | "updates" | "nirux" | "system" | "sys" => "system",
+        "terminal" | "login" | "banner" | "greeting" | "nirugreet" | "greet" => "terminal & login",
         other => other,
     };
     SECTIONS.iter().position(|s| s.to_lowercase() == alias)
@@ -3441,6 +3440,7 @@ mod tests {
             "settings-sound",
             "settings-studio",
             "settings-system",
+            "terminal",
             "settings-keys",
             "settings-extras",
         ];
@@ -3453,22 +3453,30 @@ mod tests {
 
     #[test]
     fn sections_open_by_name_number_and_digit() {
-        assert_eq!(SECTIONS[schema::SETTING_SECTIONS - 1], "System");
+        assert_eq!(SECTIONS[schema::SETTING_SECTIONS - 2], "System");
+        assert_eq!(SECTIONS[schema::SETTING_SECTIONS - 1], "Terminal & login");
+        assert_eq!(SECTION_KEYS.len(), SECTIONS.len());
         assert_eq!(section_index("studio"), Some(6));
         assert_eq!(section_index("daw"), Some(6));
         assert_eq!(section_index("7"), Some(6));
         assert_eq!(section_index("system"), Some(7));
         assert_eq!(section_index("updates"), Some(7));
         assert_eq!(section_index("8"), Some(7));
-        assert_eq!(section_index("keys"), Some(8));
-        assert_eq!(section_index("extras"), Some(9));
-        assert_eq!(section_index("0"), Some(9));
-        assert_eq!(section_index("10"), Some(9));
-        assert_eq!(section_index("11"), None);
+        assert_eq!(section_index("login"), Some(8));
+        assert_eq!(section_index("banner"), Some(8));
+        assert_eq!(section_index("terminal & login"), Some(8));
+        assert_eq!(section_index("keys"), Some(9));
+        assert_eq!(section_index("9"), Some(9));
+        assert_eq!(section_index("extras"), Some(10));
+        assert_eq!(section_index("0"), Some(10));
+        assert_eq!(section_index("10"), None);
         assert_eq!(section_of_digit('1'), 0);
-        assert_eq!(section_of_digit('9'), 8);
-        assert_eq!(section_of_digit('0'), 9);
+        assert_eq!(section_of_digit('8'), 7);
+        assert_eq!(section_of_digit('9'), 9);
+        assert_eq!(section_of_digit('0'), 10);
         assert_eq!(section_number(6), "7");
-        assert_eq!(section_number(9), "0");
+        assert_eq!(section_number(8), "");
+        assert_eq!(section_number(9), "9");
+        assert_eq!(section_number(10), "0");
     }
 }

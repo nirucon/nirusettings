@@ -1,0 +1,98 @@
+# NIRUSETTINGS schema (format 1): NIRUGREET, the login banner and the
+# terminal greeting of this machine (NIRUTERM 0.7, NIRUX manual chapter 1).
+# nirugreet reads /etc/nirux/greet.toml, which is root's and never synced
+# between machines. NIRUSETTINGS edits ~/.config/nirux/greet.toml (nirux
+# sync never copies it either) and Apply runs `nirux banner sync
+# --no-password`, which writes the system file through the one exact sudo
+# grant NIRUX installs for it (tee to that path), as for the login screen.
+format = 1
+component = "nirux-greet"
+name = "Login banner"
+file = "nirux/greet.toml"
+new_file = "# NIRUGREET settings of this machine (nirux banner, NIRUSETTINGS). Not synced.\n"
+binary = "nirugreet"
+apply = "sync"
+
+[modes.sync]
+run = ["nirux", "banner", "sync", "--no-password"]
+says = "shown at the next login and in new terminal windows"
+
+[[setting]]
+key = "style"
+type = "enum"
+choices = [
+  { value = "retro", help = "the name in a chunky pixel font, an 8-bit header with the real RAM and cores, raster bars and READY." },
+  { value = "runes", help = "the name in shadowed block letters with the name in Elder Futhark under it" },
+  { value = "text", help = "the name in plain block letters, nothing more" },
+]
+default = "retro"
+since = "0.7"
+preview = ["niruterm", "--hold", "--title", "NIRUGREET preview", "-e", "nirugreet", "--full", "--style", "{value}"]
+preview_label = "Preview: the full banner in this style"
+section = "Terminal & login"
+group = "Login banner"
+label = "Name style"
+help = "How the machine's name is drawn in the login banner and the terminal greeting. Each machine has its own (they are never synced). `nirux banner preview` shows all three."
+
+[[setting]]
+key = "retro_colors"
+type = "enum"
+choices = [
+  { value = "theme", help = "the colours of the NIRUX theme (the terminal's own)" },
+  { value = "classic", help = "light blue on blue, as the home computer had it" },
+]
+default = "theme"
+since = "0.7"
+preview = ["niruterm", "--hold", "--title", "NIRUGREET preview", "-e", "nirugreet", "--full", "--style", "retro", "--colors", "{value}"]
+preview_label = "Preview: RETRO in these colours"
+visible_when = { key = "style", in = ["retro"] }
+section = "Terminal & login"
+group = "Login banner"
+label = "Retro colours"
+help = "The colours of the RETRO style."
+
+[[setting]]
+key = "type"
+type = "enum"
+choices = [
+  { value = "auto", help = "found by itself: a laptop has a battery, a server no display manager, anything else is a workstation" },
+  { value = "workstation", help = "a desktop computer" },
+  { value = "laptop", help = "a laptop" },
+  { value = "server", help = "a server" },
+]
+default = "auto"
+since = "0.7"
+section = "Terminal & login"
+group = "Login banner"
+label = "Machine type"
+help = "What the banner calls this machine when it has no tagline of its own."
+
+[[setting]]
+key = "tagline"
+type = "string"
+default = ""
+since = "0.7"
+section = "Terminal & login"
+group = "Login banner"
+label = "Tagline"
+help = "A line of your own under the name, such as realm of mist and ice (at most 60 characters). Empty: the machine type."
+
+[[setting]]
+key = "login_banner"
+type = "bool"
+default = true
+since = "0.7"
+section = "Terminal & login"
+group = "Login banner"
+label = "Login banner"
+help = "The banner at a login on the console or over SSH (OpenSSH and Tailscale SSH). Commands over SSH, scp, sftp, rsync and git never see it."
+
+[[setting]]
+key = "warnings"
+type = "bool"
+default = true
+since = "0.7"
+section = "Terminal & login"
+group = "Login banner"
+label = "Show warnings"
+help = "Failed services, a reboot that is due, a disk nearly full, a worn battery and a newer NIRUX, in amber or red. Off: neither the warnings nor all well."
