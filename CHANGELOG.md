@@ -16,8 +16,8 @@
 
 ### Fixed
 
-- Bar modules: `vault` (NIRUVAULT, NIRUBAR 0.48) is a known module and in
-  the default list, as in NIRUX's example.
+- Bar modules: `vault` (NIRUVAULT, NIRUBAR 0.48) is a known module, in the
+  default list as in NIRUX's example, and has its panel timeout.
 
 ## 0.21.0 (2026-12-20)
 

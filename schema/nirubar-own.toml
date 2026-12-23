@@ -506,6 +506,20 @@ label = "Dictation panel"
 help = "Seconds before the dictation panel closes itself; 0 keeps it open until dismissed. Unset: Panels close after, under Look."
 
 [[setting]]
+key = "popup_timeout.vault"
+type = "int"
+optional = true
+since = "0.48"
+min = 0
+max = 86400
+step = 1
+unit = "s"
+section = "Bar"
+group = "Panel timeouts (nirubar/config.toml)"
+label = "NIRUVAULT panel"
+help = "Seconds before the NIRUVAULT panel closes itself; 0 keeps it open until dismissed. Unset: Panels close after, under Look."
+
+[[setting]]
 key = "popup_timeout.microphone"
 type = "int"
 optional = true
