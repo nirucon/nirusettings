@@ -45,6 +45,19 @@ label = "Programs that count as a game"
 help = "Process names; while one runs the keyboard shows the game look."
 
 [[setting]]
+key = "keyboard.idle_off_minutes"
+type = "int"
+min = 0
+max = 1440
+step = 1
+unit = "min"
+default = 5
+section = "Appearance"
+group = "Keyboard lighting"
+label = "Dark after no input"
+help = "Minutes without a key press or mouse movement before the keyboard lighting goes dark (0 to 1440, 0 = never); dark at once while the display is off, lit again by the first key press. Status lights and flashes still show. The login screen uses the same value after the next nirux login sync or update (NIRUX 0.15.90 or newer)."
+
+[[setting]]
 key = "keyboard.recording_lamp"
 type = "bool"
 default = true

@@ -20,6 +20,12 @@ enabled = true
 follow_modes = true
 # Programs that count as a game (process names).
 games = ["nirux-thegame", "nirux-ii", "nirux-iii", "nirux-iv"]
+# Minutes without a key press or mouse movement before the keyboard goes
+# dark (0 to 1440; 0: never). It is also dark at once while the display is
+# off, and the first key press or mouse movement lights it again. The status
+# lights (recording, armed, mic muted, camera) and the flashes still show;
+# the login screen uses the same value. Dark is never saved in the keyboard.
+idle_off_minutes = 5
 
 # Status lights, only while a Keychron keyboard is connected (USB vendor
 # 0x3434). With another keyboard, or none, they do not run at all.
@@ -81,7 +87,8 @@ brightness = 255
 speed = 150
 
 # The status lights, highest first: a flash, the lock, recording, armed,
-# mic muted, camera, then the screensaver, studio mode, a game and the theme.
+# mic muted, camera, dark after idle_off_minutes, then the screensaver,
+# studio mode, a game and the theme.
 
 [keyboard.recording]
 # While REAPER records: red.

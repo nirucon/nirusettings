@@ -624,6 +624,34 @@ label = "Dnd panel"
 help = "Seconds before the dnd panel closes itself; 0 keeps it open until dismissed. Unset: Panels close after, under Look."
 
 [[setting]]
+key = "popup_timeout.awake"
+type = "int"
+optional = true
+since = "0.49"
+min = 0
+max = 86400
+step = 1
+unit = "s"
+section = "Bar"
+group = "Panel timeouts (nirubar/config.toml)"
+label = "Awake panel"
+help = "Seconds before the awake panel closes itself; 0 keeps it open until dismissed. Unset: Panels close after, under Look."
+
+[[setting]]
+key = "popup_timeout.xruns"
+type = "int"
+optional = true
+since = "0.49"
+min = 0
+max = 86400
+step = 1
+unit = "s"
+section = "Bar"
+group = "Panel timeouts (nirubar/config.toml)"
+label = "Xruns panel"
+help = "Seconds before the xruns panel closes itself; 0 keeps it open until dismissed. Unset: Panels close after, under Look."
+
+[[setting]]
 key = "popup_timeout.powerhog"
 type = "int"
 optional = true

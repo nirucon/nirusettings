@@ -820,6 +820,17 @@ label = "Power profile on battery"
 help = "The profile while studio mode is on and a laptop runs on its battery; keep saves the battery."
 
 [[setting]]
+key = "studio.battery_notice"
+type = "bool"
+default = true
+since = "0.57"
+apply = "studio"
+section = "Studio"
+group = "While it is on"
+label = "Ask for the charger on battery"
+help = "On battery (with the battery profile on keep): one notification when studio mode turns on, asking to plug in the charger. Plugged in while it is on, the mains profile is selected, whatever this says."
+
+[[setting]]
 key = "studio.pipewire_quantum"
 type = "enum"
 choices = [
@@ -859,6 +870,47 @@ section = "Studio"
 group = "While it is on"
 label = "PipeWire sample rate"
 help = "The sample rate forced while studio mode is on (clock.force-rate); keep follows the programs."
+
+[[setting]]
+key = "studio.xrun_watch"
+type = "bool"
+default = true
+since = "0.57"
+apply = "studio"
+section = "Studio"
+group = "Xrun watch"
+label = "Watch for audio dropouts"
+help = "While studio mode is on, read pw-top and count each audio driver's xruns; repeated xruns show a warning in the bar (the xruns module) with buffer advice. Not a notification, so Do Not Disturb never hides it."
+
+[[setting]]
+key = "studio.xrun_limit"
+type = "int"
+min = 0
+max = 1000
+step = 1
+unit = "xruns"
+default = 3
+since = "0.57"
+apply = "studio"
+section = "Studio"
+group = "Xrun watch"
+label = "Warn after more than"
+help = "More than this many xruns within the window below show the bar's warning (0 to 1000; 0 warns at the first one)."
+
+[[setting]]
+key = "studio.xrun_window_seconds"
+type = "int"
+min = 5
+max = 600
+step = 5
+unit = "s"
+default = 30
+since = "0.57"
+apply = "studio"
+section = "Studio"
+group = "Xrun watch"
+label = "Within"
+help = "The window the xruns are counted in (5 to 600 seconds)."
 
 [[setting]]
 key = "studio.daw_opaque"

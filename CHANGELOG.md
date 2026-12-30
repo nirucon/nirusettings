@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.24.0 (2026-12-30)
+
+### Added
+
+- Studio (NIRUWM 0.57): **Ask for the charger on battery**
+  (`[studio] battery_notice`, default on), and a new group **Xrun watch**:
+  **Watch for audio dropouts** (`xrun_watch`, on), **Warn after more than**
+  (`xrun_limit`, 3, 0 to 1000) and **Within** (`xrun_window_seconds`, 30,
+  5 to 600 s). The warning shows in the bar's new `xruns` module.
+- Bar modules (NIRUBAR 0.49): `awake` (who keeps the screen awake) and
+  `xruns` (studio mode's audio dropouts) are known modules, in the NIRUX
+  default list after `dnd`, with their panel timeouts.
+- Appearance, Keyboard lighting (NIRUX 0.15.90): **Dark after no input**
+  (`idle_off_minutes` in `~/.config/nirux/keyboard.toml`, 5 minutes, 0 to
+  1440, 0 = never); the login screen uses the same value.
+
 ## 0.23.0 (2026-12-29)
 
 ### Added

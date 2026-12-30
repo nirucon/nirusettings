@@ -181,6 +181,8 @@ choices = [
   { value = "tasks", help = "NIRU and OpenCode task status" },
   { value = "nirusec", help = "NIRUSEC firewall state" },
   { value = "dnd", help = "Do Not Disturb" },
+  { value = "xruns", help = "Studio mode: repeated audio dropouts, with buffer advice and Dismiss; hidden otherwise (NIRUBAR 0.49 or newer)", since = "0.49" },
+  { value = "awake", help = "Who keeps the screen awake (a video, studio mode), with a row to ignore one request; hidden otherwise (NIRUBAR 0.49 or newer)", since = "0.49" },
   { value = "powerhog", help = "On battery: a program that costs too much power; hidden otherwise (NIRUBAR 0.46 or newer)", since = "0.46" },
   { value = "notifications", help = "Notification history" },
   { value = "disk", help = "A warning when the disk is nearly full" },
@@ -196,7 +198,7 @@ choices = [
   { value = "share", help = "NIRUSHARE inbox" },
   { value = "clock", help = "Date and time" },
 ]
-default = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "dnd", "powerhog", "battery", "updates", "niruxupdate", "restart", "nirusec", "vault", "timer", "disk", "drives", "share", "weather", "clock"]
+default = ["workspaces", "tabs", "dictation", "privacy", "recording", "scratchpad", "layout", "media", "volume", "microphone", "headset", "brightness", "display", "remote", "tailscale", "network", "wifi", "bluetooth", "mode", "dnd", "awake", "xruns", "powerhog", "battery", "updates", "niruxupdate", "restart", "nirusec", "vault", "timer", "disk", "drives", "share", "weather", "clock"]
 also_set = { "bar.follow_default_modules" = false }
 section = "Bar"
 group = "Modules"
@@ -245,6 +247,8 @@ choices = [
   { value = "tasks", help = "NIRU and OpenCode task status" },
   { value = "nirusec", help = "NIRUSEC firewall state" },
   { value = "dnd", help = "Do Not Disturb" },
+  { value = "xruns", help = "Studio mode: repeated audio dropouts, with buffer advice and Dismiss; hidden otherwise (NIRUBAR 0.49 or newer)", since = "0.49" },
+  { value = "awake", help = "Who keeps the screen awake (a video, studio mode), with a row to ignore one request; hidden otherwise (NIRUBAR 0.49 or newer)", since = "0.49" },
   { value = "powerhog", help = "On battery: a program that costs too much power; hidden otherwise (NIRUBAR 0.46 or newer)", since = "0.46" },
   { value = "notifications", help = "Notification history" },
   { value = "disk", help = "A warning when the disk is nearly full" },
@@ -300,6 +304,8 @@ choices = [
   { value = "tasks", help = "NIRU and OpenCode task status" },
   { value = "nirusec", help = "NIRUSEC firewall state" },
   { value = "dnd", help = "Do Not Disturb" },
+  { value = "xruns", help = "Studio mode: repeated audio dropouts, with buffer advice and Dismiss; hidden otherwise (NIRUBAR 0.49 or newer)", since = "0.49" },
+  { value = "awake", help = "Who keeps the screen awake (a video, studio mode), with a row to ignore one request; hidden otherwise (NIRUBAR 0.49 or newer)", since = "0.49" },
   { value = "powerhog", help = "On battery: a program that costs too much power; hidden otherwise (NIRUBAR 0.46 or newer)", since = "0.46" },
   { value = "notifications", help = "Notification history" },
   { value = "disk", help = "A warning when the disk is nearly full" },
