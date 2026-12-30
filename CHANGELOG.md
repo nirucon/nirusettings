@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Window manager, Autostart (NIRUWM 0.56): how long autostart waits after
+  a terminal (default 1000 ms), a browser or web app (2000 ms), Discord
+  (3000 ms) and any other program (0 ms) before the next one starts
+  (`[autostart] wait_terminal_ms`, `wait_browser_ms`, `wait_chat_ms`,
+  `wait_other_ms`, 0 to 30000 ms; recipes use them too), and Wait after it
+  for one program at login (`wait_after_ms` in `[[autostart.apps]]`).
+
 ## 0.22.0 (2026-12-23)
 
 ### Added

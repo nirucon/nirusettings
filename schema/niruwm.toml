@@ -671,6 +671,66 @@ group = "Autostart"
 label = "Return to workspace"
 help = "Where autostart ends (1 to 10). 0 stays on the last workspace it used."
 
+[[setting]]
+key = "autostart.wait_terminal_ms"
+type = "int"
+min = 0
+max = 30000
+step = 250
+unit = "ms"
+default = 1000
+since = "0.56"
+apply = "login"
+section = "Window manager"
+group = "Autostart"
+label = "Wait after a terminal"
+help = "How long autostart waits after a terminal (niruterm, kitty and other terminals) opened before the next program starts (0 to 30000 ms). Also used by recipes."
+
+[[setting]]
+key = "autostart.wait_browser_ms"
+type = "int"
+min = 0
+max = 30000
+step = 250
+unit = "ms"
+default = 2000
+since = "0.56"
+apply = "login"
+section = "Window manager"
+group = "Autostart"
+label = "Wait after a browser"
+help = "How long autostart waits after a browser or web app (Helium, Chromium, Firefox, niruwebapp, programs with webapp in the name) opened before the next program starts (0 to 30000 ms)."
+
+[[setting]]
+key = "autostart.wait_chat_ms"
+type = "int"
+min = 0
+max = 30000
+step = 250
+unit = "ms"
+default = 3000
+since = "0.56"
+apply = "login"
+section = "Window manager"
+group = "Autostart"
+label = "Wait after Discord"
+help = "How long autostart waits after Discord or one of its clients (Vesktop, WebCord, Legcord) opened before the next program starts (0 to 30000 ms)."
+
+[[setting]]
+key = "autostart.wait_other_ms"
+type = "int"
+min = 0
+max = 30000
+step = 250
+unit = "ms"
+default = 0
+since = "0.56"
+apply = "login"
+section = "Window manager"
+group = "Autostart"
+label = "Wait after other programs"
+help = "How long autostart waits after any other program opened before the next one starts (0 to 30000 ms)."
+
 # ── Studio ──────────────────────────────────────────────────────────────────
 # Studio (DAW) mode, `niructl studio`: on only while it is needed, and
 # everything it changed is put back when it turns off.
@@ -2362,6 +2422,16 @@ type = "string"
 program = "class"
 label = "Window class"
 help = "Part of the window's class (WM_CLASS). Autostart waits for that window before it starts the next program; empty keeps the old fixed pause."
+
+[[table.field]]
+key = "wait_after_ms"
+type = "int"
+min = 0
+max = 30000
+step = 250
+unit = "ms"
+label = "Wait after it"
+help = "How long autostart waits after this program opened before the next one starts (0 to 30000 ms, 0 no wait; NIRUWM 0.56 or newer). Unset: the wait for its kind (terminal, browser, Discord, other). With a class the wait counts from the window's appearance."
 
 [[table]]
 key = "rules"
