@@ -748,7 +748,7 @@ help = "Studio mode turns on when a DAW window opens and off again when the last
 key = "studio.daw_classes"
 type = "list"
 split = "comma"
-default = ["REAPER", "Bitwig Studio", "Ardour", "Carla", "Qtractor", "Renoise", "LMMS", "Zrythm"]
+default = ["REAPER", "Bitwig Studio", "Ardour", "Carla", "Qtractor", "Renoise", "LMMS", "Zrythm", "nirudaw"]
 section = "Studio"
 group = "Automatic"
 label = "DAW programs"
@@ -911,6 +911,21 @@ section = "Studio"
 group = "Xrun watch"
 label = "Within"
 help = "The window the xruns are counted in (5 to 600 seconds)."
+
+[[setting]]
+key = "studio.xrun_grace_seconds"
+type = "int"
+min = 0
+max = 120
+step = 1
+unit = "s"
+default = 10
+since = "0.58"
+apply = "studio"
+section = "Studio"
+group = "Xrun watch"
+label = "Not counted for the first"
+help = "Xruns within this many seconds of the watch starting, or of an audio driver appearing or changing its buffer or rate, are not counted: the quantum switch itself drops a few blocks (0 to 120 seconds; 0 counts them all)."
 
 [[setting]]
 key = "studio.daw_opaque"

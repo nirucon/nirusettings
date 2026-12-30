@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.25.0 (2026-12-30)
+
+### Added
+
+- Studio, Xrun watch (NIRUWM 0.58): **Not counted for the first**
+  (`[studio] xrun_grace_seconds`, 10, 0 to 120 s): xruns right after the
+  watch starts or a driver changes its buffer are left out.
+
+### Changed
+
+- Studio, Automatic: **DAW programs** has `nirudaw` in its default list,
+  as NIRUWM 0.58 does, so NIRUDAW turns studio mode on.
+
 ## 0.24.0 (2026-12-30)
 
 ### Added
