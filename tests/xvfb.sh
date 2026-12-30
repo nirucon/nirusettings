@@ -405,7 +405,7 @@ wait_for 'trace|form|niruwm:autostart.apps'
 k Return
 typ "thunder"
 k Return
-k Up Up Up Right Right
+k Up Up Up Up Right Right
 k ctrl+s
 wait_for 'trace|saved|niruwm:autostart.apps|1'
 grep -A3 '^\[\[autostart.apps\]\]' "$C/niruwm/config.toml" | grep -q '^workspace = 3$' || fail "autostart workspace"
