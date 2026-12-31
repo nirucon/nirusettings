@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.26.0 (2027-01-01)
+
+### Added
+
+- Studio, While it is on (NIRUWM 0.59): **Play buffer**
+  (`[studio] pipewire_quantum_play`, same as the record buffer by default)
+  for listening and mixing, and **NIRUDAW chooses the buffer**
+  (`[studio] daw_buffer`, on): NIRUDAW's PLAY and RECORD buffers apply
+  while studio mode is on.
+
+### Changed
+
+- Studio: "PipeWire buffer" is now **Record buffer**: the size studio mode
+  starts with and records at.
+
 ## 0.25.0 (2026-12-30)
 
 ### Added

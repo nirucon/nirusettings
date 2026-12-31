@@ -847,9 +847,40 @@ since = "0.38"
 apply = "studio"
 section = "Studio"
 group = "While it is on"
-label = "PipeWire buffer"
+label = "Record buffer"
 unit = "samples"
-help = "The PipeWire quantum forced while studio mode is on (clock.force-quantum); the previous value comes back when it ends."
+help = "The PipeWire quantum forced while studio mode is on (clock.force-quantum), and the size for recording: niructl studio buffer record, NIRUDAW's RECORD AUTO. The previous value comes back when studio mode ends."
+
+[[setting]]
+key = "studio.pipewire_quantum_play"
+type = "enum"
+choices = [
+  { value = 0, label = "same", help = "the record buffer" },
+  { value = 128, label = "128", help = "2.7 ms at 48 kHz" },
+  { value = 256, label = "256", help = "5.3 ms at 48 kHz" },
+  { value = 512, label = "512", help = "10.7 ms at 48 kHz: mixing with many plugins" },
+  { value = 1024, label = "1024", help = "21 ms at 48 kHz" },
+  { value = 2048, label = "2048", help = "43 ms at 48 kHz" },
+]
+default = 0
+since = "0.59"
+apply = "studio"
+section = "Studio"
+group = "While it is on"
+label = "Play buffer"
+unit = "samples"
+help = "The buffer for listening and mixing: niructl studio buffer play, or the key action studio_buffer (record and play size in turn). For REAPER and other DAWs that cannot ask; NIRUDAW keeps its own PLAY buffer per device."
+
+[[setting]]
+key = "studio.daw_buffer"
+type = "bool"
+default = true
+since = "0.59"
+apply = "studio"
+section = "Studio"
+group = "While it is on"
+label = "NIRUDAW chooses the buffer"
+help = "NIRUDAW's PLAY and RECORD buffers apply while studio mode is on (it asks studio mode through niructl studio buffer). Off: the record buffer above stays, whatever NIRUDAW asks."
 
 [[setting]]
 key = "studio.pipewire_rate"
