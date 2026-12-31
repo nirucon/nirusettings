@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.26.1 (2027-01-01)
+
+### Fixed
+
+- Keys: NIRUWM 0.59's `studio_buffer` action (switch studio mode's buffer
+  between the record size and the play size) is in the action list.
+
 ## 0.26.0 (2027-01-01)
 
 ### Added

@@ -910,6 +910,11 @@ pub const ACTIONS: &[(&str, &str, &str)] = &[
     ("idle_toggle", "", "Keep the screen awake on or off"),
     ("swallow_toggle", "", "Window swallowing on or off"),
     ("studio_toggle", "", "Studio mode on or off"),
+    (
+        "studio_buffer",
+        "",
+        "Studio mode's buffer: the record size or the play size",
+    ),
     ("unbind", "", "Release the key: nothing happens"),
 ];
 
