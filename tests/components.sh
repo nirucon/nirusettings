@@ -58,6 +58,12 @@ EOF
 n=0; bad=0
 while IFS="$(printf '\t')" read -r id value; do
     n=$((n + 1))
+    # brightness/brightness_delta and volume/volume_delta are one or the
+    # other (NIRUWM refuses both): the absolute value is unset first, as a
+    # user would.
+    case "$id" in
+      *_delta) "$BIN" --reset "${id%_delta}" > /dev/null 2>&1 || : ;;
+    esac
     if ! "$BIN" --set "$id" "$value" > "$SB/out" 2>&1; then
         bad=$((bad + 1)); echo "REFUSED $id = $value: $(cat "$SB/out")"
     elif ! grep -q 'not checked by\|checked here only' "$SB/out" && ! niruwm --check-config >/dev/null 2>&1; then
