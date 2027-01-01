@@ -11,6 +11,11 @@
 - Studio, While it is on (NIRUWM 0.60): **CPU at full speed**
   (`[studio] cpu_performance`, on): the energy preference performance, or
   the performance governor, while studio mode is on, put back afterwards.
+- Bar: NIRUBAR 0.50's **buffer** module (studio mode's forced buffer and
+  who decides it) in the module lists, the default bar after `xruns`, and
+  its panel timeout.
+- Studio: ML Studio (`ml-studio`) is in the default DAW classes
+  (NIRUWM 0.60).
 
 ## 0.26.1 (2027-01-01)
 
