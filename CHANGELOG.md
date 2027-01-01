@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Studio, Real-time shield (NIRUWM 0.60): **Shield the audio programs**
+  (`[studio] shield`, on), **CPUs kept free** (`shield_cpus`: auto, off
+  or a list such as 0,6; checked as NIRUWM reads it) and **Also leave
+  alone** (`shield_exempt`, program names).
+- Studio, While it is on (NIRUWM 0.60): **CPU at full speed**
+  (`[studio] cpu_performance`, on): the energy preference performance, or
+  the performance governor, while studio mode is on, put back afterwards.
+
 ## 0.26.1 (2027-01-01)
 
 ### Fixed

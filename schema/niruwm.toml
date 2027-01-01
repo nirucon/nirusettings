@@ -944,6 +944,52 @@ label = "Within"
 help = "The window the xruns are counted in (5 to 600 seconds)."
 
 [[setting]]
+key = "studio.shield"
+type = "bool"
+default = true
+since = "0.60"
+apply = "studio"
+section = "Studio"
+group = "Real-time shield"
+label = "Shield the audio programs"
+help = "While studio mode is on, desktop programs run at nice 10 and off the audio core, systemd's app and background slices at CPU weight 20. PipeWire, JACK, NIRUDAW, REAPER and every real-time program keep their own. Everything is put back when studio mode ends. niructl studio shield status shows it."
+
+[[setting]]
+key = "studio.shield_cpus"
+type = "string"
+pattern = "cpulist"
+default = "auto"
+since = "0.60"
+apply = "studio"
+section = "Studio"
+group = "Real-time shield"
+label = "CPUs kept free"
+help = "auto: the audio thread's core and its SMT siblings, as NIRUDAW chooses it (on 4 cores or more); off: none; or a list such as 0,6 or 0-1."
+
+[[setting]]
+key = "studio.shield_exempt"
+type = "list"
+split = "comma"
+default = []
+since = "0.60"
+apply = "studio"
+section = "Studio"
+group = "Real-time shield"
+label = "Also leave alone"
+help = "More program names the shield leaves alone, comma separated (the process name, any case; a * at either end matches anything, like myjack*)."
+
+[[setting]]
+key = "studio.cpu_performance"
+type = "bool"
+default = true
+since = "0.60"
+apply = "studio"
+section = "Studio"
+group = "While it is on"
+label = "CPU at full speed"
+help = "The CPU's energy preference performance (or the performance governor where it has none) while studio mode is on, not on battery; what was there comes back afterwards. A CPU that clocks down between audio blocks drops out at small buffers. NIRUX's udev rule lets the audio group set it."
+
+[[setting]]
 key = "studio.xrun_grace_seconds"
 type = "int"
 min = 0
