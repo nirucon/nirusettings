@@ -206,6 +206,9 @@ pub fn pattern(name: &str, s: &str) -> Result<(), String> {
         // A bar workspace icon: a role (web, ai, ...), a Nirufont icon
         // name, one glyph, or empty (the number).
         "wsicon" => crate::wsicons::valid_icon(s),
+        // NIRUWM 0.60 `[studio] shield_cpus`: auto, off (none), or CPUs
+        // such as 0,6 or 0-1 (as NIRUWM's `shield_cpus` reads them).
+        "cpulist" => cpulist(s),
         _ => return Err(format!("unknown check {name:?} in the schema")),
     };
     if ok {
@@ -221,12 +224,33 @@ pub fn pattern(name: &str, s: &str) -> Result<(), String> {
             "kbcolor" => "theme, keep, or a colour like ff0000".into(),
             "workmode" => "1 to 24 of a-z, 0-9 and -, like deep-work".into(),
             "nirufont" => "a Nirufont icon name, like mode-focus or eye-off".into(),
+            "cpulist" => "auto, off, or CPUs like 0,6 or 0-1".into(),
             "wsicon" => format!(
                 "{s:?} is not a role (web, ai, terminal, ...), a Nirufont icon name or one glyph"
             ),
             _ => "must be a date or time format like %Y-%m-%d".into(),
         })
     }
+}
+
+/// NIRUWM's `shield_cpus`: "auto" or "" (automatic), "off" or "none",
+/// else a comma list of CPUs and ranges (a <= b < 1024).
+fn cpulist(s: &str) -> bool {
+    let t = s.trim();
+    if matches!(
+        t.to_ascii_lowercase().as_str(),
+        "" | "auto" | "off" | "none"
+    ) {
+        return true;
+    }
+    t.split(',').all(|part| {
+        let part = part.trim();
+        let (a, b) = part.split_once('-').unwrap_or((part, part));
+        matches!(
+            (a.trim().parse::<usize>(), b.trim().parse::<usize>()),
+            (Ok(a), Ok(b)) if a <= b && b < 1024
+        )
+    })
 }
 
 /// A conservative check of a chrono/strftime format: every `%` is followed
@@ -490,6 +514,18 @@ pub fn table(t: &Table, items: &[toml::Table]) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cpu_lists_are_checked_as_niruwm_reads_them() {
+        for ok in [
+            "auto", "", "off", "none", "0", "0,6", "0-1", " 0 , 6 ", "2-3,8",
+        ] {
+            assert!(pattern("cpulist", ok).is_ok(), "{ok:?}");
+        }
+        for bad in ["zero", "0,", "3-1", "1024", "0;6", "-1"] {
+            assert!(pattern("cpulist", bad).is_err(), "{bad:?}");
+        }
+    }
 
     #[test]
     fn words_take_single_and_double_quotes() {
